@@ -3,7 +3,7 @@
 // AC-10 干预：打断（输入框停止钮）/ 单步重试 / 从某步重跑 / 改参数（审批条内）全部接 agent/stream
 
 import { useCallback, useState } from 'react';
-import { TriangleAlert, Wrench } from 'lucide-react';
+import { Bug, BookOpen, Calculator, CircleCheckBig, FileText, Gauge, Search, Sparkles, TrendingUp, TriangleAlert, Wrench } from 'lucide-react';
 import type { AgentStreamRequest, SessionMessageRow, Task } from '../../types';
 import { buildAgentStreamRequest, rerunFromPatch, TASK_MODES } from '../../lib/agent-request';
 import { useServerSessionStore } from '../../stores/serverSessionStore';
@@ -25,15 +25,16 @@ import { AuditView } from './AuditView';
 import { SandboxGrantBar } from './SandboxGrantBar';
 import { cn } from '../../lib/cn';
 const SUGGESTIONS = [
-  '用计算工具算 (1234.5*87)/13，并说明每一步',
-  '读取 data 目录下的文件列表',
-  '生成一个 UUID 并格式化为 JSON',
+  { text: '用计算工具算 (1234.5*87)/13，并说明每一步', icon: Calculator },
+  { text: '读取 data 目录下的文件列表', icon: FileText },
+  { text: '生成一个 UUID 并格式化为 JSON', icon: Wrench },
 ];
 
 // 任务模式选择器选项：自动（缺省，模型自定）+ 四类核心能力
-const TASK_MODE_OPTIONS: Array<{ value: Task | null; label: string }> = [
-  { value: null, label: '自动' },
-  ...TASK_MODES.map((m) => ({ value: m.value, label: m.label })),
+const MODE_ICONS: Record<string, typeof Sparkles> = { analyze: Search, explain: BookOpen, debug: Bug, optimize: TrendingUp, verify: CircleCheckBig };
+const TASK_MODE_OPTIONS: Array<{ value: Task | null; label: string; icon: typeof Sparkles }> = [
+  { value: null, label: '自动', icon: Sparkles },
+  ...TASK_MODES.map((m) => ({ value: m.value, label: m.label, icon: MODE_ICONS[m.value] ?? Gauge })),
 ];
 
 /** 错误的可行动指引：上游不可用时给出「哪类错误 + 建议动作 + 一键去配 Key」。 */
@@ -239,7 +240,7 @@ export function AgentWorkbench() {
         onRetryStep={handleRetryStep}
         onRerunFrom={handleRerunFrom}
         busy={streaming}
-        empty={<WorkbenchEmpty onPick={handleSend} hasKey={!!settings.apiKey.trim()} />}
+        empty={<WorkbenchEmpty onPick={handleSend} hasKey={!!settings.apiKey.trim()} onOpenSettings={() => setSettingsOpen(true)} />}
       />
 
       {/* 错误条：完整展示多行引导 + 错误码 + 建议动作（上游不可用时不白屏、不裸报错） */}
@@ -282,22 +283,12 @@ export function AgentWorkbench() {
       <div className="flex shrink-0 items-center gap-1 border-t border-border px-3 py-2">
         <span className="mr-1 text-xs text-text-tertiary">任务模式</span>
         <div className="flex flex-wrap gap-1">
-          {TASK_MODE_OPTIONS.map((opt) => (
-            <button
-              key={opt.label}
-              type="button"
-              disabled={streaming}
-              aria-pressed={taskKind === opt.value}
-              onClick={() => setTaskKind(opt.value)}
-              className={cn(
-                'rounded-md border px-2 py-1 text-xs transition-colors duration-150',
-                taskKind === opt.value
-                  ? 'border-accent bg-accent-subtle text-accent'
-                  : 'border-border text-text-secondary hover:border-accent hover:text-accent',
-                streaming && 'cursor-not-allowed opacity-50',
-              )}
-            >
-              {opt.label}
+          {TASK_MODE_OPTIONS.map(({ value, label, icon: Icon }) => (
+            <button key={label} type="button" disabled={streaming} aria-pressed={taskKind === value} onClick={() => setTaskKind(value)}
+              className={cn('flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors duration-150',
+                taskKind === value ? 'border-accent bg-accent-subtle text-accent' : 'border-border text-text-secondary hover:border-accent hover:text-accent',
+                streaming && 'cursor-not-allowed opacity-50')}>
+              <Icon size={13} />{label}
             </button>
           ))}
         </div>
@@ -311,31 +302,22 @@ export function AgentWorkbench() {
   );
 }
 
-function WorkbenchEmpty({ onPick, hasKey }: { onPick: (text: string) => void; hasKey: boolean }) {
+function WorkbenchEmpty({ onPick, hasKey, onOpenSettings }: { onPick: (text: string) => void; hasKey: boolean; onOpenSettings: () => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 px-6 py-10">
       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-subtle">
-        <Wrench size={22} className="text-accent" />
+        <Wrench size={26} className="text-accent" />
       </div>
       <div className="w-full max-w-md text-center">
         <p className="text-sm font-medium text-text-primary">一句话交代，Agent 动手；每步可见，风险处你拍板</p>
-        <p className="mt-1 text-xs text-text-secondary">
-          工具调用、参数与结果都摊在界面上；写文件、执行命令等高风险动作按等级先请示你，密钥只留在本机（BYOK）。
-          {!hasKey && '未配置 Key 时可先用免费试用（上游与模型由服务端固定）；自带 Key 后即可自由切换上游与模型。'}
-        </p>
+        <p className="mt-1 text-xs text-text-secondary">工具调用、参数与结果都摊在界面上；高风险动作按等级先请示你，密钥只留在本机（BYOK）。</p>
+        {!hasKey && <button type="button" onClick={onOpenSettings} className="mt-3 rounded-md border border-warning/40 bg-warning-subtle px-3 py-2 text-xs text-warning hover:bg-warning hover:text-bg-primary">未配置 API Key，去配置</button>}
       </div>
       <div className="flex w-full max-w-md flex-col gap-1.5">
-        {SUGGESTIONS.map((text) => (
-          <button
-            key={text}
-            type="button"
-            onClick={() => onPick(text)}
-            className={cn(
-              'rounded-md border border-border px-3 py-2 text-left text-xs text-text-secondary',
-              'transition-colors duration-150 hover:border-accent hover:text-accent',
-            )}
-          >
-            {text}
+        {SUGGESTIONS.map(({ text, icon: Icon }) => (
+          <button key={text} type="button" onClick={() => onPick(text)}
+            className={cn('flex items-center gap-2 rounded-md border border-border px-3 py-2 text-left text-xs text-text-secondary', 'transition-colors hover:border-accent hover:text-accent')}>
+            <Icon size={14} />{text}
           </button>
         ))}
       </div>
