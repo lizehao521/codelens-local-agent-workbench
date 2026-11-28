@@ -31,6 +31,9 @@ export interface GatewayContext {
   checkpointEnabled?: boolean;
 }
 
+// A33-A-1：与 http-request.tool.ts 的 METHODS 白名单同步。只有 GET/HEAD 是安全读方法，
+// 其余（含 TRACE/CONNECT/未知方法/非字符串）一律按高危处理，避免风险分级漏判为 low/none。
+const HTTP_SAFE_METHODS = new Set(['GET', 'HEAD']);
 const HTTP_WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const FS_DELETE_OPERATIONS = new Set(['delete']);
 // 清空目录内容（保留目录本身）属于批量销毁，需两步确认（two_step）。
@@ -48,11 +51,17 @@ export function assessRisk(
   const baseline: RiskVerdict = { risk: def.risk, approvalMode: def.approvalMode };
 
   if (def.name === 'http.request') {
-    const method = args.method === undefined ? 'GET' : String(args.method).toUpperCase();
+    const rawMethod = args.method === undefined ? 'GET' : args.method;
+    // A33-A-1：非字符串 method 直接按高危（fail-closed），不再 String() 强转后误判为低危。
+    const method = typeof rawMethod === 'string' ? rawMethod.toUpperCase() : '';
+    if (HTTP_SAFE_METHODS.has(method)) {
+      return { risk: 'low', approvalMode: 'none' };
+    }
     if (HTTP_WRITE_METHODS.has(method)) {
       return { risk: 'high', approvalMode: 'hard', reason: `${method} 请求会改变外部状态` };
     }
-    return { risk: 'low', approvalMode: 'none' };
+    // 未知方法（TRACE/CONNECT/FOO…）或非法类型：handler 会拒绝，但风险分级按高危兜底。
+    return { risk: 'high', approvalMode: 'hard', reason: `未识别的 HTTP 方法 ${rawMethod === '' ? '(空)' : String(rawMethod)}，按高危处理` };
   }
 
   if (def.name === 'fs.write') {

@@ -37,9 +37,9 @@ export class ToolRegistry {
     if (this.defs.has(def.name) && !opts.overwrite) {
       throw new Error(`tool already registered: ${def.name}`);
     }
-    if (this.defs.has(def.name) && opts.overwrite) {
-      this.userEnabled.delete(def.name);
-    }
+    // A33-B-1：overwrite 只替换工具定义，不再清除用户显式禁用决策。
+    // MCP 重连会把同名工具以 overwrite:true 重新注册；若在此 delete userEnabled，
+    // 用户之前禁用的工具会被静默重新启用，破坏用户信任边界（controller 允许 setEnabled(false)）。
     this.defs.set(def.name, def);
     this.rebuildIndex();
   }
