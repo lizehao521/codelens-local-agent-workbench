@@ -20,6 +20,8 @@ interface LiveServer {
 
 export class McpManagerService {
   private readonly live = new Map<string, LiveServer>();
+  /** A23-A-1：同一 serverId 的并发 connect 串行化，避免重复 spawn 导致子进程泄漏。 */
+  private readonly connecting = new Map<string, Promise<{ status: McpStatus; tools: string[]; error?: string }>>();
 
   constructor(
     private readonly store: McpConfigStore,
@@ -41,13 +43,28 @@ export class McpManagerService {
 
   /** Connects (or reconnects) a server and registers its tools. */
   async connect(serverId: string): Promise<{ status: McpStatus; tools: string[]; error?: string }> {
+    // A23-A-1：同一 serverId 的并发调用复用同一个 in-flight Promise，避免两个调用都通过
+    // live.has 检查后各自 spawn 子进程（第一个 client 泄漏成僵尸进程）。
+    const inFlight = this.connecting.get(serverId);
+    if (inFlight) return inFlight;
+    const task = this.#connectOnce(serverId);
+    this.connecting.set(serverId, task);
+    try {
+      return await task;
+    } finally {
+      this.connecting.delete(serverId);
+    }
+  }
+
+  async #connectOnce(serverId: string): Promise<{ status: McpStatus; tools: string[]; error?: string }> {
     const config: McpServerConfig | undefined = this.store.get(serverId);
     if (!config) return { status: 'failed', tools: [], error: 'MCP_SERVER_NOT_FOUND' };
     if (this.live.has(serverId)) {
       return { status: 'connected', tools: this.live.get(serverId)!.tools };
     }
+    let transport: StdioClientTransport | undefined;
     try {
-      const transport = new StdioClientTransport({
+      transport = new StdioClientTransport({
         command: config.command,
         args: config.args,
         env: { ...scrubEnv(process.env), ...config.env },
@@ -66,8 +83,16 @@ export class McpManagerService {
         }
       }
       this.live.set(serverId, { client, transport, tools });
+      transport = undefined; // 所有权移交 live，finally 不再关闭
       return { status: 'connected', tools };
     } catch (err) {
+      // A23-A-3：connect 在 transport.start() spawn 子进程后失败时，必须关闭 transport，
+      // 否则子进程成为孤儿占用资源。SDK 的 Client.connect() 内部会调 transport.start()。
+      if (transport) {
+        try { await transport.close(); } catch { /* best-effort */ }
+      }
+      // A23-A-2：失败时回滚本次已注册的工具，避免部分注册残留污染注册表。
+      this.registry.unregisterByMcpServer(serverId);
       const message = err instanceof Error ? err.message : String(err);
       return { status: 'failed', tools: [], error: message.slice(0, 300) };
     }
@@ -119,12 +144,19 @@ export class McpManagerService {
   }
 }
 
+/**
+ * A23-A-4：机密键匹配用词边界，避免误杀 MONKEY / KEYBOARD_LAYOUT / AUTHOR_NAME / XAUTHORITY 等
+ * 仅「包含」敏感子串的正常变量。匹配形如 API_KEY / TOKEN / xxx_SECRET / PASSWORD / AUTH_TOKEN：
+ * 敏感词须为整个键、或以 _ 分隔的独立段。
+ */
+const SECRET_KEY_RE = /(^|[_-])(key|token|secret|password|auth|credential)([_-]|$)/i;
+
 /** Strips secrets from the inherited environment before spawning a child. */
 function scrubEnv(env: NodeJS.ProcessEnv): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
     if (value === undefined) continue;
-    if (/key|token|secret|password|auth/i.test(key)) continue;
+    if (SECRET_KEY_RE.test(key)) continue;
     out[key] = value;
   }
   // Keep PATH and platform essentials so `npx` resolves.

@@ -40,6 +40,10 @@ const INTERPRETER_DENYLIST = new Set([
   'certutil', 'certutil.exe', 'bitsadmin', 'bitsadmin.exe',
   // 下载/传输原语（shell:false 下不能直接执行，但作为纵深防御一并拒绝）
   'ftp', 'ftp.exe', 'telnet', 'telnet.exe', 'curl', 'curl.exe', 'wget', 'wget.exe',
+  // A23-B-7：能执行任意代码/脚本的 Unix 解释器（含常见版本后缀）。绝对路径同样按 basename 拒绝。
+  'perl', 'perl5', 'ruby', 'php', 'lua', 'tclsh', 'wish', 'rhino', 'js', 'jrunscript',
+  'groovy', 'scala', 'kotlinc', 'clojure', 'racket', 'guile', 'sbcl', 'ccl', 'ecl', 'abcl',
+  'awk', 'gawk', 'sed', 'node.repl', 'python.repl',
 ]);
 
 const COMMAND_RE = /^[A-Za-z0-9._\-\\/:]+$/;
@@ -55,10 +59,23 @@ const COMMAND_RE = /^[A-Za-z0-9._\-\\/:]+$/;
  */
 const SEPARATOR_RE = /[\\/]/;
 
+/**
+ * A23-B-5/B-6：规范化 basename，堵住两类绕过：
+ *  - Windows ADS：`cmd.exe:evil` 中的 `:evil` 是备用数据流，实际执行的是 cmd.exe。
+ *  - Windows 尾随点/空格：`cmd.exe.` / `cmd.exe ` 会被系统自动归约为 cmd.exe。
+ * 另外做 NFKC 归一化，避免同形异义字（全角等）绕过 ASCII 名单。
+ * 注意：盘符 `C:` 的冒号在首段，不影响末段 basename 的 ADS 处理。
+ */
 function baseName(command: string): string {
-  const parts = command.split(SEPARATOR_RE).filter((s) => s !== '');
-  return (parts[parts.length - 1] ?? command).toLowerCase();
+  let last = command.split(SEPARATOR_RE).filter((s) => s !== '').at(-1) ?? command;
+  const ads = last.indexOf(':');
+  if (ads >= 0) last = last.slice(0, ads); // 去 ADS 后缀
+  last = last.normalize('NFKC').replace(/[. ]+$/, ''); // 去尾随点/空格 + Unicode 归一化
+  return last.toLowerCase();
 }
+
+/** 带版本后缀的危险解释器名（lua5.4 / php8.2 / perl5.36…）按词根匹配。合法运行时(node/python/deno/bun)不在内。 */
+const INTERPRETER_STEM_RE = /^(perl|ruby|php|lua|tclsh|wish|racket|groovy|scala)(?:\d+(?:\.\d+)*)?(?:\.exe)?$/i;
 
 /** 三种绝对形式都认：POSIX `/x`、盘符 `C:\x` 或 `C:/x`、UNC `\\server\x`。 */
 function looksAbsolute(command: string): boolean {
@@ -73,8 +90,12 @@ export function isAllowedMcpCommand(command: string): McpCommandVerdict {
   }
 
   const base = baseName(trimmed);
-  if (INTERPRETER_DENYLIST.has(base)) {
+  if (INTERPRETER_DENYLIST.has(base) || INTERPRETER_STEM_RE.test(base)) {
     return { ok: false, reason: `command 不允许将解释器 ${base} 作为 MCP 服务命令` };
+  }
+  // A23-B-5/B-6：ADS/尾随点规范化后为空或纯后缀 → 拒绝
+  if (base === '' || base === 'c:') {
+    return { ok: false, reason: 'command basename 无效' };
   }
   if (RUNNER_ALLOWLIST.has(base)) return { ok: true };
 
