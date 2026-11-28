@@ -97,7 +97,9 @@ export class ChannelRouter {
     if (outcome.status === 'cancelled') {
       return { supports: staticCaps.nativeTools, probed: false, status: 'cancelled', capabilities: staticCaps };
     }
-    const caps = capabilitiesFor(provider);
+    // A31-A-1：用合并后的能力值回写，而非纯静态值——避免探测覆盖缓存行已有的
+    // contextWindow/toolChoiceValues（resolveCapabilities 明确让探测行胜出，这里不能反向写回静态值）。
+    const caps = this.resolveCapabilities(provider, model);
     if (outcome.status === 'supported') {
       this.capabilities.upsert({
         provider,
@@ -182,22 +184,25 @@ export class ChannelRouter {
    * Runtime degradation: a native turn that fails because the provider rejects
    * the tools parameter (400/422 naming tools/function) flips to ReAct.
    */
+  /**
+   * A31-A-3：只识别「提供商/模型不支持 function calling 这一能力」的信号。
+   * 工具调用内部的运行时错误（invalid tool_use_id / function arguments / timeout / 配置错误）
+   * 不是通道能力问题，误判会导致 native 被错误降级到 react。
+   * 模式收紧为：明确的能力否定措辞，或 tools 参数本身被拒绝。
+   */
   static shouldDegrade(error: unknown): boolean {
     const message = error instanceof Error ? error.message : String(error);
-    // Match common tool/function calling rejection patterns:
-    // - HTTP 400/422 with tool/function in message
-    // - "tool_calls" / "function_calls" / "tools" parameter rejected
-    // - Provider-specific: "Invalid tool", "Function calling not supported", etc.
     const toolRelatedPatterns = [
-      /400.*(tool|function)/i,
-      /422.*(tool|function)/i,
-      /tool_calls?.*(invalid|rejected|unsupported|not allowed)/i,
-      /function_calls?.*(invalid|rejected|unsupported|not allowed)/i,
-      /tools? parameter.*(invalid|rejected|unsupported)/i,
-      /invalid.*tool/i,
-      /function calling not supported/i,
-      /does not support.*function calling/i,
-      /function calling is not enabled/i,
+      /function calling (?:is )?not (?:supported|enabled|available)/i,
+      /does not support function calling/i,
+      /function calling (?:is )?(?:disabled|unsupported)/i,
+      /\btools? parameter\b.*(?:invalid|rejected|unsupported|not (?:allowed|supported|recognized))/i,
+      /\b(?:rejected|unrecognized|unknown)\b.*\btools? parameter\b/i,
+      /\btools?\b.*(?:not supported|not allowed|unsupported|not recognized)/i,
+      /\b(?:unrecognized|unknown)\b.*\btools?\b/i, // 422 unrecognized argument: tools
+      // tool_calls/function_calls 结构本身被拒/无效（协议层），但排除 tool_use_id（结果层错误）
+      /\btool_calls?\b.*(?:not supported|not allowed|unsupported|invalid|rejected)/i,
+      /\bfunction_calls?\b.*(?:not supported|not allowed|unsupported|invalid|rejected)/i,
     ];
     return toolRelatedPatterns.some((pattern) => pattern.test(message));
   }

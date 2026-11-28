@@ -77,7 +77,7 @@ export async function runNativeTurn(ctx: NativeTurnContext): Promise<TurnIR> {
         ctx.sse.emit('reasoning', { text: event.text });
         break;
       case 'tool_calls':
-        markFirstToken('content');
+        // A31-B-1：tool_calls 不是用户可见 token，不触发首 token 回调（避免首 token 延迟指标失真）。
         for (const call of event.calls) {
           if (call.parseError === 'MISSING_ID') {
             warnings.push(`工具调用缺少 id，服务端已生成兜底 id（${call.name || 'unknown'}）`);
@@ -115,7 +115,7 @@ export async function runNativeTurn(ctx: NativeTurnContext): Promise<TurnIR> {
     finishReason = 'tool_calls';
   }
   if (toolCalls.some((call) => call.parseError === 'INVALID_JSON')) {
-    warnings.push('部分工具调用的参数 JSON 不完整，已按失败回喂。建议：检查 JSON 格式（双引号、无尾随逗号、括号闭合、字符串转义），修正后重试。');
+    warnings.push('部分工具调用的参数 JSON 不完整，已标记 parseError=INVALID_JSON 交由上层处理。建议：检查 JSON 格式（双引号、无尾随逗号、括号闭合、字符串转义），修正后重试。');
   }
   return { text, reasoning, toolCalls, finishReason, warnings, usage };
 }
