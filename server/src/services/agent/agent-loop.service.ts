@@ -267,9 +267,10 @@ export function selectCreatedFiles(
   items: Array<{ toolCall: { tool_name: string }; args: Record<string, unknown> }>,
 ): string[] {
   const paths = new Set<string>();
+  // A35-A-2：overwrite/append 对缺失路径也新建文件，须进白名单（captureAfter 二次判定兜底既有文件）。
   for (const item of items) {
     if (item.toolCall.tool_name !== 'fs.write') continue;
-    if (item.args?.operation !== 'create') continue;
+    if (!['create', 'overwrite', 'append'].includes(item.args?.operation as string)) continue;
     const value = item.args?.path;
     if (typeof value === 'string' && value.trim().length > 0) paths.add(value.trim());
   }
@@ -438,7 +439,7 @@ export class AgentLoopService {
     const prep = await this.prepareSession({ req, sse, signal });
     if (!prep) return;
     const { runId, apiKey, clientIp, isFallback, session, budget, usage, firstTokenMs, onFirstToken, cancel, turnSignal, traceId } = prep;
-    let traceStatus: 'ok' | 'error' = 'ok';
+    let traceStatus: 'ok' | 'error' = 'error'; // A35-B-2：悲观初值，抛错记 error 不假成功
     try {
       // 复核上下文：与主脑同一上游，但输入只有事实（ReviewFacts 类型层面隔离）。
       const reviewCtx = {
@@ -532,7 +533,7 @@ export class AgentLoopService {
         finishCancelled();
         return;
       }
-      const runStatus: { value: 'ok' | 'error' } = { value: traceStatus };
+      const runStatus: { value: 'ok' | 'error' } = { value: 'ok' };
       await this.runLoop({
         sse, session, req, apiKey, budget, usage, firstTokenMs, onFirstToken,
         runId, decision, executor, contextManager, resolver, breaker, detector,
