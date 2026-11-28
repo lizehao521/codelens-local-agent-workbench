@@ -105,6 +105,12 @@ export class SessionsController {
   regenerateRecoveryCode(req: Request, res: Response): void {
     const params = SessionIdParamSchema.safeParse(req.params);
     if (!params.success) throw new AppError('VALIDATION_ERROR', 'sessionId 不合法', 400);
+    // A42-1：重生恢复码会把新码明文回给调用方，是接管会话的高危操作，必须与
+    // detail/patch/remove 同构做设备归属校验。此前漏掉 assertOwned——知道 UUID
+    // 但无设备令牌者可重生并劫持会话（RecoveryService.regenerate 自身无鉴权）。
+    const session = this.sessions.get(params.data.id);
+    if (!session) throw new AppError('SESSION_NOT_FOUND', '会话不存在或已被删除', 404);
+    this.assertOwned(session, req);
     const recoveryCode = this.recovery.regenerate(params.data.id);
     res.json({ recoveryCode, expiresNote: '旧恢复码已立即失效' });
   }
