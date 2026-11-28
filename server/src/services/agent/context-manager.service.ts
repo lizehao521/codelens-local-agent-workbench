@@ -67,9 +67,15 @@ export function rowsToUpstreamMessages(rows: MessageRow[]): UpstreamMessage[] {
       continue;
     }
     if (row.role === 'assistant') {
-      const toolCalls = row.tool_calls_json
-        ? (JSON.parse(row.tool_calls_json) as UpstreamMessage['tool_calls'])
-        : undefined;
+      // A32-C-2：畸形 tool_calls_json（DB 外部篡改/旧版本残留）不得抛错崩溃整个 buildView。
+      let toolCalls: UpstreamMessage['tool_calls'] | undefined;
+      if (row.tool_calls_json) {
+        try {
+          toolCalls = JSON.parse(row.tool_calls_json) as UpstreamMessage['tool_calls'];
+        } catch {
+          toolCalls = undefined; // 丢弃畸形片段，保留文本消息
+        }
+      }
       out.push({
         role: 'assistant',
         content: row.content,
@@ -78,6 +84,8 @@ export function rowsToUpstreamMessages(rows: MessageRow[]): UpstreamMessage[] {
       continue;
     }
     // role 'tool': must carry the tool_call_id or upstream 400s.
+    // 空 tool_call_id 保持省略（见 context-manager.service.test.ts「omits empty tool_call_id」：
+    // 这类行由上层过滤，不在此强行补占位 id）。
     out.push({
       role: 'tool',
       content: row.content,
