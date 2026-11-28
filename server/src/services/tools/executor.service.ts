@@ -542,16 +542,14 @@ export class ToolExecutor {
     // nothing ever aborted. A press of "stop" therefore left an already-approved
     // write running to completion. Both cancellation sources now land here.
     const controller = new AbortController();
-    const forwardAbort = (): void => controller.abort();
+    // A34-B-1：aborted 腿必须覆盖「中止发生在 race 之后」。原实现只在构造时读一次
+    // aborted、之后不监听，不响应 signal 的 handler 只能等 timeoutMs，还会被 catch
+    // 误判为可重试 timeout → 已中止的任务自动重试。单监听器同时中止 handler 与结算。
+    let rejectAborted!: (e: Error) => void;
+    const aborted = new Promise<never>((_resolve, reject) => { rejectAborted = reject; });
+    const forwardAbort = (): void => { controller.abort(); rejectAborted(new Error('ABORTED')); };
     if (outerSignal.aborted) forwardAbort();
     else outerSignal.addEventListener('abort', forwardAbort, { once: true });
-    // 任务级中止必须立刻结算：只留 timer 这条腿时，用户按停止后任务看上去要卡满
-    // definition.timeoutMs（http 工具 30s）才会返回。
-    const aborted = new Promise<never>((_resolve, reject) => {
-      if (outerSignal.aborted) reject(new Error('ABORTED'));
-    });
-    // The handler leg may win and leave this pending; never let it float as an
-    // unhandled rejection when it settles later.
     aborted.catch(() => undefined);
 
     const ctx: ToolExecutionContext = {
