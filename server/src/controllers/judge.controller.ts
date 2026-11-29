@@ -263,7 +263,7 @@ export class JudgeController {
     // 运维可用 JUDGE_DEEP_ALLOW_CLIENT_KEY=0 收紧成「只认服务端 key」。
     // 必须在调用时读 env：模块加载时快照会让这个开关在测试与热更下失效。
     const allowClientKey = process.env.JUDGE_DEEP_ALLOW_CLIENT_KEY !== '0';
-    if (!allowClientKey && credentials) {
+    if (!allowClientKey && (credentials || asString(body.baseUrl))) {
       res.status(400).json({
         error: {
           code: 'JUDGE_DEEP_CLIENT_KEY_NOT_ALLOWED',

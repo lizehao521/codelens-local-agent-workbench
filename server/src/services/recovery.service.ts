@@ -74,8 +74,16 @@ export class RecoveryService {
       throw new AppError('RECOVERY_CODE_INVALID', '恢复码无效或已失效');
     }
 
-    const { items } = this.sessions.list(500, 0);
-    const withCodes = items.filter((session) => session.recovery_code_hash);
+    // A43-B-1：分页扫全部带恢复码的会话。旧实现固定 list(500,0)——真实仓储按
+    // updated_at DESC + LIMIT/OFFSET，会话超过 500 且目标较旧时永远匹配不到。
+    // 分页到「取满一页才继续」，兼容忽略 offset 的 FakeSessions（既存测试）。
+    const PAGE = 500;
+    const withCodes: SessionRow[] = [];
+    for (let offset = 0; ; offset += PAGE) {
+      const { items } = this.sessions.list(PAGE, offset);
+      for (const session of items) if (session.recovery_code_hash) withCodes.push(session);
+      if (items.length < PAGE) break;
+    }
 
     // Hash-scan every session; compare each candidate in constant time. No
     // early break: the scan cost must not reveal which session matched.
