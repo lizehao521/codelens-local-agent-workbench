@@ -24,7 +24,8 @@ import { ApprovalDedupService } from './approval-dedup.service.js';
 import { AbortRegistry } from './abort-registry.js';
 import { CallResolver } from './call-resolver.js';
 import { ChannelRouter, type Channel } from './channel-router.service.js';
-import { adaptOutputBudget } from './output-budget.js';
+import { adaptOutputBudget, OUTPUT_BUDGET_MAX_RETRIES } from './output-budget.js';
+import { persistContinuation, shouldRetryTruncated } from './output-continuation.js';
 import { CircuitBreaker } from './circuit-breaker.js';
 import { ContextManager } from './context-manager.service.js';
 import { LoopDetector } from './loop-detector.js';
@@ -613,7 +614,7 @@ export class AgentLoopService {
 
       // ── main loop ────────────────────────────────────────────────────────────
       let maxTokens = req.maxTokens;
-      let budgetAdapted = false;
+      let budgetAdaptCount = 0;
       for (;;) {
         const term = checkTermination(budget, usage.promptTokens + usage.completionTokens);
         if (term.kind === 'stop') {
@@ -653,7 +654,7 @@ export class AgentLoopService {
         const turnResult = await this.runTurn({
           sse, session, req, apiKey, messages: view.messages, providerTools, toolDefs,
           capabilities: decision.capabilities, turnSignal, channel, maxTokens, budget, usage,
-          budgetAdapted, onFirstToken, firstTokenMs,
+          budgetAdaptCount, onFirstToken, firstTokenMs,
         });
         if (turnResult.kind === 'degraded') {
           channel = 'react';
@@ -663,7 +664,7 @@ export class AgentLoopService {
           continue;
         }
         if (turnResult.kind === 'retry') {
-          budgetAdapted = true;
+          budgetAdaptCount += 1;
           maxTokens = turnResult.maxTokens;
           continue;
         }
@@ -1055,7 +1056,7 @@ export class AgentLoopService {
     toolDefs: ToolDefinition[];
     capabilities: Awaited<ReturnType<ChannelRouter['decide']>>['capabilities'];
     turnSignal: AbortSignal; channel: Channel; maxTokens: number;
-    budget: BudgetState; usage: Usage; budgetAdapted: boolean;
+    budget: BudgetState; usage: Usage; budgetAdaptCount: number;
     onFirstToken: (kind: 'reasoning' | 'content') => void; firstTokenMs: () => number | null;
   }): Promise<
     | { kind: 'turn'; turn: TurnIR }
@@ -1063,7 +1064,7 @@ export class AgentLoopService {
     | { kind: 'retry'; maxTokens: number }
     | { kind: 'terminated'; error?: boolean }
   > {
-    const { sse, session, req, apiKey, messages, providerTools, toolDefs, capabilities, turnSignal, channel, maxTokens, budget, usage, budgetAdapted, onFirstToken, firstTokenMs } = p;
+    const { sse, session, req, apiKey, messages, providerTools, toolDefs, capabilities, turnSignal, channel, maxTokens, budget, usage, budgetAdaptCount, onFirstToken, firstTokenMs } = p;
     let turn: TurnIR;
     try {
       turn = channel === 'native'
@@ -1127,19 +1128,16 @@ export class AgentLoopService {
     usage.promptTokens += turn.usage.promptTokens;
     usage.completionTokens += turn.usage.completionTokens;
 
-    if (
-      turn.toolCalls.length === 0 &&
-      turn.text.trim() === '' &&
-      turn.finishReason === 'length' &&
-      !budgetAdapted
-    ) {
+    // 正文被 length 截断（正文非空也算）：落盘截断正文作续写锚点，放大预算后接着已写正文续写，不要从头重写。
+    if (shouldRetryTruncated(turn, budgetAdaptCount, OUTPUT_BUDGET_MAX_RETRIES)) {
       const next = adaptOutputBudget(maxTokens);
+      persistContinuation({ messages: this.deps.messages, sse, sessionId: session.id, turn, next, retryCount: budgetAdaptCount, maxRetries: OUTPUT_BUDGET_MAX_RETRIES, estimateTokens: (t, r) => estimateAssistantTokens(t, r, null) });
       budget.iteration -= 1;
-      sse.emitStage(
-        'budget_adapted',
-        `输出预算被推理耗尽（finish_reason=length），已自动提高到 ${next} 并重试本轮`,
-      );
       return { kind: 'retry', maxTokens: next };
+    }
+    // 放大次数用尽仍被截断：明确诊断，不把半截正文静默当完整答案。
+    if (turn.finishReason === 'length' && turn.toolCalls.length === 0) {
+      sse.emitStage('budget_adapted', `次数用尽：已续写放大 ${OUTPUT_BUDGET_MAX_RETRIES} 次仍被 length 截断，返回已落盘正文（非完整答案）`);
     }
 
     return { kind: 'turn', turn };

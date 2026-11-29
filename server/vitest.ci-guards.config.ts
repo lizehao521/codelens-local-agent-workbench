@@ -47,6 +47,8 @@ export default defineConfig({
       'candidates/a14-permission-contract.guard.candidate.ts',
       // A-15 预算守卫自治落地判据（用户授权 promote：内核/装配层 B-F1~F5/gateway 叠加）
       'candidates/a15-budget-guard.guard.candidate.ts',
+      // A-16 输出续写维修判据（用户授权改 src 三处：schema 容器上限/预算自适应不降档/agent-loop 截断续写）
+      'candidates/a16-output-continuation.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

@@ -18,8 +18,11 @@ describe('adaptOutputBudget', () => {
     expect(adaptOutputBudget(2048)).toBe(4096);
   });
 
-  it('超过硬上限时收敛到 4096', () => {
-    expect(adaptOutputBudget(4000)).toBe(OUTPUT_BUDGET_CAP);
+  it('超过硬上限时收敛到 CAP（语义化：不绑定 CAP 的具体数值）', () => {
+    // 翻倍后撞顶的输入必收敛到 CAP——改用 CAP 派生输入，不再假设"4000 翻倍必撞顶"
+    // （该假设只在旧 CAP=4096 时成立；CAP 抬到 65536 后 4000→8000 不撞顶）。
+    expect(adaptOutputBudget(OUTPUT_BUDGET_CAP)).toBe(OUTPUT_BUDGET_CAP);
+    expect(adaptOutputBudget(OUTPUT_BUDGET_CAP * 2)).toBe(OUTPUT_BUDGET_CAP);
     expect(adaptOutputBudget(1_000_000)).toBe(OUTPUT_BUDGET_CAP);
   });
 
@@ -31,7 +34,7 @@ describe('adaptOutputBudget', () => {
     }
   });
 
-  it('判别力：结果永远落在 [2048, 4096]', () => {
+  it('判别力：结果永远落在 [MIN, CAP]', () => {
     for (const n of [0, 1, 500, 1024, 2048, 3000, 4096, 99999]) {
       const next = adaptOutputBudget(n);
       expect(next).toBeGreaterThanOrEqual(OUTPUT_BUDGET_MIN);

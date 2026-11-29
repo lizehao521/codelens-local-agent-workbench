@@ -34,7 +34,8 @@ export const AgentRequestSchema = z.object({
   rsiMeasureSamples: z.number().int().min(1).max(9).default(1),
   // 轮次不再作为任务停止条件。
   temperature: z.number().min(0).max(2).default(0.3),
-  maxTokens: z.number().int().min(64).max(8192).default(2048),
+  /** A-16：上限放开到 65536——推理型模型 reasoning 可吃满 8192+，容器必须可调；默认 2048 不变。 */
+  maxTokens: z.number().int().min(64).max(65536).default(2048),
   // AC-10 intervention fields: single-step retry (callId only) and run-from-step
   // (callId + overrideArguments). Both reuse the same loop — no second engine.
   resumeFromCallId: z.string().min(1).max(128).optional(),
