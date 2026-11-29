@@ -55,6 +55,15 @@ function lockPath(host: string): string {
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * D-04：finally 是否允许删除锁目录——只有当前锁的 owner 与自己的 token 一致时才删。
+ * 抢断者重建锁后会写入新 owner；原持锁者恢复后 token 不匹配，必须拒绝删除，
+ * 否则会误删抢断者的新锁导致互斥失效（TOCTOU）。读不到 owner（损坏/被清）一律不删。
+ */
+export function shouldReleaseLock(ownerToken: string | undefined, currentOwner: string | undefined | null): boolean {
+  return !!ownerToken && currentOwner === ownerToken;
+}
+
 /** 纯函数：给定窗口内已有请求的时间戳，返回需要等待的毫秒数。-1 表示立即可发。 */
 export function computeRateWait(timestamps: number[], now: number, limit: number, windowMs: number): number {
   // A22-R-3：忽略未来时间戳（时钟回拨或写入脏数据），否则 now-oldest 为负会算出超过窗口的等待。
@@ -108,16 +117,28 @@ async function withLock<T>(host: string, fn: () => Promise<T>): Promise<T> {
       await sleep(20);
     }
   }
+  // D-04：给锁写唯一 owner 令牌；finally 只在令牌仍属于自己时删除，
+  // 避免持锁者停顿>STALE_MS 被抢断后恢复时误删抢断者新建的锁。
+  const ownerToken = `${process.pid}-${Math.random().toString(36).slice(2)}`;
   try {
     try {
       writeFileSync(join(lock, 't'), String(Date.now()), 'utf8');
+      writeFileSync(join(lock, 'owner'), ownerToken, 'utf8');
     } catch {
-      /* 时间写不上不影响互斥 */
+      /* 令牌写不上不影响互斥，但 finally 将拒绝删除（保守） */
     }
     return await fn();
   } finally {
     try {
-      rmSync(lock, { recursive: true, force: true });
+      let currentOwner: string | undefined;
+      try {
+        currentOwner = readFileSync(join(lock, 'owner'), 'utf8');
+      } catch {
+        /* 读不到 owner → shouldReleaseLock 返回 false，不删 */
+      }
+      if (shouldReleaseLock(ownerToken, currentOwner)) {
+        rmSync(lock, { recursive: true, force: true });
+      }
     } catch {
       /* 残留锁会在 STALE_MS 后被下一个调用方抢断 */
     }
