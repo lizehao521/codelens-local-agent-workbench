@@ -27,6 +27,22 @@ export default defineConfig({
       'candidates/fs-rename-overwrite-approval-bypass.candidate.ts',
       // E1 新一轮：MCP annotations 冲突信号 fail-closed（含 REV-1 idempotent 一致性）
       'candidates/mcp-risk-conflicting-annotations.candidate.ts',
+      // A-1~A-6 全库审计修复判据（D-03 用户授权 promote；督导实测 14 条全绿 67 tests，
+      // 追调用方确认均为「修过真 bug 的回归防线」，非观察/一次性诊断。只加执行入口，不改判据内容/阈值）
+      'candidates/a1-parser-and-preview.candidate.ts',
+      'candidates/a21-datalayer-contracts.candidate.ts',
+      'candidates/a22-provider-adapter.candidate.ts',
+      'candidates/a23-mcp-client.candidate.ts',
+      'candidates/a31-dual-channel.candidate.ts',
+      'candidates/a32-context-resilience.candidate.ts',
+      'candidates/a33-tool-gateway.candidate.ts',
+      'candidates/a33-tool-registry.candidate.ts',
+      'candidates/a34-executor-abort.candidate.ts',
+      'candidates/a35-agentloop-created-files.candidate.ts',
+      'candidates/a42-session-regen-auth.candidate.ts',
+      'candidates/a43-deep-judge-baseurl.candidate.ts',
+      'candidates/a43-recovery-scan.candidate.ts',
+      'candidates/a64-ratelimit-lock-owner.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],
