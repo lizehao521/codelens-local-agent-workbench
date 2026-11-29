@@ -96,7 +96,7 @@ export function ProviderZone() {
   const settings = useSettingsStore((s) => s.settings);
   const providers = useSettingsStore((s) => s.providers);
   const update = useSettingsStore((s) => s.update);
-  const pushToast = useUiStore((s) => s.pushToast);
+  const refreshProviders = useSettingsStore((s) => s.refreshProviders), pushToast = useUiStore((s) => s.pushToast);
   const [showKey, setShowKey] = useState(false);
   const [probe, setProbe] = useState<ProbeState>('idle');
   const [probeNote, setProbeNote] = useState<string | null>(null);
@@ -229,14 +229,14 @@ export function ProviderZone() {
       let settled = false;
       await parseAgentSSE(res, {
         onMeta: (meta) => {
-          settled = true;
+          // 探测结论已落库，刷新目录使能力面板同步真值（消除静态标注与实测不一致）
+          settled = true; void refreshProviders();
           setProbe(meta.channel === 'native' ? 'native' : 'react');
           setProbeNote(
             meta.channel === 'native'
               ? '该模型支持原生 function calling'
               : '该模型不支持原生调用，将自动使用提示词解析模式',
-          );
-          controller.abort();
+          ); controller.abort();
         },
         onError: (err) => {
           settled = true;
@@ -257,7 +257,7 @@ export function ProviderZone() {
     } finally {
       probeController.current = null;
     }
-  }, [isCustom, pushToast, settings.apiKey, settings.customBaseUrl, settings.model, settings.provider]);
+  }, [isCustom, pushToast, refreshProviders, settings.apiKey, settings.customBaseUrl, settings.model, settings.provider]);
 
   const trialHealth = trial?.trialUpstream?.health ?? null;
 

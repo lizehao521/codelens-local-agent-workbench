@@ -177,9 +177,9 @@ export class CheckpointRepository {
     );
   }
 
-  /** 显式删除一条快照记录（正文目录不在 DB 里，由调用方一并清理）。 */
+  /** 显式删除一条快照记录（正文目录不在 DB 里，由调用方一并清理）。pinned=1 的快照不可删除。 */
   delete(id: string): number {
-    const result = this.db.run(`DELETE FROM workspace_checkpoints WHERE id = ?`, [id]);
+    const result = this.db.run(`DELETE FROM workspace_checkpoints WHERE id = ? AND pinned = 0`, [id]);
     return result.changes;
   }
 }

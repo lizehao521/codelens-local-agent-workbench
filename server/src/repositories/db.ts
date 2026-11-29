@@ -41,10 +41,10 @@ export function createDb(filePath: string): Db {
   const raw = openDatabase(filePath);
   let depth = 0;
 
-  function normalize(params?: SqlParams): Array<string | number | null> | undefined {
+  function normalize(params?: SqlParams): Array<string | number | null> | Record<string, string | number | null> | undefined {
     if (!params) return undefined;
     if (Array.isArray(params)) return params;
-    return Object.values(params);
+    return params;
   }
 
   return {
@@ -54,19 +54,33 @@ export function createDb(filePath: string): Db {
     },
     run(sql: string, params?: SqlParams) {
       const stmt = raw.prepare(sql);
-      const result = normalize(params)
-        ? stmt.run(...normalize(params)!)
-        : stmt.run();
+      const norm = normalize(params);
+      // 数组 → 位置参数展开；对象 → 命名参数整体绑定（node:sqlite 原生支持）。
+      const result = norm === undefined
+        ? stmt.run()
+        : Array.isArray(norm)
+          ? stmt.run(...norm)
+          : stmt.run(norm);
       return { changes: Number(result.changes), lastInsertRowid: result.lastInsertRowid };
     },
     get<T>(sql: string, params?: SqlParams): T | undefined {
       const stmt = raw.prepare(sql);
-      const row = normalize(params) ? stmt.get(...normalize(params)!) : stmt.get();
+      const norm = normalize(params);
+      const row = norm === undefined
+        ? stmt.get()
+        : Array.isArray(norm)
+          ? stmt.get(...norm)
+          : stmt.get(norm);
       return row as T | undefined;
     },
     all<T>(sql: string, params?: SqlParams): T[] {
       const stmt = raw.prepare(sql);
-      const rows = normalize(params) ? stmt.all(...normalize(params)!) : stmt.all();
+      const norm = normalize(params);
+      const rows = norm === undefined
+        ? stmt.all()
+        : Array.isArray(norm)
+          ? stmt.all(...norm)
+          : stmt.all(norm);
       return rows as T[];
     },
     transaction<T>(fn: () => T): T {
