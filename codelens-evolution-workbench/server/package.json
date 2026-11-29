@@ -1,0 +1,26 @@
+{
+  "name": "codelens-evolution-workbench-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CodeLens 推演框架全栈工作台 - 后端（双开对抗/督导仲裁/写真验收的可视化与回放）",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "dev": "tsx watch src/app.ts",
+    "build": "tsc",
+    "start": "node dist/app.js",
+    "seed": "tsx src/seed.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "@types/express": "^4.17.21",
+    "@types/cors": "^2.8.17",
+    "@types/node": "^22.10.2"
+  }
+}
