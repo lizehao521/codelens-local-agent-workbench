@@ -35,6 +35,7 @@ type AssembleDeps = Pick<
   | 'review'
   | 'db'
   | 'contractAuthority'
+  | 'budgetAuthority'
 >;
 
 export interface PreparedRun {
@@ -107,7 +108,7 @@ export function prepareRun(
     exemptions: deps.sandboxPermissions?.autoApprove,
     checkpointEnabled: deps.checkpoint?.enabled,
     grants: deps.grants,
-    contractAuthority: deps.contractAuthority,
+    contractAuthority: deps.contractAuthority, budgetAuthority: deps.budgetAuthority,
     reverseIndex: buildReverseIndex(deps.registry.list()),
     breaker,
   });

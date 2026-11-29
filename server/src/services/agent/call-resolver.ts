@@ -20,6 +20,7 @@ import { isSensitivePath } from '../tools/sensitive-path.js';
 import type { SseWriter } from './sse-writer.js';
 import type { ToolCallIR } from './turn-ir.js';
 import type { ContractAuthority } from '../governance/contract-authority.js';
+import type { BudgetAuthority } from '../governance/budget-authority.js';
 import { argsDigest } from '../../utils/digest.js';
 import { resolveCanonical } from '../../utils/tool-name.js';
 import { toolNotFoundObservation } from './system-prompt.js';
@@ -48,6 +49,7 @@ export interface ResolverDeps {
   grants?: SandboxGrantService;
   /** 权限契约权威（可选）：已签发契约的会话叠加契约校验，未签发行为不变。 */
   contractAuthority?: ContractAuthority;
+  budgetAuthority?: BudgetAuthority;
   reverseIndex: ReadonlyMap<string, string>;
   breaker: CircuitBreaker;
 }
@@ -200,6 +202,7 @@ export class CallResolver {
         exemptions: this.deps.exemptions,
         checkpointEnabled: this.deps.checkpointEnabled,
         contractGate: this.deps.contractAuthority?.gateFor(sessionId, def.name, call.arguments),
+        budgetGate: this.deps.budgetAuthority?.gateFor(sessionId, def.name, call.arguments),
       });
       // 工作区外首次访问：不直接判死，弹一次目录授权；允许后重跑闸门。
       // 只对「绝对路径」开放这条路径：`..` 穿越永远不弹授权（它是攻击面，不是需求）。
@@ -225,6 +228,7 @@ export class CallResolver {
               exemptions: this.deps.exemptions,
               checkpointEnabled: this.deps.checkpointEnabled,
               contractGate: this.deps.contractAuthority?.gateFor(sessionId, def.name, call.arguments),
+              budgetGate: this.deps.budgetAuthority?.gateFor(sessionId, def.name, call.arguments),
             });
           }
         }

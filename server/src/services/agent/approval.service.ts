@@ -22,7 +22,7 @@ import type { ToolCallRepository, ToolCallRow } from '../memory/tool-call.reposi
 import type { ToolRegistry } from '../tools/registry.service.js';
 import type { SseWriter } from './sse-writer.js';
 import { runGateway, type GatewayContext } from '../tools/security-gateway.js';
-import type { ContractAuthority } from '../governance/contract-authority.js';
+import type { ContractAuthority } from '../governance/contract-authority.js'; import type { BudgetAuthority } from '../governance/budget-authority.js';
 import type { EffectPreview } from '../../types/tool.js';
 import { AppError } from '../../utils/errors.js';
 
@@ -84,7 +84,7 @@ export class ApprovalService {
     private readonly toolCalls: ToolCallRepository,
     private readonly registry: ToolRegistry,
     private readonly gatewayCtx: () => GatewayContext,
-    private readonly contractAuthority?: ContractAuthority,
+    private readonly contractAuthority?: ContractAuthority, private readonly budgetAuthority?: BudgetAuthority,
   ) {}
 
   /**
@@ -365,7 +365,7 @@ export class ApprovalService {
     if (!def) throw new AppError('TOOL_NOT_FOUND', `工具 ${toolCall.tool_name} 不在注册表中`);
 
     // Gate the NEW arguments: schema + sandbox/SSRF + risk + 契约叠加（防改参数绕过契约）。
-    const gate = runGateway(def, newArgs, { ...this.gatewayCtx(), contractGate: this.contractAuthority?.gateFor(row.session_id, def.name, newArgs) });
+    const gate = runGateway(def, newArgs, { ...this.gatewayCtx(), contractGate: this.contractAuthority?.gateFor(row.session_id, def.name, newArgs), budgetGate: this.budgetAuthority?.gateFor(row.session_id, def.name, newArgs) });
     if (!gate.ok) {
       // The revised call fails and is fed back to the LLM — no retry budget burn
       // for security/invalid_args (AC-08 second clause).

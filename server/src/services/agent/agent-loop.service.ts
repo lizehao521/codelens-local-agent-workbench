@@ -190,7 +190,7 @@ export interface AgentLoopDeps {
   runState?: RunStateService;
   /** 技能库（可选）：提供且启用时按当前 message 匹配 topK=3 技能注入 system prompt；否则零开销（向后兼容）。 */
   skillLibrary?: import('../skills/skill-library.service.js').SkillLibraryService;
-  contractAuthority?: import('../governance/contract-authority.js').ContractAuthority; }
+  contractAuthority?: import('../governance/contract-authority.js').ContractAuthority; budgetAuthority?: import('../governance/budget-authority.js').BudgetAuthority; }
 
 export interface TrialLock {
   provider: string;
@@ -1226,7 +1226,7 @@ export class AgentLoopService {
       sandboxRoot: this.deps.sandboxRoot,
       allowedDirs: this.deps.sandboxPermissions?.allowDirs ?? [],
       exemptions: this.deps.sandboxPermissions?.autoApprove,
-      checkpointEnabled: this.deps.checkpoint?.enabled, contractGate: this.deps.contractAuthority?.gateFor(target.session_id, def.name, args),
+      checkpointEnabled: this.deps.checkpoint?.enabled, contractGate: this.deps.contractAuthority?.gateFor(target.session_id, def.name, args), budgetGate: this.deps.budgetAuthority?.gateFor(target.session_id, def.name, args),
     });
     if (!gate.ok) {
       // P2-6: same orphaned-call hazard as above (security denial path).

@@ -45,6 +45,8 @@ export default defineConfig({
       'candidates/a64-ratelimit-lock-owner.candidate.ts',
       // A-14 权限契约治理层落地判据（用户授权 promote：契约内核/委托/决策/审计/撤销登记簿/gateway 叠加）
       'candidates/a14-permission-contract.guard.candidate.ts',
+      // A-15 预算守卫自治落地判据（用户授权 promote：内核/装配层 B-F1~F5/gateway 叠加）
+      'candidates/a15-budget-guard.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

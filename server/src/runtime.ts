@@ -49,7 +49,7 @@ import { McpController } from './controllers/mcp.controller.js';
 import { ProvidersController } from './controllers/providers.controller.js';
 import { HealthController } from './controllers/health.controller.js';
 import { SandboxPermissionsController } from './controllers/sandbox-permissions.controller.js';
-import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js';
+import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js';
 import { CapabilityRegistryService } from './services/capability/capability-registry.service.js';
 import { CapabilitiesController } from './controllers/capabilities.controller.js';
 import { TraceService } from './services/observability/trace.service.js';
@@ -183,11 +183,11 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   const sandboxPermissions = new SandboxPermissionService(db, config.sandboxRoot);
   // 按目录授权：工作区外首次访问弹一次；决定由 HTTP 端点结算，持久化后可复用。
   const sandboxGrants = new SandboxGrantService(db, config.sandboxRoot);
-  const contractAuthority = new ContractAuthority({ signingKey: config.serverApiKey || undefined }); // A-14
+  const contractAuthority = new ContractAuthority({ signingKey: config.serverApiKey || undefined }); const budgetAuthority = new BudgetAuthority(); // A-14/15：未签发则不启用叠加校验
   const approvalService = new ApprovalService(approvals, toolCalls, registry, () => ({
     sandboxRoot: config.sandboxRoot,
     allowedDirs: sandboxPermissions.allowDirs, checkpointEnabled: checkpointService.enabled,
-  }), contractAuthority);
+  }), contractAuthority, budgetAuthority);
   // 兜底 Key 试用 + 三级预算闸（A-01/A-02）：仅对 fallback 请求生效，计数落 DB。
   const fallbackBudget = new FallbackBudgetService(db, {
     trialEnabled: config.trialModeEnabled,
@@ -309,7 +309,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     // 工作区快照：loop 在每轮文件修改前捕获本轮将改动的文件；未启用时不捕获。
     checkpoint: checkpointService,
     // 工作区外目录授权：越界访问先弹一次，放行后并入 allowedDirs。
-    grants: sandboxGrants, contractAuthority, // A-14：仅签发契约的会话叠加校验
+    grants: sandboxGrants, contractAuthority, budgetAuthority, // A-14/15：仅签发契约/预算的会话叠加校验
     // 独立复核 + RunState：旁路能力，异常不阻断主流程。
     review: config.reviewEnabled ? reviewService : undefined,
     runState: runStateService,

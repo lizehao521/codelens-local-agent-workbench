@@ -17,10 +17,11 @@ import type { AutoApproveConfig } from './sandbox-permission.js';
 import { buildEffectPreview } from './effect-preview.js';
 import { isSensitivePath } from './sensitive-path.js';
 import { applyContractGate, type ContractGateContext } from '../governance/contract-gate.js';
+import { applyBudgetGate, type BudgetGateContext } from '../governance/budget-gate.js';
 
 export type GatewayVerdict =
   | { ok: true; verdict: RiskVerdict; args: Record<string, unknown> }
-  | { ok: false; code: 'INVALID_ARGS' | 'SECURITY_DENIED'; message: string; issues?: Array<{ path: string; message: string }> };
+  | { ok: false; code: 'INVALID_ARGS' | 'SECURITY_DENIED' | 'BUDGET_DENIED'; message: string; issues?: Array<{ path: string; message: string }> };
 
 export interface GatewayContext {
   sandboxRoot: string;
@@ -35,6 +36,8 @@ export interface GatewayContext {
    * 再过一遍契约验签/temporal/撤销/决策；未注入时行为与改造前完全一致（向后兼容）。
    */
   contractGate?: ContractGateContext;
+  /** 预算守卫叠加校验（A-15 落地，可选）：未注入时行为不变。 */
+  budgetGate?: BudgetGateContext;
 }
 
 // A33-A-1：与 http-request.tool.ts 的 METHODS 白名单同步。只有 GET/HEAD 是安全读方法，
@@ -227,7 +230,9 @@ export function runGateway(def: ToolDefinition, args: Record<string, unknown>, c
   const passed: GatewayVerdict = { ok: true, verdict: effect ? { ...verdict, effect } : verdict, args: data };
   // A-14：契约叠加校验（可选）。ctx.contractGate 未提供时 applyContractGate 原样返回 passed，
   // 现有全部调用与测试行为不变；提供时按 fail-closed 追加验签/temporal/撤销/决策闸。
-  return applyContractGate(passed, ctx.contractGate) as GatewayVerdict;
+  const gated = applyContractGate(passed, ctx.contractGate) as GatewayVerdict;
+  // A-15：预算叠加校验（可选）。未注入 budgetGate 时原样返回，保持既有行为。
+  return applyBudgetGate(gated, ctx.budgetGate) as GatewayVerdict;
 }
 
 /**
