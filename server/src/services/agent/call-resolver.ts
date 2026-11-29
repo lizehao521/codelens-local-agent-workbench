@@ -19,6 +19,7 @@ import type { SandboxGrantService } from '../tools/sandbox-grant.service.js';
 import { isSensitivePath } from '../tools/sensitive-path.js';
 import type { SseWriter } from './sse-writer.js';
 import type { ToolCallIR } from './turn-ir.js';
+import type { ContractAuthority } from '../governance/contract-authority.js';
 import { argsDigest } from '../../utils/digest.js';
 import { resolveCanonical } from '../../utils/tool-name.js';
 import { toolNotFoundObservation } from './system-prompt.js';
@@ -45,6 +46,8 @@ export interface ResolverDeps {
   checkpointEnabled?: boolean;
   /** 工作区外按目录授权：首次越界访问弹一次，记住后并入 allowedDirs。 */
   grants?: SandboxGrantService;
+  /** 权限契约权威（可选）：已签发契约的会话叠加契约校验，未签发行为不变。 */
+  contractAuthority?: ContractAuthority;
   reverseIndex: ReadonlyMap<string, string>;
   breaker: CircuitBreaker;
 }
@@ -196,6 +199,7 @@ export class CallResolver {
         allowedDirs,
         exemptions: this.deps.exemptions,
         checkpointEnabled: this.deps.checkpointEnabled,
+        contractGate: this.deps.contractAuthority?.gateFor(sessionId, def.name, call.arguments),
       });
       // 工作区外首次访问：不直接判死，弹一次目录授权；允许后重跑闸门。
       // 只对「绝对路径」开放这条路径：`..` 穿越永远不弹授权（它是攻击面，不是需求）。
@@ -220,6 +224,7 @@ export class CallResolver {
               allowedDirs: [...this.deps.allowedDirs, ...this.deps.grants.activeDirs()],
               exemptions: this.deps.exemptions,
               checkpointEnabled: this.deps.checkpointEnabled,
+              contractGate: this.deps.contractAuthority?.gateFor(sessionId, def.name, call.arguments),
             });
           }
         }

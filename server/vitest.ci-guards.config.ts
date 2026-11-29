@@ -43,6 +43,8 @@ export default defineConfig({
       'candidates/a43-deep-judge-baseurl.candidate.ts',
       'candidates/a43-recovery-scan.candidate.ts',
       'candidates/a64-ratelimit-lock-owner.candidate.ts',
+      // A-14 权限契约治理层落地判据（用户授权 promote：契约内核/委托/决策/审计/撤销登记簿/gateway 叠加）
+      'candidates/a14-permission-contract.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

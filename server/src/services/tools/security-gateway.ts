@@ -16,6 +16,7 @@ import { compileInputSchema, validateArgs } from './schema-validator.js';
 import type { AutoApproveConfig } from './sandbox-permission.js';
 import { buildEffectPreview } from './effect-preview.js';
 import { isSensitivePath } from './sensitive-path.js';
+import { applyContractGate, type ContractGateContext } from '../governance/contract-gate.js';
 
 export type GatewayVerdict =
   | { ok: true; verdict: RiskVerdict; args: Record<string, unknown> }
@@ -29,6 +30,11 @@ export interface GatewayContext {
   exemptions?: AutoApproveConfig;
   /** 写前快照是否启用：决定 overwrite 是否标为可恢复。 */
   checkpointEnabled?: boolean;
+  /**
+   * 权限契约叠加校验（A-14 落地，可选）：装配层注入后，runGateway 在既有检查之上
+   * 再过一遍契约验签/temporal/撤销/决策；未注入时行为与改造前完全一致（向后兼容）。
+   */
+  contractGate?: ContractGateContext;
 }
 
 // A33-A-1：与 http-request.tool.ts 的 METHODS 白名单同步。只有 GET/HEAD 是安全读方法，
@@ -218,7 +224,10 @@ export function runGateway(def: ToolDefinition, args: Record<string, unknown>, c
     verdict.approvalMode === 'none' && def.name !== 'fs.write'
       ? null
       : buildEffectPreview(def, data, ctx, verdict);
-  return { ok: true, verdict: effect ? { ...verdict, effect } : verdict, args: data };
+  const passed: GatewayVerdict = { ok: true, verdict: effect ? { ...verdict, effect } : verdict, args: data };
+  // A-14：契约叠加校验（可选）。ctx.contractGate 未提供时 applyContractGate 原样返回 passed，
+  // 现有全部调用与测试行为不变；提供时按 fail-closed 追加验签/temporal/撤销/决策闸。
+  return applyContractGate(passed, ctx.contractGate) as GatewayVerdict;
 }
 
 /**
