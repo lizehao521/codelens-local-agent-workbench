@@ -22,6 +22,10 @@ import { fsGlobTool } from './fs-glob.tool.js';
 import { codeSearchTool } from './code-search.tool.js';
 import { agentVerifyTool } from './agent-verify.tool.js';
 import { rsiExecTool } from './rsi-exec.tool.js';
+import { fullstackAdaptTool } from './fullstack-adapt.tool.js';
+import { pageDesignTool } from './page-design.tool.js';
+import { mergeAdaptTool } from './merge-adapt.tool.js';
+import { postSyncVerifyTool } from './post-sync-verify.tool.js';
 
 export const BUILTIN_TOOLS: readonly ToolDefinition[] = [
   httpRequestTool,
@@ -45,4 +49,8 @@ export const BUILTIN_TOOLS: readonly ToolDefinition[] = [
   codeSearchTool,
   agentVerifyTool,
   rsiExecTool,
+  fullstackAdaptTool,
+  pageDesignTool,
+  mergeAdaptTool,
+  postSyncVerifyTool,
 ];

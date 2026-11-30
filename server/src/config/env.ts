@@ -4,6 +4,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { FULLSTACK_ADAPT_SCHEMA, mapFullstackAdaptConfig, type FullstackAdaptConfig } from '../services/fullstack-adapt/config.js';
+import { POST_SYNC_VERIFY_SCHEMA, mapPostSyncVerifyConfig, type PostSyncVerifyConfig } from '../services/post-sync-verify/config.js';
 
 /**
  * 加载包根目录下的 `.env`（Node ≥22 内置能力，无需 dotenv 依赖）。
@@ -30,23 +32,23 @@ function loadDotEnv(): void {
 loadDotEnv();
 
 /** 导出以供测试钉住默认值（C3：默认值也是判据，必须可被打红）。 */
-export const envSchema = z.object({
+const BASE_ENV_SCHEMA = {
   PORT: z.coerce.number().int().min(1).max(65535).default(8080),
   /**
-   * 监听地址。默认 `127.0.0.1`（仅本机）—— 这是刻意的安全默认：
-   * 服务带高危工具（`sys.exec`、`fs.write`）与恢复码端点，裸奔 `0.0.0.0`
-   * 等于把审批面暴露给局域网。需要局域网/容器访问时显式设 `HOST=0.0.0.0`
-   * （Dockerfile 已内置该设置，容器内端口映射不受影响）。
-   */
+    * 监听地址。默认 `127.0.0.1`（仅本机）—— 这是刻意的安全默认：
+    * 服务带高危工具（`sys.exec`、`fs.write`）与恢复码端点，裸奔 `0.0.0.0`
+    * 等于把审批面暴露给局域网。需要局域网/容器访问时显式设 `HOST=0.0.0.0`
+    * （Dockerfile 已内置该设置，容器内端口映射不受影响）。
+    */
   HOST: z.string().default('127.0.0.1'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   ALLOWED_ORIGINS: z.string().default(''),
   LLM_SERVER_API_KEY: z.string().default(''),
   /**
-   * 失败自动切换的 API Key 池（逗号分隔，按书写顺序轮换）。
-   * 空 = 不启用轮换，沿用 LLM_SERVER_API_KEY 单 key 行为。
-   * 仅存本地 .env，服务端不落库、不记日志；密钥仅在请求时以 Bearer 透传。
-   */
+    * 失败自动切换的 API Key 池（逗号分隔，按书写顺序轮换）。
+    * 空 = 不启用轮换，沿用 LLM_SERVER_API_KEY 单 key 行为。
+    * 仅存本地 .env，服务端不落库、不记日志；密钥仅在请求时以 Bearer 透传。
+    */
   LLM_API_KEYS: z.string().default(''),
   // ── L2 深判专用（会话 provider/model 不命中时用这些兜底） ──
   DEEP_ASSESSOR_BASE_URL: z.string().default(''),
@@ -61,23 +63,23 @@ export const envSchema = z.object({
   AGENT_MAX_CONCURRENT: z.coerce.number().int().min(1).max(16).default(3),
   // ── 四道任务预算（A）───────────────────────────────────────────────────
   /**
-   * 单任务工具调用总次数上限（默认 40）。
-   * 依据：默认 12 轮 × 平均 3 次调用 ≈ 36，留 4 次余量；再高通常意味着空转。
-   */
+    * 单任务工具调用总次数上限（默认 40）。
+    * 依据：默认 12 轮 × 平均 3 次调用 ≈ 36，留 4 次余量；再高通常意味着空转。
+    */
   AGENT_MAX_TOOL_CALLS: z.coerce.number().int().min(1).max(200).default(40),
   /**
-   * 单任务墙钟预算（ms，默认 180000）。
-   * 依据：沿用既有 TASK_BUDGET_MS —— 本地/远端首字节常 5–20s，12 轮正常任务
-   * 实测多在 60–150s；180s 是「明显异常」而非「正常偏慢」的分界。
-   */
+    * 单任务墙钟预算（ms，默认 180000）。
+    * 依据：沿用既有 TASK_BUDGET_MS —— 本地/远端首字节常 5–20s，12 轮正常任务
+    * 实测多在 60–150s；180s 是「明显异常」而非「正常偏慢」的分界。
+    */
   AGENT_TASK_BUDGET_MS: z.coerce.number().int().min(1000).max(3_600_000).default(180_000),
   /** token 硬顶 = 上下文窗口 × 系数（默认 2）；自适应硬顶默认 ×4。 */
   AGENT_TOKEN_BUDGET_FACTOR: z.coerce.number().min(1).max(10).default(2),
   AGENT_TOKEN_BUDGET_MAX_FACTOR: z.coerce.number().min(1).max(10).default(4),
   /**
-   * 收敛判定：连续 N 轮无新增文件改动 / 证据 / 工具结果变化即停（默认 3）。
-   * 依据：1 轮可能是模型在确认，2 轮仍可能重试；3 轮同签名基本可判空转。0 = 关闭。
-   */
+    * 收敛判定：连续 N 轮无新增文件改动 / 证据 / 工具结果变化即停（默认 3）。
+    * 依据：1 轮可能是模型在确认，2 轮仍可能重试；3 轮同签名基本可判空转。0 = 关闭。
+    */
   AGENT_CONVERGENCE_ROUNDS: z.coerce.number().int().min(0).max(20).default(3),
   /** MCP servers JSON override (desktop packaging writes it under userData). */
   MCP_CONFIG_PATH: z.string().default(''),
@@ -126,36 +128,36 @@ export const envSchema = z.object({
   /** 每 IP 每日试用次数（TRIAL_MODE_ENABLED=true 时生效）；0 = 不限。 */
   TRIAL_DAILY_LIMIT: z.coerce.number().int().min(0).default(5),
   /**
-   * 试用锁定的上游 provider id（默认 nvidia）。
-   * 未自带 Key 的请求会被强制改到这个上游——否则默认 provider + 服务端兜底 Key 会必然 401。
-   */
+    * 试用锁定的上游 provider id（默认 nvidia）。
+    * 未自带 Key 的请求会被强制改到这个上游——否则默认 provider + 服务端兜底 Key 会必然 401。
+    */
   TRIAL_PROVIDER: z.string().default('nvidia'),
   /** 试用锁定的模型 id（与 TRIAL_PROVIDER 配套）。 */
   TRIAL_MODEL: z.string().default('nvidia/nemotron-3-ultra-550b-a55b'),
   /**
-   * 试用锁定的上游 base URL（OpenAI 兼容）。空 = 用 provider 注册表内置地址。
-   * 自建/未验证网关照这里配置，默认不启用；**源码不硬编码任何试用地址**。
-   */
+    * 试用锁定的上游 base URL（OpenAI 兼容）。空 = 用 provider 注册表内置地址。
+    * 自建/未验证网关照这里配置，默认不启用；**源码不硬编码任何试用地址**。
+    */
   TRIAL_BASE_URL: z.string().default(''),
   /** 上游首包超时（ms）：0/负 = 默认 60000；下限 1000，上限 600000。 */
   UPSTREAM_TIMEOUT_MS: z.coerce.number().int().min(0).default(60_000),
   /**
-   * 上游连接失败重试次数（仅网络类失败重试；超时不重试，避免把等待翻倍）。
-   * 0 = 不重试；上限 3。
-   */
+    * 上游连接失败重试次数（仅网络类失败重试；超时不重试，避免把等待翻倍）。
+    * 0 = 不重试；上限 3。
+    */
   UPSTREAM_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(0),
   /** 兜底 Key 全局日 token 预算（所有匿名用户合计）；0 = 不限。 */
   FALLBACK_GLOBAL_DAILY_TOKEN_LIMIT: z.coerce.number().int().min(0).default(0),
-  /** 兜底 Key 每 IP 日 token 预算；0 = 不限。 */
+  /** 兜底 Key 每 IP 日 token 预算（匿名用户合计）；0 = 不限。 */
   FALLBACK_PER_IP_DAILY_TOKEN_LIMIT: z.coerce.number().int().min(0).default(0),
   /** 兜底 Key 单任务 token 预算（覆盖上下文×2 软闸）；0 = 沿用软闸。 */
   FALLBACK_PER_TASK_TOKEN_LIMIT: z.coerce.number().int().min(0).default(0),
   // ── sys.exec 命令执行工具（默认关闭危险面：白名单越短越安全）──
   /**
-   * sys.exec 命令白名单（逗号分隔的逻辑命令名，如 `git,node`）。
-   * **空 = 全拒**（fail-closed）。此处故意背离「0 = 不限」的项目惯例：
-   * 对 exec 场景，「不限」等于 RCE 零门槛，而空值最常见的来源是「用户忘了配」。
-   */
+    * sys.exec 命令白名单（逗号分隔的逻辑命令名，如 `git,node`）。
+    * **空 = 全拒**（fail-closed）。此处故意背离「0 = 不限」的项目惯例：
+    * 对 exec 场景，「不限」等于 RCE 零门槛，而空值最常见的来源是「用户忘了配」。
+    */
   EXEC_TOOL_ALLOWLIST: z.string().default('git,node'),
   /** sys.exec 单次调用默认超时（ms）；0 = 取默认值（不给无界）。 */
   EXEC_TOOL_TIMEOUT_MS: z.coerce.number().int().min(0).default(60000),
@@ -166,9 +168,12 @@ export const envSchema = z.object({
   POLICY_INJECT_MAX_LESSONS: z.coerce.number().int().min(0).default(8),
   /** 每轮注入文本的字符上限（含序号前缀）；0 = 不限。 */
   POLICY_INJECT_MAX_CHARS: z.coerce.number().int().min(0).default(480),
-});
+} as const;
 
-export interface AppConfig {
+/** 导出以供测试钉住默认值（C3：默认值也是判据，必须可被打红）。 */
+export const envSchema = z.object({ ...BASE_ENV_SCHEMA, ...FULLSTACK_ADAPT_SCHEMA, ...POST_SYNC_VERIFY_SCHEMA });
+
+export interface AppConfig extends FullstackAdaptConfig, PostSyncVerifyConfig {
   port: number;
   /** 监听地址；默认 127.0.0.1（仅本机），需暴露时显式设 HOST=0.0.0.0。 */
   host: string;
@@ -426,6 +431,17 @@ function buildConfig(source: NodeJS.ProcessEnv): AppConfig {
     execToolAllowlist: parseAllowlist(env.EXEC_TOOL_ALLOWLIST),
     execToolTimeoutMs: positiveOr(env.EXEC_TOOL_TIMEOUT_MS, 60000),
     execToolMaxTimeoutMs: positiveOr(env.EXEC_TOOL_MAX_TIMEOUT_MS, 300000),
+    // ── fullstack-adapt 段（展开合并 FULLSTACK_ADAPT_SCHEMA，file-size 棘轮净增压在 config.ts 侧）──
+    fullstackAdaptDimensions: mapFullstackAdaptConfig(env).fullstackAdaptDimensions,
+    fullstackAdaptAdversaryRounds: mapFullstackAdaptConfig(env).fullstackAdaptAdversaryRounds,
+    fullstackAdaptDisputeThreshold: mapFullstackAdaptConfig(env).fullstackAdaptDisputeThreshold,
+    fullstackAdaptConfirmTimeoutMs: mapFullstackAdaptConfig(env).fullstackAdaptConfirmTimeoutMs,
+    fullstackAdaptDesignLanguage: mapFullstackAdaptConfig(env).fullstackAdaptDesignLanguage,
+    fullstackAdaptMaxFileBytes: mapFullstackAdaptConfig(env).fullstackAdaptMaxFileBytes,
+    // ── post-sync-verify 段（展开合并 POST_SYNC_VERIFY_SCHEMA，file-size 棘轮净增压在 config.ts 侧）──
+    postSyncVerifyReportPath: mapPostSyncVerifyConfig(env).postSyncVerifyReportPath,
+    postSyncVerifyOutputDir: mapPostSyncVerifyConfig(env).postSyncVerifyOutputDir,
+    postSyncVerifyTimeoutMs: mapPostSyncVerifyConfig(env).postSyncVerifyTimeoutMs,
   };
 }
 

@@ -45,6 +45,10 @@ export const ErrorCode = {
   CHECKPOINT_MANIFEST_INVALID: 'CHECKPOINT_MANIFEST_INVALID',
   SKILL_ALREADY_EXISTS: 'SKILL_ALREADY_EXISTS',
   SKILL_NOT_FOUND: 'SKILL_NOT_FOUND',
+  // ---- post-sync-verify 组件新增错误码（任务 8.1）──
+  REPORT_NOT_FOUND: 'REPORT_NOT_FOUND',
+  REPORT_PARSE_FAILED: 'REPORT_PARSE_FAILED',
+  VERIFY_TIMEOUT: 'VERIFY_TIMEOUT',
 } as const;
 
 export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
@@ -85,9 +89,10 @@ const STATUS_BY_CODE: Record<string, number> = {
   CHECKPOINT_MANIFEST_INVALID: 400,
   SKILL_ALREADY_EXISTS: 409,
   SKILL_NOT_FOUND: 404,
-  ARTIFACT_NOT_FOUND: 404,
-  ARTIFACT_PATH_ESCAPE: 400,
-  ARTIFACT_TOO_LARGE: 413,
+  // ---- post-sync-verify 组件新增状态映射（任务 8.1）──
+  REPORT_NOT_FOUND: 404,
+  REPORT_PARSE_FAILED: 400,
+  VERIFY_TIMEOUT: 504,
 };
 
 /** Error with a stable machine-readable code and mapped HTTP status. */

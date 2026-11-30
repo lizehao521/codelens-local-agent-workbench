@@ -70,6 +70,19 @@ import { PluginsController } from './controllers/plugins.controller.js';
 import { probeSandboxWritable } from './utils/sandbox-probe.js';
 import { RsiBridgeService } from './services/rsi/rsi-bridge.service.js';
 import { RsiSchedulerService, setRsiScheduler } from './services/rsi/scheduler.service.js';
+import { AdaptRepository } from './services/fullstack-adapt/adapt.repository.js';
+import { AdaptService } from './services/fullstack-adapt/adapt.service.js';
+import { PageDesignService } from './services/fullstack-adapt/page-design.service.js';
+import { AdaptMergeService } from './services/fullstack-adapt/adapt-merge.service.js';
+import { FullstackAdversaryService } from './services/fullstack-adapt/fullstack-adversary.service.js';
+import { loadAdaptConfig } from './services/fullstack-adapt/config.js';
+import { setAdaptService } from './tools/builtin/fullstack-adapt.tool.js';
+import { setPageDesignService } from './tools/builtin/page-design.tool.js';
+import { setMergeAdaptService } from './tools/builtin/merge-adapt.tool.js';
+import { VerifyService } from './services/post-sync-verify/verify.service.js';
+import { VerifyRepository } from './services/post-sync-verify/report.repository.js';
+import { loadVerifyConfig } from './services/post-sync-verify/config.js';
+import { setPostSyncVerifyService } from './tools/builtin/post-sync-verify.tool.js';
 
 export interface Runtime {
   db: Db;
@@ -179,6 +192,27 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     maxFiles: config.checkpointMaxFiles,
     maxBytes: config.checkpointMaxBytes,
   });
+  // ── fullstack-adapt 服务装配（在 CheckpointService 之后追加，依赖 checkpointService 供回滚）──
+  const adaptConfig = loadAdaptConfig(process.env);
+  const adaptRepository = new AdaptRepository(db);
+  const fullstackAdversary = new FullstackAdversaryService(
+    adaptConfig,
+    adapter,
+    { baseUrl: config.deepAssessorBaseUrl || 'https://api.openai.com', apiKey: config.serverApiKey, model: config.deepAssessorModel || 'openai-compatible' },
+    { concurrentSupported: true },
+  );
+  const adaptService = new AdaptService(adaptRepository, adaptConfig, fullstackAdversary);
+  const pageDesignService = new PageDesignService(adaptRepository, adaptConfig, fullstackAdversary);
+  const adaptMergeService = new AdaptMergeService(adaptRepository, adaptConfig, checkpointService);
+  // 注入服务持有者（handler 调用前完成）
+  setAdaptService(adaptService);
+  setPageDesignService(pageDesignService);
+  setMergeAdaptService(adaptMergeService);
+  // ── post-sync-verify 服务装配（在 fullstack-adapt 装配块之后追加）──
+  const verifyConfig = loadVerifyConfig(process.env);
+  const verifyRepository = new VerifyRepository(db);
+  const verifyService = new VerifyService(verifyRepository, verifyConfig);
+  setPostSyncVerifyService(verifyService);
   // 沙箱权限服务：单一实例，loop（运行时 gateway/executor 实时读取）与 API 控制器共用。
   const sandboxPermissions = new SandboxPermissionService(db, config.sandboxRoot);
   // 按目录授权：工作区外首次访问弹一次；决定由 HTTP 端点结算，持久化后可复用。

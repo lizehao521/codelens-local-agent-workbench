@@ -130,3 +130,6 @@ client/playwright-report/
 /.self-upgrade/proposals/
 /server/.probe-run-*/
 /workspace/
+# 上游归档副本（codeload 兜底下载的 tar.gz，非源码，体积大，不进版本控制）
+codelens-main.tar.gz
+codelens-upstream-latest.tar.gz

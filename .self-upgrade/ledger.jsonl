@@ -210,3 +210,7 @@
 {"type":"verify","at":"2026-11-27T00:43:18.958Z","proposalId":"test-patch-1","suite":"unit","passed":0,"total":1,"score":0,"regression":true,"durationMs":180072,"ok":false}
 {"type":"proposal-stored","at":"2026-11-27T00:43:45.229Z","proposalId":"final-test","kind":"patch","targetPath":"src/tools/x.ts","ok":true}
 {"type":"apply-patch","at":"2026-11-27T00:45:09.784Z","proposalId":"final-test-4","kind":"patch","targetPath":"src/tools/x.ts","filesChanged":["src/tools/x.ts"],"domain":"D1","rollbackPointId":"final-test-4","ok":true}
+{"at":"2026-11-29T13:59:06.830Z","verdict":"aborted","layer":"infra","code":"UPSTREAM_UNREACHABLE","base":"(未配置)","reason":"没有配置任何 LLM 上游地址（RSI_BASE_URL / TRIAL_BASE_URL）","countsAgainstAgent":false}
+{"at":"2026-11-29T22:02:38.462Z","verdict":"aborted","layer":"infra","code":"UPSTREAM_UNREACHABLE","base":"(未配置)","reason":"没有配置任何 LLM 上游地址（RSI_BASE_URL / TRIAL_BASE_URL）","countsAgainstAgent":false}
+{"at":"2026-11-30T04:02:33.015Z","verdict":"aborted","layer":"infra","code":"UPSTREAM_UNREACHABLE","base":"(未配置)","reason":"没有配置任何 LLM 上游地址（RSI_BASE_URL / TRIAL_BASE_URL）","countsAgainstAgent":false}
+{"at":"2026-11-30T10:02:35.784Z","verdict":"aborted","layer":"infra","code":"UPSTREAM_UNREACHABLE","base":"(未配置)","reason":"没有配置任何 LLM 上游地址（RSI_BASE_URL / TRIAL_BASE_URL）","countsAgainstAgent":false}

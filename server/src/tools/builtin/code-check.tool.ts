@@ -39,7 +39,8 @@ function scriptKindForPath(path: string): ts.ScriptKind {
   }
 }
 
-function inspectSyntax(src: string, path: string): SyntaxErrorInfo | null {
+/** TS/JS 系语法解析（纯函数，供 code-check 工具与 fullstack-adapt 维度检查器复用）。 */
+export function inspectSyntax(src: string, path: string): SyntaxErrorInfo | null {
   const sourceFile = ts.createSourceFile(
     path,
     src,

@@ -1,5 +1,7 @@
 /** Schema DDL — single source of truth; kept as one string so DB and reviewed doc cannot drift. */
 import { PLAN_SCHEMA_DDL, applyPlanMigration } from './plan-schema.js';
+import { FULLSTACK_ADAPT_SCHEMA_DDL, applyFullstackAdaptMigration } from '../services/fullstack-adapt/migration.js';
+import { POST_SYNC_VERIFY_SCHEMA_DDL, applyPostSyncVerifyMigration } from '../services/post-sync-verify/migration.js';
 export const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS sessions (
   id                     TEXT PRIMARY KEY,
@@ -445,7 +447,9 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
 
 INSERT OR IGNORE INTO schema_migrations (version, name, applied_at)
 VALUES (1, '001-initial-agent-schema', 1761234567890);
-${PLAN_SCHEMA_DDL}`;
+${PLAN_SCHEMA_DDL}
+${FULLSTACK_ADAPT_SCHEMA_DDL}
+${POST_SYNC_VERIFY_SCHEMA_DDL}`;
 
 export const SCHEMA_VERSION = 5;
 
@@ -607,6 +611,17 @@ export function applyMigrations(db: MigrationDb): number[] {
     );
     applied.push(9);
   }
+
+  // ── 011：fullstack-adapt 四表（adapt_plans / page_designs / adapt_changes /
+  // adapt_merge_results）──────────────────────────────────────────────────
+  // DDL 已由 SCHEMA_SQL 的 CREATE TABLE IF NOT EXISTS 幂等建出；这里显式做版本记账，
+  // 旧库升上来后不会漏。在 version=10 之后追加（code-review 迁移未装配，此处直接接在 v9 后）。
+  applied.push(...applyFullstackAdaptMigration(db));
+
+  // ── 012：post-sync-verify 验证记录表（verify_records）──────────────────────────
+  // DDL 已由 SCHEMA_SQL 的 CREATE TABLE IF NOT EXISTS 幂等建出；这里显式做版本记账，
+  // 旧库升上来后不会漏。在 fullstack-adapt version=11 之后追加（version=12）。
+  applied.push(...applyPostSyncVerifyMigration(db));
 
   return applied;
 }
