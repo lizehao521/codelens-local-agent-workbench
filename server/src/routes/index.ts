@@ -14,6 +14,7 @@ import { createJudgeRoutes } from './judge.routes.js';
 import { createPolicyRoutes } from './policy.routes.js';
 import { createRsiRoutes } from './rsi.routes.js';
 import { createRsiSchedulerRoutes } from './rsi-scheduler.routes.js';
+import { createRsiProductRoutes } from './rsi-product.routes.js';
 import { createRsiApplyRoutes } from './rsi-apply.routes.js';
 import { createRsiProposalsRoutes } from './rsi-proposals.routes.js';
 import { getRsiScheduler } from '../services/rsi/scheduler.service.js';
@@ -99,6 +100,7 @@ export function createApiRouter(deps: ApiRouterDeps): Router {
   v1.use(createPolicyRoutes(deps.policy));
   v1.use(createRsiRoutes(deps.rsi));
   v1.use(createRsiSchedulerRoutes(() => getRsiScheduler()));
+  v1.use('/rsi', createRsiProductRoutes({ db: deps.db }));
   v1.use('/rsi', createRsiApplyRoutes(deps.rsiApply, deps.rsiVerify, deps.db));
   v1.use('/rsi', createRsiProposalsRoutes({ proposals: deps.rsiProposals, reflection: deps.rsiReflection }));
   v1.use(createCapabilitiesRoutes({ capabilities: deps.capabilities }));

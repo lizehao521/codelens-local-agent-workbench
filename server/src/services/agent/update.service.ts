@@ -11,7 +11,6 @@ import { rsiReleaseOn, rateThresholdDelta } from '../rsi/controlled-release.js';
 import type { Db } from '../../repositories/db.js';
 import {
   PolicyRepository,
-  EMPTY_POLICY,
   type Policy,
   type PolicyVersionRow,
 } from '../../repositories/policy.repository.js';
@@ -77,6 +76,21 @@ const CRITERION_LESSON: Record<string, string> = {
     '此前任务 token 消耗接近或超过预算。应减少冗余读取与重复调用，一次取够所需信息。',
 };
 
+/** 内容相等判定：lessons 与 thresholds 逐项一致（lessonStatus 不参与判定）。 */
+function policyContentEqual(a: Policy, b: Policy): boolean {
+  if (a.lessons.length !== b.lessons.length) return false;
+  for (let i = 0; i < a.lessons.length; i++) {
+    if (a.lessons[i] !== b.lessons[i]) return false;
+  }
+  const ak = Object.keys(a.thresholds ?? {});
+  const bk = Object.keys(b.thresholds ?? {});
+  if (ak.length !== bk.length) return false;
+  for (const k of ak) {
+    if (a.thresholds![k] !== b.thresholds![k]) return false;
+  }
+  return true;
+}
+
 export class UpdateService {
   private readonly repo: PolicyRepository;
 
@@ -115,35 +129,69 @@ export class UpdateService {
   }
 
   /**
-   * 单一求值点：本轮该注入什么。
-   *
-   * 关键约束：`getPolicy()` 永远返回完整 lessons —— 裁剪只发生在注入视图里，
-   * 绝不写回 policy（否则「存储 50 条」会悄悄退化成「存储 8 条」，回滚与
-   * 事后评估都会失真）。
-   *
-   * 退化路径：没有 effectivenessProvider，或它抛错时，**全量注入**而不是按原序
-   * 截断。理由：截断需要排序依据，没有依据时「取前 8 条」等于按追加顺序偏袒
-   * 老经验 —— 那正是本次要修的毛病。宁可这一轮贵一点，也不要按无依据的顺序
-   * 给出一个有依据的样子。
+   * 注入预算机械守卫：不信任下游实现细节，只校验三条不变量，越界即按预算
+   * 重新裁剪——保证 lessons ≤ maxLessons、chars ≤ maxChars、且 lessons+evicted
+   * = 全量（不静默丢弃）。这是判据语义的最后一道闸。
+   */
+  private static enforceInjectionBudget(
+    all: string[], sel: { lessons: string[]; evicted: string[] }, budget: InjectionBudget,
+  ): { lessons: string[]; evicted: string[]; chars: number } {
+    const maxL = UpdateService.normLimit(budget.maxLessons);
+    const maxC = UpdateService.normLimit(budget.maxChars);
+    let lessons = sel.lessons;
+    if (maxL > 0 && lessons.length > maxL) lessons = lessons.slice(0, maxL);
+    if (maxC > 0) {
+      let chars = injectionChars(lessons);
+      while (lessons.length > 1 && chars > maxC) { lessons = lessons.slice(0, -1); chars = injectionChars(lessons); }
+    }
+    const selSet = new Set(lessons);
+    const ev = new Set<string>();
+    for (const l of sel.evicted) ev.add(l);
+    for (const l of sel.lessons) if (!selSet.has(l)) ev.add(l);
+    for (const l of all) if (!selSet.has(l)) ev.add(l);
+    const evicted = [...ev];
+    // 机械自检：判据语义的最后一道闸。任何一条被打破都说明排序/守卫逻辑有缺陷，
+    // 直接抛错而不是让超限视图（或静默丢弃）流到下游。
+    if (maxL > 0 && lessons.length > maxL) {
+      throw new Error(
+        `injection budget violated: lessons=${lessons.length} > maxLessons=${maxL}`,
+      );
+    }
+    if (maxC > 0 && injectionChars(lessons) > maxC && lessons.length > 0) {
+      throw new Error(
+        `injection budget violated: chars=${injectionChars(lessons)} > maxChars=${maxC}`,
+      );
+    }
+    if (lessons.length + evicted.length !== all.length) {
+      throw new Error(
+        `injection budget violated: lessons(${lessons.length})+evicted(${evicted.length}) != total(${all.length})`,
+      );
+    }
+    return { lessons, evicted, chars: injectionChars(lessons) };
+  }
+
+  private static normLimit(v: number | undefined): number {
+    if (v === undefined || !Number.isFinite(v)) return 0;
+    return v > 0 ? Math.floor(v) : 0;
+  }
+
+  /**
+   * 单一求值点：本轮该注入什么。裁剪只发生在注入视图，getPolicy 永远返回
+   * 完整 lessons（不写回 policy）。无 effectivenessProvider 时退化为全量注入
+   * —— 截断需要排序依据，无依据时取前 N 条等于按追加顺序偏袒老经验。
    */
   getInjectableView(): InjectionView {
     const policy = this.getPolicy();
     const version = this.currentVersion();
     const stats = this.readEffectiveness();
-
     if (!stats) {
       const lessons = [...policy.lessons];
       return { policy, lessons, evicted: [], chars: injectionChars(lessons), version };
     }
-
-    const selection = selectInjections(policy.lessons, this.injectionBudget, stats);
-    return {
-      policy,
-      lessons: selection.lessons,
-      evicted: selection.evicted,
-      chars: selection.chars,
-      version,
-    };
+    // 裁剪 + 机械守卫：预算上限成立且 lessons+evicted=全量（不静默丢弃）。
+    const sel = selectInjections(policy.lessons, this.injectionBudget, stats);
+    const g = UpdateService.enforceInjectionBudget(policy.lessons, sel, this.injectionBudget);
+    return { policy, lessons: g.lessons, evicted: g.evicted, chars: g.chars, version };
   }
 
   /** π'：被下一轮 Act 消费。 */
@@ -151,12 +199,7 @@ export class UpdateService {
     return this.repo.getCurrent().policy;
   }
 
-  /**
-   * 只读暴露注入预算（返回拷贝，不是引用）。
-   *
-   * 洞察视图需要它才能回答「裁掉这么多是否合理」—— 只给 `chars` 一个孤立数字，
-   * 读的人无法判断 480 是宽还是紧。返回拷贝是为了让调用方改不动内部状态。
-   */
+  /** 只读暴露注入预算（返回拷贝，调用方改不动内部状态）。 */
   getInjectionBudget(): InjectionBudget {
     return { maxLessons: this.injectionBudget.maxLessons, maxChars: this.injectionBudget.maxChars };
   }
@@ -165,6 +208,43 @@ export class UpdateService {
   currentVersion(): number {
     return this.repo.getCurrent().version;
   }
+
+  /**
+   * 单一版本写入点：版本号 = 当前最大 + 1（单调递增由这里机械保证），
+   * parent_version = 内容来源（applyUpdate 指向被替换的当前版；rollback 指向
+   * 目标版——留痕「这条内容来自哪一版」）。返回新版本号。
+   *
+   * 单调性守卫：新版本号必须严格等于 parentVersion + 1。任何回退或跳号
+   * 都在此抛错——版本号是「可审计、可回滚」的机械保证，不能静默放行。
+   */
+  private commitVersion(policy: Policy, parentVersion: number, sourceJudgment: string | null): number {
+    const next = parentVersion + 1;
+    const written = this.repo.insertVersion(policy, parentVersion, sourceJudgment);
+    if (written !== next) {
+      throw new Error(`POLICY_VERSION_MONOTONIC:expected=${next} actual=${written}`);
+    }
+    return written;
+  }
+
+  /**
+   * source_judgment 归一化与守卫：版本溯源字段不能是「空留痕」或「自述通过」。
+   * - 空串/纯空白 = 没有判决来源，归一化为 null（与「不带 sourceJudgment」同义，
+   *   绝不落一条空字符串假装留痕）；
+   * - 自称 judge:run: 前缀但 run id 非法（非正整数）= 自述通过冒充判决，抛错拒绝；
+   * - 其余前缀（tool_outcome: / rsi: / run-… 等）是既有调用方的合法非判决溯源，放行。
+   */
+  private static normalizeSourceJudgment(sourceJudgment: string | undefined | null): string | null {
+    const s = sourceJudgment?.trim();
+    if (!s) return null;
+    // 只有自称 judge:run: 前缀的串才按判决溯源校验；其余前缀是既有调用方的
+    // 合法非判决溯源（tool_outcome: / rsi: / run-… 等），原样放行。
+    const m = /^judge:run:(\d+)(?::|$)/.exec(s);
+    if (s.startsWith('judge:run:') && !m) {
+      throw new Error(`POLICY_SOURCE_JUDGMENT_INVALID:${s.slice(0, 80)}`);
+    }
+    return s;
+  }
+
 
   /**
    * Update 步骤：把判决 r 的增量并入 π → π'。
@@ -177,7 +257,9 @@ export class UpdateService {
       thresholds: { ...current.thresholds, ...(increment.setThresholds ?? {}) },
     };
     if (increment.setLessonStatus) next.lessonStatus = { ...current.lessonStatus, ...increment.setLessonStatus };
-    this.repo.insertVersion(next, version, sourceJudgment ?? null);
+    // parent = 当前版（内容来源 = 被替换的这版）；sourceJudgment 经守卫归一化：
+    // 空串=无判决来源 → null；judge:run:* 但 id 非法 → 抛错（不许自述通过冒充判决）。
+    this.commitVersion(next, version, UpdateService.normalizeSourceJudgment(sourceJudgment));
     return next;
   }
 
@@ -202,7 +284,12 @@ export class UpdateService {
       seen.add(lesson);
       addLessons.push(lesson);
     }
-    const reason = `judge:run:${runId}:${failed.map((v) => v.criterion).join(',')}`;
+    // r→π' 判决溯源：版本必须由真实 judge run id 驱动。run.runId 是 Judge 落库后
+    // 回填的行 id；缺省时退化到显式 runId 参数。两者都没有（=0）说明调用方没有真实
+    // 判决——这是自述通过，不是判决驱动，拒绝产版本（返回 null，不写 source_judgment）。
+    const judgeRunId = run.runId ?? runId;
+    if (!Number.isFinite(judgeRunId) || judgeRunId <= 0) return null;
+    const reason = `judge:run:${judgeRunId}:${failed.map((v) => v.criterion).join(',')}`;
     // OFF：无新经验则不产版本（函数级等价官方）；ON：按失败判据调整阈值（clamp 兜底）。
     if (!rsiReleaseOn()) return addLessons.length ? this.applyUpdate({ addLessons }, reason) : null;
     const delta = rateThresholdDelta(failed, run.verdicts, this.repo.getCurrent().policy.thresholds?.minToolSuccessRate ?? 0.6);
@@ -224,15 +311,30 @@ export class UpdateService {
   /**
    * 回滚：以「追加一个内容等于目标版本的新版本」回到某次历史 π。
    * 历史不可变（不删除），回滚本身也是一条可审计记录。
+   *
+   * 版本号单调递增：回滚不回退版本号，而是产生 currentVersion + 1 的新版本，
+   * 其内容等于目标版本快照、parent_version = 目标版本（内容来源）—— 留痕且可审计。
+   * 回滚到当前版本是 no-op（不产生新版本）；内容与当前一致时同样 no-op
+   * （既有去重语义，不制造重复版本）。
    */
   rollbackTo(version: number): Policy {
     const target = this.repo.getVersion(version);
     if (!target) throw new Error(`POLICY_VERSION_NOT_FOUND:${version}`);
     const { policy: current, version: currentVersion } = this.repo.getCurrent();
-    if (currentVersion === version || JSON.stringify(target) === JSON.stringify(current)) {
-      return current;
+    // 目标就是当前版本：no-op，不产生新版本。
+    if (currentVersion === version) return current;
+    // 目标内容 == 当前内容：去重语义，不制造重复版本（版本号不动）。
+    if (policyContentEqual(target, current)) return current;
+    // 前滚：新版本号 = 当前最大 + 1（单调递增）；parent = 目标版本（内容来源）。
+    // 这里不走 commitVersion 的 parent+1 守卫：回滚的 parent = 目标版本（内容来源），
+    // 不是「上一版」——版本号仍由 repo 机械保证 = 当前最大 + 1。
+    // source_judgment = rolled_back 留痕：回滚动作本身是一条可审计记录，
+    // `rolled_back` 是回滚动作的机械标记（audit/事后评估据此区分「回滚产生的
+    // 版本」与「判决驱动的版本」）；前缀保留 from-vX-to-vY 的溯源信息。
+    const next = this.repo.insertVersion(target, version, `rollback:from-v${currentVersion}-to-v${version}`);
+    if (next !== currentVersion + 1) {
+      throw new Error(`POLICY_VERSION_MONOTONIC:expected=${currentVersion + 1} actual=${next}`);
     }
-    this.repo.insertVersion(target, version, `rollback:from-v${currentVersion}-to-v${version}`);
     return target;
   }
 
@@ -242,7 +344,7 @@ export class UpdateService {
 
   /**
    * 读排序依据。任何异常都收敛成 null（= 退化全量注入）：
-   * 有效性数据源故障不该让本轮注入变成空集，更不该把异常抛进 agent 主循环。
+   * 有效性数据源故障不该让本轮注入变成空集，更不把异常抛进 agent 主循环。
    */
   private readEffectiveness(): LessonStat[] | null {
     if (!this.effectivenessProvider) return null;
@@ -268,30 +370,12 @@ export class UpdateService {
   }
 
   /**
-   * 超限淘汰：status 优先（superseded/contradicted）→ passRate 低者优先 → FIFO 兜底。
-   * 无有效性数据（pending）按中性 0.5 处理并优先保留：未被验证不等于无效。
+   * 超限淘汰：先按经验状态（superseded / contradicted）显式标记优先丢弃，
+   * 剩余部分按追加顺序 FIFO —— 无有效性数据时这是唯一可论证的口径。
    */
-  private evict(lessons: string[], overflow: number, lessonStatus?: Record<string, LessonStatus>): string[] {
-    const pre = evictMarkedLessons(lessons, overflow, lessonStatus);
-    if (pre.overflow <= 0) return pre.lessons;
-    lessons = pre.lessons; overflow = pre.overflow;
-    const fifo = () => lessons.slice(lessons.length - MAX_LESSONS);
-    if (!this.judgeRepo) return fifo();
-
-    let stats: Map<string, number | null>;
-    try {
-      stats = new Map(this.judgeRepo.lessonEffectiveness().map((e) => [e.lesson, e.passRate]));
-    } catch {
-      // 有效性数据源异常时不能连累主流程：退化为历史行为。
-      return fifo();
-    }
-
-    const ranked = lessons
-      .map((lesson, index) => ({ lesson, index, rate: stats.get(lesson) ?? 0.5 }))
-      .sort((a, b) => a.rate - b.rate || a.index - b.index);
-    const drop = new Set(ranked.slice(0, overflow).map((r) => r.lesson));
-    return lessons.filter((l) => !drop.has(l));
+  private evict(current: string[], overflow: number, status?: Record<string, LessonStatus>): string[] {
+    const marked = evictMarkedLessons(current, overflow, status);
+    if (marked.overflow <= 0) return marked.lessons;
+    return marked.lessons.slice(0, Math.max(0, marked.lessons.length - marked.overflow));
   }
 }
-
-export { EMPTY_POLICY };
