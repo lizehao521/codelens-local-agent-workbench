@@ -7,17 +7,18 @@ import { PolicyVersionsModal } from '../agent/PolicyVersionsModal';
 import { RsiDashboardModal } from '../agent/RsiDashboardModal';
 import { RsiSelfIterationDashboard } from '../agent/RsiSelfIterationDashboard';
 import { RsiIterationGate } from '../agent/RsiIterationGate';
+import { EvolutionProductPanel } from '../agent/EvolutionProductPanel';
 import { SandboxPermissionModal } from '../settings/SandboxPermissionModal';
 import { ToolSkillModal } from './ToolSkillModal';
 import { Modal } from '../common/Modal';
 import { useServerSessionStore } from '../../stores/serverSessionStore';
 import { useUiStore } from '../../stores/uiStore';
 
-/** URL 直达：?rsi=1&session=<id> 打开即展开 RSI 读数（交接 / 演示用）。 */
-function readDeepLink(): { rsi: boolean; sessionId: string | null } {
-  if (typeof window === 'undefined') return { rsi: false, sessionId: null };
+/** URL 直达：?rsi=1&evolution-product=1&session=<id> 打开即展开对应面板（交接 / 演示用）。 */
+function readDeepLink(): { rsi: boolean; evolutionProduct: boolean; sessionId: string | null } {
+  if (typeof window === 'undefined') return { rsi: false, evolutionProduct: false, sessionId: null };
   const params = new URLSearchParams(window.location.search);
-  return { rsi: params.get('rsi') === '1', sessionId: params.get('session') };
+  return { rsi: params.get('rsi') === '1', evolutionProduct: params.get('evolution-product') === '1', sessionId: params.get('session') };
 }
 
 export function CapabilityHost() {
@@ -27,7 +28,9 @@ export function CapabilityHost() {
   const activeSessionId = useServerSessionStore((s) => s.activeSessionId);
 
   useEffect(() => {
-    if (readDeepLink().rsi) openCapability('rsi');
+    const { rsi, evolutionProduct } = readDeepLink();
+    if (rsi) openCapability('rsi');
+    if (evolutionProduct) openCapability('evolution-product');
   }, [openCapability]);
 
   const sessionId = readDeepLink().sessionId ?? activeSessionId;
@@ -38,6 +41,7 @@ export function CapabilityHost() {
       <PolicyVersionsModal open={activeModal === 'policy'} onClose={closeCapability} />
       <RsiDashboardModal open={activeModal === 'rsi'} onClose={closeCapability} sessionId={sessionId} />
       <RsiSelfIterationDashboard open={activeModal === 'rsi-live'} onClose={closeCapability} />
+      <EvolutionProductPanel open={activeModal === 'evolution-product'} onClose={closeCapability} sessionId={sessionId} />
       <SandboxPermissionModal open={activeModal === 'sandbox'} onClose={closeCapability} />
       <ToolSkillModal open={activeModal === 'skills'} onClose={closeCapability} />
       <Modal

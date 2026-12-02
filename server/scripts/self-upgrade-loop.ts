@@ -53,7 +53,7 @@ const SERVER = process.cwd();
     }
   }
 }
-const ROOT = path.join(SERVER, '..');
+const ROOT = process.env.RSI_SELF_UPGRADE_ROOT ? path.resolve(process.env.RSI_SELF_UPGRADE_ROOT) : path.join(SERVER, '..');
 const LEDGER = path.join(ROOT, '.self-upgrade', 'ledger.jsonl');
 const TASKS_FILE = path.join(SERVER, 'self-upgrade', 'tasks.json');
 const WORK = path.join(ROOT, '.self-upgrade', 'loop');

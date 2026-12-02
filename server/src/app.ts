@@ -18,6 +18,7 @@ import { notFoundHandler } from './middlewares/not-found.js';
 import { agentConcurrency } from './middlewares/agent-concurrency.js';
 import { rateLimit } from './middlewares/rate-limit.js';
 import { createRuntime, type Runtime } from './runtime.js';
+import { migrateSchedulerConfig } from './config/scheduler-config.js';
 import { AppError, ErrorCode } from './utils/errors.js';
 import { createPlanController } from './plan-wiring.js';
 
@@ -195,7 +196,7 @@ if (isMainModule()) {
   // RSI 自升级循环常驻驱动：非测试环境且未显式关闭时启动 cron 调度。
   // 调度器实例在 createRuntime() 内已装配为 runtime.scheduler 单例。
   if (config.nodeEnv !== 'test' && process.env.RSI_SCHEDULER_ENABLED !== 'false') {
-    void runtime.scheduler.start({ cron: process.env.RSI_CRON || '0 */6 * * *' });
+    void runtime.scheduler.start(migrateSchedulerConfig(runtime.db));
   }
   const server = app.listen(config.port, config.host, () => {
     // eslint-disable-next-line no-console

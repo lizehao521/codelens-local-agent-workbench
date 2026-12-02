@@ -1146,6 +1146,98 @@
       ],
       "strengthens": "Act",
       "releasedIn": "2.30.0"
+    },
+    {
+      "id": "update-chain-evidence",
+      "title": "Update 维 r→π' 链路无判据：π 版本变更必须由判决 r 驱动，不能自述通过",
+      "strengthens": "Update",
+      "allowed": [
+        "src/services/agent/update.service.ts"
+      ],
+      "judge": "tests/self-upgrade/update-chain-evidence.test.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "pending",
+      "attribution": "human",
+      "gap": "四维题集 Judge 26 / Act 21 / Memory 5 / Update 1，Update 维唯一 1 题（agent-verify）已 done 且守的是 Act 语义。闭环最后一环 r→Update→π' 在题集层面裸奔——没有判据守 Update 维的判决溯源：applyUpdate/applyFromJudge 产生的版本必须有 source_judgment 指向真实 judge run id，不能是空、不能是自述通过。",
+      "observable": "applyFromJudge 从 fail 判决产生新版本且 source_judgment 含 judge:run:N；全 pass 判决不产生版本；applyUpdate 带 sourceJudgment 时写入该字段、不带时为 null；rollback 产生新版本且 source_judgment=rollback:from-vX-to-vY",
+      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human），落 tests/self-upgrade/。围栏判绿后由人 promote 成 done 并补 verified 账本行。"
+    },
+    {
+      "id": "policy-version-monotonic",
+      "title": "π 版本号必须单调递增，回滚必须留痕（rolled_back 行），不能静默覆盖",
+      "strengthens": "Update",
+      "allowed": [
+        "src/services/agent/update.service.ts"
+      ],
+      "judge": "tests/self-upgrade/policy-version-monotonic.test.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "pending",
+      "attribution": "human",
+      "gap": "π 是唯一允许自修改的表面，append-only 不 DELETE。版本号单调递增是可审计可回滚的机械保证——若版本号能回退或跳号，回滚与事后评估失真。当前无判据守版本号单调性 + rollback 留痕 + parent_version 链。",
+      "observable": "连续 applyUpdate 版本号严格递增 1,2,3；rollback 后版本号继续递增不回退；rollback 不删除历史（listVersions 仍含所有版本）；rollback 到当前版本 no-op；rollback 到不存在版本抛 POLICY_VERSION_NOT_FOUND；每个版本有 parent_version 链",
+      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human）。"
+    },
+    {
+      "id": "update-inject-budget",
+      "title": "经验注入有预算上限（maxLessons/maxChars），超限必须裁剪而非静默丢弃",
+      "strengthens": "Update",
+      "allowed": [
+        "src/services/agent/update.service.ts"
+      ],
+      "judge": "tests/self-upgrade/update-inject-budget.test.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "pending",
+      "attribution": "human",
+      "gap": "π 的 lessons 存储上限 50 条，注入视图裁剪到 injectionBudget（默认 8 条/480 字符）。超限必须裁剪（selectInjections），不是静默丢弃（不是空集）。被裁剪的经验进 evicted 列表可见。getPolicy 永远返回完整 lessons（裁剪不写回 policy）。当前无判据守注入预算语义。",
+      "observable": "注入视图 lessons ≤ maxLessons；chars ≤ maxChars；lessons+evicted = 全部（不丢弃）；getPolicy 返回完整 lessons；setInjectionBudget 改变预算后按新预算裁剪；getInjectionBudget 返回拷贝",
+      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human）。"
+    },
+    {
+      "id": "context-compaction-retry",
+      "title": "压缩摘要一次性失败即 context_full 回退，缺可恢复重试窗口",
+      "strengthens": "Memory",
+      "allowed": [
+        "src/services/agent/context-manager.service.ts",
+        "src/services/agent/fidelity-checker.ts"
+      ],
+      "judge": "tests/self-upgrade/context-compaction-retry.test.ts",
+      "status": "pending"
+    },
+    {
+      "id": "fs-write-json-escape-recovery",
+      "title": "fs_write 参数 JSON 解析失败回执无定位信息，模型原样重试形成失败循环",
+      "strengthens": "Act",
+      "allowed": [
+        "src/tools/builtin/fs-write.tool.ts",
+        "src/services/tools/observation-render.ts"
+      ],
+      "judge": "tests/self-upgrade/fs-write-json-escape-recovery.test.ts",
+      "status": "pending"
+    },
+    {
+      "id": "checkpoint-disabled-noise",
+      "title": "CHECKPOINT_ENABLED 未开启时每轮工具执行刷屏且中文乱码",
+      "strengthens": "Act",
+      "allowed": [
+        "src/services/tx/checkpoint.service.ts"
+      ],
+      "judge": "tests/self-upgrade/checkpoint-disabled-noise.test.ts",
+      "status": "pending"
+    },
+    {
+      "id": "convergence-blind-to-failure-loops",
+      "title": "收敛判定把工具持续失败的空转误报为 converged（0 改动 + 320 万 prompt token）",
+      "strengthens": "Judge",
+      "allowed": [
+        "src/services/agent/run-state.service.ts",
+        "src/services/agent/agent-loop.service.ts",
+        "src/types/agent-events.ts"
+      ],
+      "judge": "tests/self-upgrade/convergence-blind-to-failure-loops.test.ts",
+      "status": "pending"
     }
   ]
 }

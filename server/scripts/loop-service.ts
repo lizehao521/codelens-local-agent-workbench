@@ -37,7 +37,7 @@ import path from 'node:path';
 
 const SERVER = process.cwd();
 const ROOT = path.join(SERVER, '..');
-const WORK = path.join(ROOT, '.self-upgrade', 'loop');
+const WORK = process.env.RSI_LOOP_WORK ? path.resolve(process.env.RSI_LOOP_WORK) : path.join(ROOT, '.self-upgrade', 'loop');
 const LOG = path.join(WORK, 'service.log');
 const READY_TIMEOUT_MS = Number(process.env.RSI_LOOP_READY_MS ?? 120_000);
 
