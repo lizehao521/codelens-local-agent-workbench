@@ -185,12 +185,12 @@ describe('TrialHealthService —— R4 真实最小生成探测（三态 + 缓�
   afterEach(() => {
     vi.unstubAllGlobals();
   });
-
   function makeService(overrides: Partial<{ timeoutMs: number; cacheMs: number }> = {}) {
     return new TrialHealthService({
       baseUrl: `https://${HOST}/v1`,
       apiKey: FAKE_KEY,
       model: 'probe-model',
+      fetchFn: ((i: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(i, init)) as typeof fetch, // 让 vi.stubGlobal('fetch') 生效
       ...overrides,
     });
   }
