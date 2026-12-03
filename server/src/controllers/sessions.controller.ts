@@ -220,12 +220,14 @@ export class SessionsController {
     const filename = exportFilename(session);
     // RFC 5987 双份文件名：ASCII 回退 + UTF-8 编码，防止中文标题乱码/注入。
     const asciiFallback = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+    // RFC 5987 ext-value：encodeURIComponent 不转义 ' ( ) * !，其中 ' 是分隔符，必须补转义。
+    const rfc5987 = encodeURIComponent(filename).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
     res
       .status(200)
       .setHeader('Content-Type', 'text/markdown; charset=utf-8')
       .setHeader(
         'Content-Disposition',
-        `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+        `attachment; filename="${asciiFallback}"; filename*=UTF-8''${rfc5987}`,
       )
       .send(doc);
   }

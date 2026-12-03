@@ -227,6 +227,21 @@ describe('SessionsController.exportMarkdown 端点', () => {
     db.close();
   });
 
+  it('D16：filename* 对 RFC5987 保留字符补转义', () => {
+    const { db, sessions, controller } = makeHarness();
+    const session = sessions.create({
+      provider: 'p', model: 'm', title: "O'Brien (1)*!", deviceTokenHash: sha256Hex('dt_d16'),
+    });
+    const { req, res, headers } = makeReqRes({ id: session.id }, 'dt_d16');
+    controller.exportMarkdown(req, res);
+    const disposition = headers['content-disposition'];
+    // * 会被文件名清洗器移除；' ( ) ! 保留，必须在 ext-value 里转义（' 是分隔符）。
+    for (const encoded of ['%27', '%28', '%29', '%21']) {
+      expect(disposition).toContain(encoded);
+    }
+    db.close();
+  });
+
   it('会话不存在返回 404 SESSION_NOT_FOUND', () => {
     const { db, controller } = makeHarness();
     const { req, res } = makeReqRes({ id: crypto.randomUUID() });
