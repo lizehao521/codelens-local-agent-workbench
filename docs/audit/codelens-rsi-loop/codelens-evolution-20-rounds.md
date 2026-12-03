@@ -220,3 +220,27 @@
 | 变更依据 | trae-bot `bdebbd2`/D31 邻接面：跑 `agent-baseurl-ssrf` + `trial-resilience` + `provider-probe` + `convergence-detector` 四文件 |
 | RSI/π 复核 | 4 文件/43 tests 全绿，无回归 |
 | 待办 | 无 |
+
+### R20 · 全量验证 + 推送 + 汇报
+
+| 字段 | 内容 |
+|---|---|
+| 处理状态 | ✅ 完成 |
+| 变更依据 | ① 中途全量抓到 **行数尺子红灯**：runtime.ts 525 行 > 上限 517（R6 注入摊得过开）→ 抽 `createMonotonicApplyHookFromUpdate` 便捷装配，runtime 回落 **515 行**，尺子 33/33 复绿（红线：不抬上限，按尺子意图收缩实现）；② typecheck 0；③ CI 判据通道 **29 文件/220 passed**；④ 最终全量 **295 文件/2755 passed/2 failed/1 skipped** |
+| RSI/π 复核 | 2 条失败=已复验的 root 环境假失败（chmod 0444 对 uid=0 无效；非 root 复验 25/25 全绿），与本轮改动无关，零回归 |
+| 待办 | 推送 `wokebuddy`；阻塞项（R6 enforce / R7 资源描述符）已标注，待 heldout 基线与描述符来源设计 |
+
+---
+
+## 20 轮总账
+
+| 结果 | 轮次 |
+|---|---|
+| 真缺陷修复 | R5（gate digest 自比较恒真）、R9（截断窗外降级漏判）、R17（running 集死写入） |
+| 判据入 CI + mutation 验证 | R2、R3、R4 |
+| 真实接线 | R6（单调门 observe 模式注入 runtime 组合根） |
+| 排查结案（无缺陷） | R8、R10、R11（观察）、R12、R13、R14、R15、R16、R18、R19 |
+| 流程/验证 | R1（合并本地 main，已含）、R20 |
+| 显式阻塞 | R6 enforce 模式（heldout 基线）、R7（资源描述符来源） |
+
+**统计**：真 bug 3 · 判据 3 组入 CI（+mutation）· 新判据 8 条 · CI 通道 220 tests · 全量 2755 passed / 2 环境假失败 · typecheck 0 · 行数尺子 33/33

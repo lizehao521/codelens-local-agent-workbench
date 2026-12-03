@@ -190,3 +190,24 @@ export function createMonotonicApplyHook<TPolicy>(
     return next;
   };
 }
+
+/**
+ * R20 便捷装配：把 UpdateService 适配成 MonotonicApplyHook（runtime 组合根一行接入，
+ * 避免把装配细节摊进 runtime.ts 触发行数尺子）。
+ */
+export function createMonotonicApplyHookFromUpdate(policy: {
+  getPolicy(): { thresholds?: Record<string, number>; lessons?: string[] };
+  currentVersion(): number;
+  lessonsFor(run: import('../judge/types.js').JudgeRunResult): string[];
+  applyFromJudge(run: import('../judge/types.js').JudgeRunResult, runId: number): unknown;
+}, mode: 'observe' | 'enforce' = 'observe'): MonotonicApplyHook {
+  return createMonotonicApplyHook({
+    getCurrentPolicy: () => {
+      const p = policy.getPolicy();
+      return { version: policy.currentVersion(), thresholds: p.thresholds ?? {}, lessons: p.lessons ?? [] };
+    },
+    lessonsFor: (run) => policy.lessonsFor(run),
+    applyFromJudge: (run, runId) => policy.applyFromJudge(run, runId) as never,
+    mode,
+  });
+}
