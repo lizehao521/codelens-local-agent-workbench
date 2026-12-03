@@ -1301,10 +1301,12 @@ export class AgentLoopService {
     // 阶段终局：done 在 done 事件之前发，前端可先收状态再收统计。
     if (!emitTerminal) return;
     sse.emitStage('done', detail ?? null);
+    // D10：done.toolCallCount 是「本次 run」的调用数，不是整个会话的累计值。
+    const calls = this.deps.toolCalls.listBySession(session.id); const runCalls = runStartedAt ? calls.filter((r) => r.created_at >= runStartedAt) : calls;
     sse.emit('done', {
       finishReason,
       iteration,
-      toolCallCount: this.deps.toolCalls.listBySession(session.id).length,
+      toolCallCount: runCalls.length,
       usage,
       tokenBudget: tokenBudget ?? 0,
       messageId: messageId ?? '',
