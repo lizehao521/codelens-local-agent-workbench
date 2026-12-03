@@ -55,6 +55,8 @@ export default defineConfig({
       'candidates/a121-monotonic-accept.guard.candidate.ts',
       // A-13 架构分层骨架落地判据（最高授权 promote：orchestration + resource-memory 双模块 + CI）
       'candidates/a13-architecture.guard.candidate.ts',
+      // A-52 native 工具能力链判据（cached/supported/unsupported 分支口径 + 降级措辞反向护栏）
+      'candidates/a52-native-tools-capability.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],
