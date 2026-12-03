@@ -40,7 +40,7 @@ export function SideRail() {
   return (
     <nav
       aria-label="能力导航"
-      className="hidden w-[72px] shrink-0 flex-col items-center gap-0.5 border-r border-border bg-bg-secondary py-2 lg:flex"
+      className="hidden w-[72px] shrink-0 flex-col items-center gap-0.5 border-r border-border app-glass py-2 lg:flex"
     >
       {VIEWS.map(({ id, label, icon: Icon }) => {
         const active = workspaceView === id;
@@ -56,7 +56,7 @@ export function SideRail() {
               'flex h-14 w-16 flex-col items-center justify-center gap-1 rounded-md transition-colors duration-150',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
               active
-                ? 'bg-accent-subtle text-accent'
+                ? 'bg-accent-subtle text-accent app-glow-active'
                 : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary',
             )}
           >

@@ -15,7 +15,12 @@
       ],
       "judge": "tests/self-upgrade/ip-form.test.ts",
       "status": "done",
-      "releasedIn": "2.1.0"
+      "releasedIn": "2.1.0",
+      "gap": "SSRF 守卫按书写形态判 IPv6，十六进制映射可穿透",
+      "observable": "判据断言：IPv4-mapped IPv6 的十六进制形态同样命中私网；全展开写法与未指定地址同样命中",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "obs-render",
@@ -26,7 +31,12 @@
       ],
       "judge": "tests/self-upgrade/fs-read-observation.test.ts",
       "status": "done",
-      "releasedIn": "2.2.0"
+      "releasedIn": "2.2.0",
+      "gap": "工具结果回灌被字符截断，模型拿到半截 JSON 且无法续读",
+      "observable": "判据断言：T1 裁剪后的 observation 必须给出可解析的续读行号；T2 只按 observation 的指引反复读，必须在有限步内覆盖全文",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "code-check",
@@ -38,7 +48,12 @@
       ],
       "judge": "tests/self-upgrade/code-check.test.ts",
       "status": "done",
-      "releasedIn": "2.3.0"
+      "releasedIn": "2.3.0",
+      "gap": "没有自检手段：改完不能编译、不能试跑",
+      "observable": "判据断言：C1 已注册进内置工具表，且审批档位允许无头调用；C2 合法文件：通过，并报出检查了多少行",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "fs-replace",
@@ -49,7 +64,12 @@
       ],
       "judge": "tests/self-upgrade/fs-write-replace.test.ts",
       "status": "done",
-      "releasedIn": "2.3.0"
+      "releasedIn": "2.3.0",
+      "gap": "改动粒度太粗：改一行要重抄整份文件，长文件必然带字面量噪声",
+      "observable": "判据断言：C1 单次命中：只改那一处，其余 299 行逐字节不变；C2 零命中：拒绝，且文件一个字节都不许变",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "code-check-column",
@@ -61,7 +81,12 @@
       "judge": "tests/self-upgrade/code-check-column.test.ts",
       "maxAttempts": 3,
       "status": "done",
-      "releasedIn": "2.4.0"
+      "releasedIn": "2.4.0",
+      "gap": "语法错误只报行不报列，模型还得自己在该行里找",
+      "observable": "判据断言：C1 行内偏后出错：列号指向出错 token，而不是行首；C2 数字粘连：列号指向粘连段的尾部，而不是数字开头",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "test-run-scaffold",
@@ -77,7 +102,12 @@
       ],
       "maxAttempts": 3,
       "status": "done",
-      "releasedIn": "2.5.0"
+      "releasedIn": "2.5.0",
+      "gap": "第一步：test.run 的骨架、三个校验、注册（约 50 行，不写执行逻辑）",
+      "observable": "判据断言：A1 元数据必须是约定值；A2 越界必须先按安全拒绝（不是 invalid_args）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "test-run",
@@ -91,7 +121,12 @@
       "maxAttempts": 3,
       "acceptCurrent": "实现已由 Agent 写完并在新判据下 11/11 通过；仅判据被出题人修正（骨架阶段 A6 改为双向断言、跳过判定改为运行时探测），故靶子相对新基线无变化。",
       "status": "done",
-      "releasedIn": "2.5.0"
+      "releasedIn": "2.5.0",
+      "gap": "第二步：给骨架补上执行逻辑（跑 vitest、读回断言差异、超时熔断、环境白名单）",
+      "observable": "判据断言：C1 全绿要报全绿，且只跑指定的那一个文件；C2 有一条失败时必须报失败，并把该条名字与断言消息读回来",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "iteration-view",
@@ -107,7 +142,12 @@
       "status": "done",
       "requireAllTargets": true,
       "releasedIn": "2.6.0",
-      "verifiedBy": "human"
+      "verifiedBy": "human",
+      "gap": "前端改进：把迭代闸门的展示逻辑抽成可测纯函数（三态不得混）",
+      "observable": "可观察：前端改进：把迭代闸门的展示逻辑抽成可测纯函数（三态不得混）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "exec-partial-on-timeout",
@@ -129,7 +169,9 @@
         "慢任务与卡死任务在模型看来无差别，下一步动作完全相反"
       ],
       "releasedIn": "2.7.0",
-      "verifiedBy": "human"
+      "verifiedBy": "human",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "fs-delete-dir-requires-recursive",
@@ -608,7 +650,12 @@
       ],
       "judge": "tests/scripts/propose-guard.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "提议通道看不到已结题判据，反复提名已修好的缺陷",
+      "observable": "判据断言：每个受保护前缀都被 isProtected 命中；普通源码文件不受保护",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-verify",
@@ -621,7 +668,12 @@
       ],
       "judge": "tests/self-upgrade/agent-verify.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "「改完必须验」只有提示词，模型可以自述通过",
+      "observable": "判据断言：正常例：脚本名与 scripts 都存在 → 生成计划；破坏夹具：没写 verify → 拒（不允许工具自己猜命令）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "file-size-ratchet-covers-scripts",
@@ -634,7 +686,12 @@
       ],
       "judge": "tests/self-upgrade/file-size-ratchet.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "行数棘轮只盯 src，scripts/ 与 tests/ 是盲区",
+      "observable": "判据断言：空扫描必须 unexec，passed 为 0；非空扫描不得被误记为 unexec",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "approval-inline-diff",
@@ -652,7 +709,12 @@
       ],
       "judge": "tests/self-upgrade/approval-diff.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "审批卡看不到将改哪些行，G3 只有后果清单",
+      "observable": "判据断言：create：新增内容进 + 行；delete：被删内容进 - 行（用户在审批时看到会消失什么）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-loop-split-facts",
@@ -665,7 +727,12 @@
       ],
       "judge": "tests/self-upgrade/agent-loop-split.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "run() 836 行，先抽出复核事实投影",
+      "observable": "判据断言：只把 file/dir 计入 affectedPaths，并保留 before 事实；command/cwd 只在字符串时出现，不把对象塞进事实",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "mutation-dirty",
@@ -676,7 +743,12 @@
       ],
       "judge": "tests/self-upgrade/mutation-dirty.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "脏工作区里变异探针整批 SKIP，C3 自证靠人肉注入",
+      "observable": "判据断言：帮助文本声明 --dirty 的还原纪律；--dry --dirty 在脏工作区也不 SKIP（只校验前置，不改盘）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-loop-split-round",
@@ -689,7 +761,12 @@
       ],
       "judge": "tests/self-upgrade/agent-loop-split.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "run() 工具执行循环抽成 executeToolRound()，压到 500 行内",
+      "observable": "判据断言：只把 file/dir 计入 affectedPaths，并保留 before 事实；command/cwd 只在字符串时出现，不把对象塞进事实",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-loop-split-turn",
@@ -701,7 +778,12 @@
       ],
       "judge": "tests/self-upgrade/agent-loop-split.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "run() 上游 turn 调用抽成 runTurn()，保留降级与空响应重试",
+      "observable": "判据断言：只把 file/dir 计入 affectedPaths，并保留 before 事实；command/cwd 只在字符串时出现，不把对象塞进事实",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-loop-split-prepare",
@@ -715,7 +797,12 @@
       ],
       "judge": "tests/self-upgrade/agent-loop-split.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "run() 前置装配抽成 prepareRun()，收尾抽成 finalizeRun()",
+      "observable": "判据断言：只把 file/dir 计入 affectedPaths，并保留 before 事实；command/cwd 只在字符串时出现，不把对象塞进事实",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-loop-split-session",
@@ -727,7 +814,12 @@
       ],
       "judge": "tests/self-upgrade/agent-loop-split.test.ts",
       "status": "done",
-      "releasedIn": "2.21.0"
+      "releasedIn": "2.21.0",
+      "gap": "run() 会话/预算/轨迹/RunState 前置抽成 prepareSession()",
+      "observable": "判据断言：只把 file/dir 计入 affectedPaths，并保留 before 事实；command/cwd 只在字符串时出现，不把对象塞进事实",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "implement-first",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "agent-loop-run-loop",
@@ -1157,11 +1249,12 @@
       "judge": "tests/self-upgrade/update-chain-evidence.test.ts",
       "mode": "red-baseline",
       "maxAttempts": 3,
-      "status": "pending",
+      "status": "done",
       "attribution": "human",
       "gap": "四维题集 Judge 26 / Act 21 / Memory 5 / Update 1，Update 维唯一 1 题（agent-verify）已 done 且守的是 Act 语义。闭环最后一环 r→Update→π' 在题集层面裸奔——没有判据守 Update 维的判决溯源：applyUpdate/applyFromJudge 产生的版本必须有 source_judgment 指向真实 judge run id，不能是空、不能是自述通过。",
       "observable": "applyFromJudge 从 fail 判决产生新版本且 source_judgment 含 judge:run:N；全 pass 判决不产生版本；applyUpdate 带 sourceJudgment 时写入该字段、不带时为 null；rollback 产生新版本且 source_judgment=rollback:from-vX-to-vY",
-      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human），落 tests/self-upgrade/。围栏判绿后由人 promote 成 done 并补 verified 账本行。"
+      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human），落 tests/self-upgrade/。围栏判绿后由人 promote 成 done 并补 verified 账本行。",
+      "releasedIn": "2.33.0"
     },
     {
       "id": "policy-version-monotonic",
@@ -1173,11 +1266,12 @@
       "judge": "tests/self-upgrade/policy-version-monotonic.test.ts",
       "mode": "red-baseline",
       "maxAttempts": 3,
-      "status": "pending",
+      "status": "done",
       "attribution": "human",
       "gap": "π 是唯一允许自修改的表面，append-only 不 DELETE。版本号单调递增是可审计可回滚的机械保证——若版本号能回退或跳号，回滚与事后评估失真。当前无判据守版本号单调性 + rollback 留痕 + parent_version 链。",
       "observable": "连续 applyUpdate 版本号严格递增 1,2,3；rollback 后版本号继续递增不回退；rollback 不删除历史（listVersions 仍含所有版本）；rollback 到当前版本 no-op；rollback 到不存在版本抛 POLICY_VERSION_NOT_FOUND；每个版本有 parent_version 链",
-      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human）。"
+      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human）。",
+      "releasedIn": "2.33.0"
     },
     {
       "id": "update-inject-budget",
@@ -1189,11 +1283,12 @@
       "judge": "tests/self-upgrade/update-inject-budget.test.ts",
       "mode": "red-baseline",
       "maxAttempts": 3,
-      "status": "pending",
+      "status": "done",
       "attribution": "human",
       "gap": "π 的 lessons 存储上限 50 条，注入视图裁剪到 injectionBudget（默认 8 条/480 字符）。超限必须裁剪（selectInjections），不是静默丢弃（不是空集）。被裁剪的经验进 evicted 列表可见。getPolicy 永远返回完整 lessons（裁剪不写回 policy）。当前无判据守注入预算语义。",
       "observable": "注入视图 lessons ≤ maxLessons；chars ≤ maxChars；lessons+evicted = 全部（不丢弃）；getPolicy 返回完整 lessons；setInjectionBudget 改变预算后按新预算裁剪；getInjectionBudget 返回拷贝",
-      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human）。"
+      "boundary": "只改 allowed 清单内文件，不改判据、不改其它服务。新文件 ≤300 行。判据由人撰写（attribution=human）。",
+      "releasedIn": "2.33.0"
     },
     {
       "id": "context-compaction-retry",
@@ -1204,7 +1299,13 @@
         "src/services/agent/fidelity-checker.ts"
       ],
       "judge": "tests/self-upgrade/context-compaction-retry.test.ts",
-      "status": "pending"
+      "status": "done",
+      "releasedIn": "2.35.0",
+      "gap": "压缩摘要一次性失败即 context_full 回退，缺可恢复重试窗口",
+      "observable": "判据断言：buildCompactionPrompt 接收 missing 并把缺失段写进重试提示；首次摘要缺段 → 带 missing 重试一次 → 成功（summarize 恰好 2 次）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "fs-write-json-escape-recovery",
@@ -1212,10 +1313,17 @@
       "strengthens": "Act",
       "allowed": [
         "src/tools/builtin/fs-write.tool.ts",
-        "src/services/tools/observation-render.ts"
+        "src/services/tools/observation-render.ts",
+        "src/utils/json-repair.ts"
       ],
       "judge": "tests/self-upgrade/fs-write-json-escape-recovery.test.ts",
-      "status": "pending"
+      "status": "done",
+      "releasedIn": "2.34.0",
+      "gap": "fs_write 参数 JSON 解析失败回执无定位信息，模型原样重试形成失败循环",
+      "observable": "判据断言：单引号字符串 -> 双引号；尾随逗号",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "checkpoint-disabled-noise",
@@ -1225,7 +1333,13 @@
         "src/services/tx/checkpoint.service.ts"
       ],
       "judge": "tests/self-upgrade/checkpoint-disabled-noise.test.ts",
-      "status": "pending"
+      "status": "done",
+      "releasedIn": "2.34.0",
+      "gap": "CHECKPOINT_ENABLED 未开启时每轮工具执行刷屏且中文乱码",
+      "observable": "判据断言：disabled 时 CheckpointService.capture 抛 CheckpointDisabledError（不静默、不产生噪声日志）；disabled 时 CheckpointService.list 返回空数组（不抛异常、不产生日志）",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     },
     {
       "id": "convergence-blind-to-failure-loops",
@@ -1234,10 +1348,83 @@
       "allowed": [
         "src/services/agent/run-state.service.ts",
         "src/services/agent/agent-loop.service.ts",
-        "src/types/agent-events.ts"
+        "src/types/agent-events.ts",
+        "src/services/agent/convergence-detector.ts"
       ],
       "judge": "tests/self-upgrade/convergence-blind-to-failure-loops.test.ts",
-      "status": "pending"
+      "status": "done",
+      "releasedIn": "2.34.0",
+      "gap": "收敛判定把工具持续失败的空转误报为 converged（0 改动 + 320 万 prompt token）",
+      "observable": "判据断言：连续失败轮（相同 invalid_args）不累加收敛计数，不得报 converged；混合：失败轮不累加；失败→成功是一次变化，其后连续无变化轮才累加收敛",
+      "boundary": "仅修改 allowed 列出的靶子；不改判据、其他模块与受保护目录。",
+      "mode": "red-baseline",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
+    },
+    {
+      "id": "sys-exec-truncated-flag-off-by-reserve",
+      "title": "sys.exec 输出截断标记在预留区间内误判为 false",
+      "allowed": [
+        "src/tools/builtin/sys-exec.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/sys-exec-truncated-flag-off-by-reserve.test.ts",
+      "probe": "sys-exec-truncated-flag-off-by-reserve.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改变 EXEC_STDOUT_CAP/STDERR_CAP、不新增字段、不改 handler 签名",
+      "adoptedAt": "2026-12-03T01:41:28.308Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "makeSink 的 truncated 判定阈值用了 limitBytes 而非 usable (limitBytes - 48)，导致输出量在 [usable, limitBytes) 区间时静默丢字节且不标记 truncated",
+      "observable": "命令输出 8150 字节 stdout（上限 8192），期望 truncated=true 并含截断提示，现返回 truncated=false 且少 6 字节",
+      "evidence": [
+        "src/tools/builtin/sys-exec.tool.ts:82-84 truncated getter 用 total > limitBytes，但实际存储上限是 usable = limitBytes - TRUNCATE_NOTICE_RESERVE",
+        "src/tools/builtin/sys-exec.tool.ts:51-52 定义 usable = limitBytes - 48，head+tail 合计最多存 usable 字节"
+      ],
+      "strengthens": "Act",
+      "releasedIn": "2.36.0"
+    },
+    {
+      "id": "json-pointer-array-index",
+      "title": "JSON Pointer 数组下标不校验书写形态",
+      "allowed": [
+        "src/tools/builtin/json-format.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/json-pointer-array-index.test.ts",
+      "probe": "json-pointer-array-index.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "只收紧 JSON Pointer 数组下标解析，不改 mode 语义与对象键路径",
+      "adoptedAt": "2026-12-03T02:53:09.732Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "path 指向数组时，空串、前导零、小数或指数等非规范下标被 Number 静默转成合法索引，取到错误元素而非报未命中。",
+      "observable": "对 [10,20,30] 取 path '/items/' 或 '/items/01' 应报未命中，现静默返回首/次元素",
+      "evidence": [
+        "json-format.tool.ts:13 对 [10,20,30] 传 path '/items/'，Number('')=0，取到 10 而非未命中",
+        "json-format.tool.ts:14 '/items/01'、'/items/1.0' 也通过整数校验，静默取错元素"
+      ],
+      "strengthens": "Act",
+      "releasedIn": "2.37.0"
+    },
+    {
+      "id": "glob-doublestar-zero-depth",
+      "title": "glob 的 `**/` 不匹配深度 0：根层文件被漏掉",
+      "allowed": [
+        "src/tools/builtin/glob.ts"
+      ],
+      "judge": "tests/self-upgrade/glob-doublestar-zero-depth.test.ts",
+      "probe": "glob-doublestar-zero-depth.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改变 globToRegExp 的导出签名与 `*`/`?` 语义；只让 `**/` 匹配零层目录",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-03T03:28:19.666Z",
+      "adoptedBy": "human-authorized",
+      "releasedIn": "2.38.0",
+      "gap": "glob 的 `**/` 不匹配深度 0：根层文件被漏掉",
+      "observable": "判据断言：does not over-match: * does not cross path separators；matches a root-level .ts file with **/*.ts",
+      "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
     }
   ]
 }

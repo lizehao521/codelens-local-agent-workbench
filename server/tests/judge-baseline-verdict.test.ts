@@ -101,4 +101,15 @@ describe('judgeBaselineVerdict：基线红判定核心', () => {
     expect(r.ok).toBe(false);
     expect(r.premature).toBe(true);
   });
+
+  it('implement-first 判据已绿 → 不判橡皮图章，路由完成态', () => {
+    const r = judgeBaselineVerdict(
+      'Tests  3 passed (3)',
+      0,
+      { mode: 'implement-first' } as Parameters<typeof judgeBaselineVerdict>[2],
+    );
+    expect(r.ok).toBe(false);
+    expect(r.premature).toBe(true);
+    expect(r.reason).toContain('完成态');
+  });
 });

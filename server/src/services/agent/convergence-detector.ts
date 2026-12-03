@@ -63,6 +63,8 @@ function digest(text: string): string {
 export class ConvergenceDetector {
   private last: RoundSignature | null = null;
   private streakCount = 0;
+  /** 上一轮是否因失败/无信号被重置：重置后的第一轮只重建基线，不累加收敛计数。 */
+  private lastWasReset = false;
   /** 内部有效阈值：threshold=1 视为「最小 2 轮」；threshold=0 保持关闭；threshold>=2 不变。 */
   private readonly effectiveThreshold: number;
 
@@ -80,22 +82,20 @@ export class ConvergenceDetector {
    */
   record(signature: RoundSignature): ConvergenceVerdict {
     const previous = this.last;
-    this.last = signature;
+    const reset = signature.allFailed || signature.hasNoSignal;
+    // 任何文件写入或结果 digest 变化都算变化；首轮无前值时只看文件写入。
+    const changed =
+      signature.filesDelta > 0 ||
+      (previous !== null && signature.resultDigest !== previous.resultDigest);
 
-    let changed: boolean;
-    if (!previous) {
-      changed = signature.filesDelta > 0;
-      this.streakCount = changed ? 0 : (signature.allFailed || signature.hasNoSignal ? 0 : 1);
-    } else {
-      // 任何一轮出现结果 digest 变化都算变化、计数清零（与文件头注释一致）。
-      changed = signature.filesDelta > 0 || signature.resultDigest !== previous.resultDigest;
-      if (signature.allFailed || signature.hasNoSignal) {
-        // 失败轮、无信号轮不参与收敛计数，直接清零
-        this.streakCount = 0;
-      } else {
-        this.streakCount = changed ? 0 : this.streakCount + 1;
-      }
-    }
+    // 失败/无信号轮重置，且下一轮只重建基线（streak=0），避免失败→成功被误算一轮。
+    if (reset || changed || this.lastWasReset) this.streakCount = 0;
+    else this.streakCount += 1;
+
+    // 始终保留本轮签名：变化轮之后下一轮才能拿它做 digest 基线，
+    // 从而正确识别「变化后的下一轮」是否再次变化。
+    this.last = signature;
+    this.lastWasReset = reset;
 
     const converged = this.effectiveThreshold > 0 && this.streakCount >= this.effectiveThreshold;
     return { streak: this.streakCount, converged };

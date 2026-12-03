@@ -11,12 +11,12 @@
  *
  * A-16 规则：
  *   - 下限 2048：推理型模型几乎不可能在更低预算下产出工具调用；
- *   - 翻倍但 CAP 抬到 65536 ≥ 任何合理调用方原值，保证「放大」不是「降档」；
- *   - 最多 OUTPUT_BUDGET_MAX_RETRIES 次放大（8192→16384→32768→65536 够用），
+ *   - 翻倍但 CAP 抬到 1,048,576 ≥ 任何合理调用方原值，保证「放大」不是「降档」；
+ *   - 最多 OUTPUT_BUDGET_MAX_RETRIES 次放大（8192→16384→32768→65536→131072→262144→524288→1M），
  *     次数用尽后强制降级为「已落盘截断正文」收尾，不无限重试。
  */
 export const OUTPUT_BUDGET_MIN = 2048;
-export const OUTPUT_BUDGET_CAP = 65536;
+export const OUTPUT_BUDGET_CAP = 1_048_576;
 export const OUTPUT_BUDGET_MAX_RETRIES = 3;
 
 export function adaptOutputBudget(current: number): number {

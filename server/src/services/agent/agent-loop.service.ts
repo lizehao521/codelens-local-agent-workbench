@@ -556,7 +556,7 @@ export class AgentLoopService {
       let degraded = decision.degraded;
       let degradedReason = decision.degradedReason;
       const toolDefs = this.selectTools(req.tools);
-      // AUDIT-028：任务累计 token 硬顶 = 上下文窗口推导（防止失控跑满）。
+      // AUDIT-028：token 预算仅作观测与自适应扩展；主循环不因 token 停止（2026-12-03 预算最大语义）。
       budget.tokenBudget = deriveTokenBudget(decision.capabilities.contextWindow, config.agentTokenBudgetFactor);
       budget.tokenBudgetMax = deriveTokenBudget(decision.capabilities.contextWindow, config.agentTokenBudgetMaxFactor);
       budget.tokenBudgetStep = decision.capabilities.contextWindow;

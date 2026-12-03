@@ -44,6 +44,15 @@ export function repairJson(raw: string): RepairResult {
     didRepair = true;
   }
 
+  // 先修字符串内部的裸引号/控制字符，再做尾随逗号与括号补全：
+  // 裸引号会让后面的扫描器误判字符串边界（"text"quotes" 会被当成两段字符串），
+  // 从而漏删 `,}` 或误判括号配对。
+  const escapeFixed = fixUnescapedChars(repaired);
+  if (escapeFixed !== repaired) {
+    repaired = escapeFixed;
+    didRepair = true;
+  }
+
   const trailingCommaFixed = fixTrailingCommas(repaired);
   if (trailingCommaFixed !== repaired) {
     repaired = trailingCommaFixed;
@@ -53,12 +62,6 @@ export function repairJson(raw: string): RepairResult {
   const braceFixed = fixMissingBraces(repaired);
   if (braceFixed !== repaired) {
     repaired = braceFixed;
-    didRepair = true;
-  }
-
-  const escapeFixed = fixUnescapedChars(repaired);
-  if (escapeFixed !== repaired) {
-    repaired = escapeFixed;
     didRepair = true;
   }
 
@@ -242,7 +245,21 @@ function fixUnescapedChars(input: string): string {
       if (!inString) {
         inString = true;
         stringChar = ch;
-      } else if (ch === stringChar) {
+        result += ch;
+        continue;
+      }
+      if (ch === stringChar) {
+        // 判断这个引号是「字符串结束」还是「字符串内部的裸引号」：
+        // 只有后面紧跟结构字符（: , } ]）或输入结束才算结束。
+        // 否则（如 "he said "hello"" 的内层引号）必须转义，不能当结束符。
+        let j = i + 1;
+        while (j < input.length && /\s/.test(input[j]!)) j += 1;
+        const next = j < input.length ? input[j]! : '';
+        const closes = next === '' || next === ':' || next === ',' || next === '}' || next === ']';
+        if (!closes) {
+          result += stringChar === '"' ? '\\"' : "\\'";
+          continue;
+        }
         inString = false;
         stringChar = '';
       }
@@ -266,9 +283,6 @@ function fixUnescapedChars(input: string): string {
           continue;
         case '\f':
           result += '\\f';
-          continue;
-        case '"':
-          result += '\\"';
           continue;
         case '\\':
           result += '\\\\';

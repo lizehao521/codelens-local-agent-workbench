@@ -3,7 +3,7 @@ import { isAllowedMcpCommand } from '../src/validators/mcp-command.js';
 import { McpConfigStore, type McpServerConfig } from '../src/services/mcp/mcp-config.store.js';
 import { mkdtempSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const newStore = () => new McpConfigStore(join(mkdtempSync(join(tmpdir(), 'a23-')), 'mcp.json'));
 
@@ -49,7 +49,7 @@ describe('A-2.3 MCP Client 判据', () => {
     const parsed = JSON.parse(readFileSync(file, 'utf8'));
     expect(parsed.servers).toHaveLength(2);
     // 原子写：同目录不应残留临时文件
-    const dir = file.slice(0, file.lastIndexOf('/'));
+    const dir = dirname(file);
     const leftovers = readdirSync(dir).filter((f) => f.includes('.tmp'));
     expect(leftovers).toHaveLength(0);
   });

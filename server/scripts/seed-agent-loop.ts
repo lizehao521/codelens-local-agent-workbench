@@ -427,7 +427,7 @@ const baseArgs = {
   // 迭代数同理：读 2-3 个源文件就要 6-8 轮，写文件还要 1-2 轮。
   maxIterations: 20,
   temperature: 0.2,
-  maxTokens: 4000,
+  maxTokens: 32768,
 };
 
 /**
@@ -790,7 +790,7 @@ async function main() {
       console.log(`▶ 扩题第 ${round}/2 轮：检索 + 提案（服务端做变异验证）…`);
       const sse = await postStreamWithRetry({
         ...baseArgs,
-        maxTokens: 8000,
+        maxTokens: 65536,
         maxIterations: 20,
         message: PROPOSE_TASK,
         rsiMeasure: false,

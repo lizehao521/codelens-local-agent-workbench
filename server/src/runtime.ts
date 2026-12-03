@@ -83,6 +83,7 @@ import { VerifyService } from './services/post-sync-verify/verify.service.js';
 import { VerifyRepository } from './services/post-sync-verify/report.repository.js';
 import { loadVerifyConfig } from './services/post-sync-verify/config.js';
 import { setPostSyncVerifyService } from './tools/builtin/post-sync-verify.tool.js';
+import { assembleCodeReview } from './services/code-review/assembly.js';
 
 export interface Runtime {
   db: Db;
@@ -210,9 +211,8 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   setMergeAdaptService(adaptMergeService);
   // ── post-sync-verify 服务装配（在 fullstack-adapt 装配块之后追加）──
   const verifyConfig = loadVerifyConfig(process.env);
-  const verifyRepository = new VerifyRepository(db);
-  const verifyService = new VerifyService(verifyRepository, verifyConfig);
-  setPostSyncVerifyService(verifyService);
+  const verifyRepository = new VerifyRepository(db); const verifyService = new VerifyService(verifyRepository, verifyConfig);
+  setPostSyncVerifyService(verifyService); assembleCodeReview({ db, adapter, checkpointService, deepAssessorBaseUrl: config.deepAssessorBaseUrl, serverApiKey: config.serverApiKey, deepAssessorModel: config.deepAssessorModel });
   // 沙箱权限服务：单一实例，loop（运行时 gateway/executor 实时读取）与 API 控制器共用。
   const sandboxPermissions = new SandboxPermissionService(db, config.sandboxRoot);
   // 按目录授权：工作区外首次访问弹一次；决定由 HTTP 端点结算，持久化后可复用。

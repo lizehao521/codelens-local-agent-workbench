@@ -1,6 +1,6 @@
 /** Shared sandbox walker for code.search and fs.glob. */
 
-import { readdir, stat } from 'node:fs/promises';
+import { readdir, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 /** Directories that must be skipped during traversal. */
@@ -59,7 +59,13 @@ export async function* walkFiles(
   } = {}
 ): AsyncGenerator<string> {
   const { maxDepth = MAX_DEPTH, glob, skipDirs = SKIP_DIRS } = options;
-  
+
+  // Windows 的 tmpdir 常是 8.3 短路径（ADMINI~1），而 path-jail 的 realpath 返回长路径
+  // （Administrator）。两者直接做 path.relative 会算出 ../../../../../Administrator/...。
+  // 统一归一化到同一 realpath 形式，保证返回的是沙箱相对路径。
+  const realRoot = await realpath(rootDir).catch(() => path.resolve(rootDir));
+  const realSandbox = await realpath(sandboxRoot).catch(() => path.resolve(sandboxRoot));
+
   async function* walk(currentDir: string, depth: number): AsyncGenerator<string> {
     if (depth > maxDepth) return;
     
@@ -89,11 +95,11 @@ export async function* walkFiles(
           continue;
         }
         // Return path relative to sandbox root
-        const relativePath = path.relative(sandboxRoot, fullPath).replace(/\\/g, '/');
+        const relativePath = path.relative(realSandbox, fullPath).replace(/\\/g, '/');
         yield relativePath;
       }
     }
   }
   
-  yield* walk(rootDir, 0);
+  yield* walk(realRoot, 0);
 }

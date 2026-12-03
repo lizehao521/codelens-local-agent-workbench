@@ -169,7 +169,7 @@ export function probeCheck(probeFile: string, mode?: AdoptMode): { ok: boolean; 
     writeFileSync(path.join(runDir, name), src, 'utf8');
     const tsc = spawnSync(
       'npx',
-      ['tsc', '--noEmit', '--target', 'ES2022', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--strict', '--skipLibCheck', '--types', 'node', name],
+      ['tsc', '--noEmit', '--target', 'ES2022', '--lib', 'ES2022', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--strict', '--skipLibCheck', '--types', 'node', name],
       { cwd: runDir, encoding: 'utf8', shell: process.platform === 'win32', timeout: 180_000 },
     );
     if (tsc.status !== 0) {
@@ -480,7 +480,7 @@ export function judgeBaselineVerdict(
   const ev = extractFailureEvidence(out);
   const noTests = /no tests/i.test(out);
   const failed = /\bTests\b[^\n]*\bfailed\b/i.test(out) || /\bTest Files\b[^\n]*\bfailed\b/i.test(out);
-  if (status === 0) return { ok: false, reason: '判据在靶子未实现时就是绿的 —— 橡皮图章，拒绝采纳', premature: false, evidence: ev };
+  if (status === 0) return spec?.mode === 'implement-first' ? { ok: false, reason: 'implement-first 判据已绿：能力已实现，路由到 implement-task 完成态复核', premature: true, evidence: ev } : { ok: false, reason: '判据在靶子未实现时就是绿的 —— 橡皮图章，拒绝采纳', premature: false, evidence: ev };
   if (noTests) return { ok: false, reason: '判据没有跑到任何断言（no tests）—— 按 C4，UNEXEC 不等于红', premature: false, evidence: ev };
   if (!failed) return { ok: false, reason: '判据没有产生可验证的失败（无法确认基线红）', premature: false, evidence: ev };
   // 关键补闸：区分「缺口未实现」与「判据自己没走到被测行为」。
@@ -507,9 +507,9 @@ export function judgeBaselineVerdict(
 
   // implement-first 专用：识别「新符号未实现」形态（toBeDefined / toBeTruthy / expected ... to be defined / Received: undefined）
   // 只有在 implement-first 模式下才判 premature=true；defect 类题（red-baseline）仍按原逻辑拒绝。
-  const isImplementFirst = spec?.mode === 'implement-first';
+
   const newSymbolUndefined = /(?:toBeDefined|toBeTruthy|expected.+to be defined|Received:\s*undefined)/i.exec(out);
-  if (isImplementFirst && newSymbolUndefined) {
+  if (spec?.mode === 'implement-first' && newSymbolUndefined) {
     return {
       ok: false,
       reason: `判据命中「${newSymbolUndefined[0].slice(0, 50)}」—— 新增符号尚未实现（implement-first 预期的 premature），路由去实现`,
@@ -564,7 +564,7 @@ function compiles(spec: CandidateSpec, candidateFile: string): { ok: boolean; er
   writeFileSync(dest, candidateSource(candidateFile), 'utf8');
   const r = spawnSync(
     'npx',
-    ['tsc', '--noEmit', '--target', 'ES2022', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--strict', '--skipLibCheck', '--types', 'node', spec.judge],
+    ['tsc', '--noEmit', '--target', 'ES2022', '--lib', 'ES2022', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--strict', '--skipLibCheck', '--types', 'node', spec.judge],
     { cwd: pkgDir(spec), encoding: 'utf8', shell: process.platform === 'win32', timeout: 180_000 },
   );
   if (backup === null) rmSync(dest, { force: true });

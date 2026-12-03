@@ -34,8 +34,9 @@ describe('B · ConvergenceDetector', () => {
     const d = new ConvergenceDetector(3);
     expect(d.record(idle)).toMatchObject({ streak: 1, converged: false });
     expect(d.record(idle)).toMatchObject({ streak: 2, converged: false });
-    // 第 3 轮出现写入：清零
+    // 第 3 轮出现写入：清零；下一轮 digest 与变化轮不同，也必须清零
     expect(d.record({ filesDelta: 1, resultDigest: 'changed' })).toEqual({ streak: 0, converged: false });
+    expect(d.record(idle)).toMatchObject({ streak: 0, converged: false });
     expect(d.record(idle)).toMatchObject({ streak: 1, converged: false });
     expect(d.record(idle)).toMatchObject({ streak: 2, converged: false });
     expect(d.record(idle)).toMatchObject({ streak: 3, converged: true });

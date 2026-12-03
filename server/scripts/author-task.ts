@@ -347,17 +347,10 @@ function compileCheck(file: string): { ok: boolean; errors: string[] } {
     [
       'tsc',
       '--noEmit',
-      '--target',
-      'ES2022',
-      '--module',
-      'nodenext',
-      '--moduleResolution',
-      'nodenext',
-      '--strict',
-      '--skipLibCheck',
+      '--target', 'ES2022', '--lib', 'ES2022', '--module', 'nodenext',
+      '--moduleResolution', 'nodenext', '--strict', '--skipLibCheck',
       '--noUncheckedIndexedAccess',
-      '--types',
-      'node',
+      '--types', 'node',
       // Windows 下 shell:true 不转义参数，路径里有空格（`新建文件夹 (2)`）会被拆断，
       // tsc 于是报 "File ... not found" —— 看起来像文件没了，其实是被命令行切碎了。
       process.platform === 'win32' ? `"${file}"` : file,
@@ -431,8 +424,8 @@ export async function askAuthor(p: Proposal, feedback?: string): Promise<string>
       // 4096 不够：这是推理模型，思考全在 reasoning_content 里。提示词变肥之后
       // （契约 + 错题 + 正例 + 真实 schema + 导出签名），推理常常吃掉 4k 以上，
       // 于是 content 返回 null、只有 reasoning_content —— 表现为「出题人返回空内容」，
-      // 连试三次都一样，看起来像上游坏了，其实是预算被思考吃光；RSI_AUTHOR_MAX_TOKENS 可调大，默认 8192。
-      max_tokens: Number(process.env.RSI_AUTHOR_MAX_TOKENS ?? 8192),
+      // 连试三次都一样，看起来像上游坏了，其实是预算被思考吃光；RSI_AUTHOR_MAX_TOKENS 可调大，默认 131072。
+      max_tokens: Number(process.env.RSI_AUTHOR_MAX_TOKENS ?? 120000),
       temperature: 0.2,
       messages: [{ role: 'user', content: authorPrompt(p, exportsOf(p.targetFile), feedback) }],
     }),

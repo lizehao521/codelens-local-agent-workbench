@@ -1,0 +1,13 @@
+{
+  "id": "json-pointer-array-index",
+  "title": "JSON Pointer 数组下标不校验书写形态",
+  "allowed": [
+    "src/tools/builtin/json-format.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/json-pointer-array-index.test.ts",
+  "probe": "json-pointer-array-index.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "只收紧 JSON Pointer 数组下标解析，不改 mode 语义与对象键路径"
+}

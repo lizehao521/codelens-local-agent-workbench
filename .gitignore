@@ -133,3 +133,23 @@ client/playwright-report/
 # 上游归档副本（codeload 兜底下载的 tar.gz，非源码，体积大，不进版本控制）
 codelens-main.tar.gz
 codelens-upstream-latest.tar.gz
+
+# ── 2026-12-03 仓库整理：一次性副本、运行产物与自测残留 ──
+# 一次性整仓副本与并行 server 副本（主仓库内容已覆盖）
+/codelens-local-agent-workbench--/
+/server-b/
+# 双实例对抗自迭代等一次性运行目录（归档到仓库外后按需重建）
+/.self-upgrade2/
+# 根目录临时归档包
+/*.tar.gz
+# fs 工具自测产生的临时目录与符号链接
+/fs-list-symlink-outside-dir/
+/fs-list-symlink-outside.txt
+/server/fs-list-symlink-dir-link
+/server/fs-list-symlink-link.txt
+/server/fs-read-default-*/
+/server/fs-write-*/
+# RSI 自测探针、备份与测试运行标记残留
+/server/candidates/__selftest_*.probe.ts
+/server/self-upgrade/tasks.json.bak
+/server/tests/self-upgrade/fixtures/.mode-*

@@ -32,7 +32,7 @@ export function TopBar() {
   const ThemeIcon = THEME_META[theme].icon;
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border bg-bg-secondary px-3">
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border app-glass app-edge px-3">
       {/* 平板（768-1023）：左栏隐藏，用抽屉打开会话列表 */}
       <IconButton
         icon={<History size={20} />}
@@ -43,7 +43,7 @@ export function TopBar() {
       />
 
       <div className="flex items-center gap-2">
-        <Code2 size={20} className="text-accent" />
+        <Code2 size={20} className="text-accent app-brand-glow" />
         <span className="text-base font-semibold tracking-tight text-text-primary">CodeLens</span>
       </div>
 

@@ -20,6 +20,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Db } from '../../repositories/db.js';
+import { judgeLoopOutput } from './scheduler-verdict.js';
 
 export interface SchedulerConfig {
   /** cron 表达式（node-cron 语法），默认每 6 小时：'0 *\/6 * * *' */
@@ -116,9 +117,10 @@ async function runOnce(reason: string): Promise<{ ok: boolean; output: string }>
     child.on('exit', (code, signal) => {
       isRunning = false;
       const output = `${stdout}\n${stderr}`.trim();
-      const ok = code === 0 && !signal;
+      const verdict = judgeLoopOutput(output);
+      const ok = code === 0 && !signal && verdict.ok;
       lastRunResult = { ok, output, at: new Date().toISOString() };
-      resolve({ ok, output: `${reason} | exit=${code ?? signal} | ${output.slice(-2000)}` });
+      resolve({ ok, output: `${reason} | exit=${code ?? signal} | verdict=${verdict.kind}:${verdict.detail} | ${output.slice(-2000)}` });
     });
   });
 }

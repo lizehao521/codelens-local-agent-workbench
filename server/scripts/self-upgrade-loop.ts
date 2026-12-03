@@ -116,7 +116,7 @@ const arg = (name: string): string | undefined => {
 };
 const flag = (name: string): boolean => process.argv.includes(`--${name}`);
 
-const MAX_WALL_MS = Number(arg('max-wall-min') ?? 90) * 60_000;
+const MAX_WALL_MS = Number(arg('max-wall-min') ?? 240) * 60_000;
 const DEADLINE = Date.now() + MAX_WALL_MS;
 const DEFAULT_ATTEMPTS = Number(arg('max-attempts') ?? 3);
 /**

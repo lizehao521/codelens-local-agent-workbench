@@ -1,6 +1,7 @@
-# CodeLens 自述手册（v2.18.0）
+# CodeLens 自述手册（v2.38.0）
 
-> 最后核对：2026-11-14 @ `b54369f`。本文只写**当前实例上跑过的**事实；未执行的会标 UNEXEC。
+> 最后核对：2026-12-03（源码 2.38.0；运行态 8080 = 2.32.0）。本文只写**当前实例上跑过的**事实；未执行的会标 UNEXEC。
+> 读数时效：带日期的历史读数只作留痕；当前读数以 `node scripts/rsi-tick.mjs` 与 `node scripts/check-manual-drift.mjs` 为准。
 > `docs/agent/spec.md` 仍是唯一契约来源；本手册是“我是谁、我能做什么、我哪里还不行”的索引。
 
 ## 1. 一句话定位
@@ -27,13 +28,15 @@ curl http://127.0.0.1:8080/api/health
 | HTTP | `server/src/app.ts`、`routes/` | `/api/v1` 单出口；`/api/rsi` 为兼容双轨，字节一致 |
 | 控制器 | `src/controllers/` | sessions / tools / skills / sandbox / runs / judge / checkpoints / rsi |
 | Agent 循环 | `src/services/agent/agent-loop.service.ts` | `run()` 驱动流式对话、工具调用、循环检测 |
-| 工具 | `src/tools/builtin/` | 17 个内置工具，注册表带 `name/wireName/risk` |
+| 工具 | `src/tools/builtin/` | 28 个内置工具，注册表带 `name/wireName/risk` |
 | 判据 | `src/services/judge/` | 判决、工具纪律三闸、归因 |
 | RSI | `src/services/rsi/`、`server/self-upgrade/` | 题集、变更域、提议与采纳 |
-| 存储 | SQLite `server/data/codelens.db` | 23 张表（会话、消息、工具调用、判决、技能、授权…） |
+| 存储 | SQLite `server/data/codelens.db` | 36 张业务表（含迁移新增；SCHEMA_SQL 26） |
 | 前端 | `client/src/` | React + Vite；工作台、RSI 面板、审批、审计 |
 
-## 4. 能力面：19 个内置工具
+## 4. 能力面：28 个内置工具
+
+> 下表列核心 19 项；当前 `BUILTIN_TOOLS` 注册 28 个，完整清单以 `GET /api/v1/tools` 为准。
 
 | 工具 | 线上名 | 风险 | 用途 |
 |---|---|---|---|
@@ -93,14 +96,13 @@ curl http://127.0.0.1:8080/api/health
 
 ### 7.3 题集与账本（当前读数）
 
-读数锚点：`node scripts/rsi-tick.mjs` @ `b54369f` + 本轮（2026-11-14）实跑。这些是活读数，不是规范；重跑以实际输出为准。
+读数锚点：2026-12-03 `node scripts/rsi-tick.mjs --json` 实跑。以下为当前读数；历史锚点只作留痕。
 
-- `server/self-upgrade/tasks.json`：**25 题（done 25 / pending 0）**；`strengthens` = Act 12 / Judge 12 / **Memory 1** / Update 0。
-  Memory 维由 `project-instructions`（G1）破零：AGENTS.md / CLAUDE.md 自动进系统提示词。
-- `.self-upgrade/ledger.jsonl`：**89 行**，verified 覆盖 **13/25**（done 题口径），提到过 31 题。口径由 `rsi-tick` 统一，别再用「行数/题数」当覆盖率。
-- `.self-upgrade/exemplars.jsonl`：**存在，3 条**（正例回灌已破零，但样本量仍小）。
-- `server/candidates/`：**2 个待采纳候选**（`rsi-tick` 读数；目录里的其它条目不是待采纳态）。另有 G1 的判据草案
-  `project-instructions.candidate.ts`（30 用例）与任务书草案 `project-instructions.spec.json`，题还没进 `tasks.json`。
+- `server/self-upgrade/tasks.json`：**63 题（done 63 / pending 0）**；`strengthens` = Judge 27 / Act 26 / **Memory 6** / **Update 4**。
+- `.self-upgrade/ledger.jsonl`：**320 行**，verified 覆盖 **63/63**（done 题口径），提到过 86 题。口径由 `rsi-tick` 统一。
+- `.self-upgrade/exemplars.jsonl`：**存在，11 条**。
+- `server/candidates/`：14 个 `.spec.json`，但**全部对应 done 题**，真实待采纳 0（`rsi-tick` 当前只按文件数报 14；口径修正见 P1-3）。
+- 历史锚点（2026-11-14）：25 题 / 89 行 / verified 13/25 / exemplars 3 条 —— 仅留痕，勿当现状。
 - `scripts/rsi-tick.mjs`（`npm run check:rsi-tick`）：任务开始前的只读体检，不采纳、不写盘。
 
 **判据草稿的暂存规则（2026-11-14 立）**：还没派单的题，判据先进 `server/candidates/<id>.candidate.ts`，
@@ -230,24 +232,26 @@ promote 与重锚的先后不能反 —— 先重锚会把新增判据记成「�
 
 - **CI 已有**：`.github/workflows/ci.yml`（ubuntu-latest / node 22）。它跑 acceptance 与 client 测试，
   **不跑** e2e、变异探针、围栏 —— 这三项仍靠本地触发，CI 绿不代表它们绿。
-- **Update/Memory 归属缺口**：两维代码与判据在，但 24 题中 0 题归属它们。
-- **账本历史仍稀**：verified 覆盖 13/25，早期条目有重建（标 `reconstructed: true`），历史归因不可完全复算。
-- **Update 维仍是 0 题**：Memory 已由 G1 破零，Update 仍是空白（`update.service.ts` 有落点，但没有一道题归属它）。
-- **棘轮扫描盲区**：`scripts/check-file-size.mjs` 的 `SCAN_ROOTS` 只有 `server/src` 与 `client/src`，
-  `scripts/` 与 `tests/` 不在棘轮内 —— 尺子自己没有行数约束。
-- **调度未实现**：`src/` 内没有任何地方启动 `self-upgrade-loop.ts`；只有只读 `rsi-tick`。
+- **Update/Memory 归属仍偏少**：当前 Update 4 / Memory 6（Judge 27 / Act 26），两维代码与判据在，但样本量仍小。
+- **账本覆盖已满**：320 行、verified 63/63；早期 13 条为重建（标 `reconstructed: true`），历史归因不可完全复算。
+- **Update 维仍偏少**：4 题（`agent-verify`、`update-chain-evidence`、`policy-version-monotonic`、`update-inject-budget`），
+  缺 rollback / 多代回退 / 留出集验证的端到端判据。
+- **棘轮扫描根已扩到 5 根**：`scripts/check-file-size.mjs` 的 `SCAN_ROOTS` 为 `server/src`、`client/src`、`server/scripts`、`server/tests`、`client/tests`；当前 773 文件达标。
+- **调度已接线但真实成功率低**：`src/app.ts:199` 启动 `runtime.scheduler`；`scheduler_runs` 36 条历史记录按终态重判为 infra 34 / failed 2 / ok 0。调度器 `ok` 假绿已由 `scheduler-verdict.ts` 修正（P0-2）。
 - **DSH 19 个工具未安装**：它们是 `defineTool` 插件模块，需 DSH 宿主，不能当 CLI。
 - **1 条 DSH 技能未入库**：`hermes-translation-loss-reduction`，名称 33 字符触发密钥规则。
 - **无像素基线**：设计线只有结构判据与静态卫生门禁。
-- **重派不带上一轮诊断**：`self-upgrade-loop.ts:717` 每次启动 `let feedback = ''`，
+- **重派不带上一轮诊断**：`self-upgrade-loop.ts` 每次启动 `let feedback = ''`，
   只有同一次运行内的第 2/3 次尝试才带诊断书。跨运行重派时，上一轮落盘的
   `diag-<task>-<n>.txt`（含逐条断言 diff 与 tsc 报错）不会喂给 Agent，它得自己重新推一遍。
-  本轮 G2-b 重派即如此。**未修**，记在这里免得当成「模型不长记性」。
-- **工具计数**：`src/tools/builtin/index.ts` 注册 **19** 个，`/api/v1/tools` 对外清单也是 19 个
+  **未修**，记在这里免得当成「模型不长记性」。
+- **工具计数**：`src/tools/builtin/index.ts` 注册 **28** 个，`/api/v1/tools` 对外清单也是 28 个
   （`assert-tool-registry-contract.mjs` 对最新实例实跑 PASS）。注意该闸读的是**运行中的服务**：
   端口上挂着旧构建时它会报「注册表有、对外清单没有」，2026-11-14 就在 8080 撞过这个假红。
-- **本地 8080 常驻旧实例**：它不是本轮起的，工具清单停在 17 个（无 `fs.glob` / `code.search`）。
-  跑 `check:tool-contract` 要用 `CODELENS_API` 指向新起的实例，或先重启它。**未处理**（不动别人起的进程）。
+- **本地 8080 常驻旧构建**：health 报 2.32.0，工具清单 25 个（源码 28）；跑 `check:tool-contract` 要用 `CODELENS_API` 指向新起的实例，或先重启它。**未处理**（不动别人起的进程）。
+- **主循环预算语义（2026-12-03 修订）**：用户明确「预算最大、上下文压缩继续无限」。主循环只以 abort 停止；
+  迭代数 / 工具调用次数 / 累计 token / 墙钟保留为观测值与审批 deadline，不再触发 `budget_exhausted` / `max_iterations`。
+  与 `server/src/services/agent/loop-budget.ts` 文件头、`loop-budget.test.ts` 注释同步；需要恢复硬停时先补判据。
 
 ## 11. 关键文件地图
 
@@ -271,9 +275,10 @@ docs/agent/spec.md                 唯一契约来源
 
 ## 12. 版本
 
-- 版本：**2.20.0**；分支 `main`
-- 本轮采纳：`code-search`（G2-b 内容检索破零，19 个工具全部可用）、`fs-read-line-window`（补结题）、
-  `project-instructions`（G1 仓库指令自动加载，Memory 维破零 → 2.20.0）
+- 版本：**2.38.0**；分支 `main`
+- 历史采纳（2.20.0）：`code-search`（G2-b 内容检索破零）、`fs-read-line-window`（补结题）、
+  `project-instructions`（G1 仓库指令自动加载，Memory 维破零）
+- 当前工具：**28 个内置工具全部可用**（`/api/v1/tools` 实测 28）
 - 尺子侧：派单证据落盘回读（`dispatch-evidence.mjs`）、余量 180s→300s、`code-search` 的 requireAllTargets 修正、
   `code-search` 的 K16 登记、G1 从属声明判据补强
 - 交接：**`docs/agent/HANDOFF-2026-11-14.md`**（状态、验证命令、剩余顺序、踩坑边界）

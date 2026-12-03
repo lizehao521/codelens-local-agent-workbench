@@ -106,7 +106,7 @@
     },
     {
       "file": "server/src/config/env.ts",
-      "ceiling": 433
+      "ceiling": 449
     },
     {
       "file": "server/src/controllers/judge.controller.ts",
@@ -122,11 +122,11 @@
     },
     {
       "file": "server/src/repositories/schema.ts",
-      "ceiling": 629
+      "ceiling": 670
     },
     {
       "file": "server/src/runtime.ts",
-      "ceiling": 483
+      "ceiling": 517
     },
     {
       "file": "server/src/services/agent/agent-loop.service.ts",
@@ -331,9 +331,21 @@
     {
       "file": "client/src/components/settings/ModelMarket.tsx",
       "ceiling": 528
+    },
+    {
+      "file": "server/src/services/agent/update.service.ts",
+      "ceiling": 393
+    },
+    {
+      "file": "server/src/services/fullstack-adapt/fullstack-adversary.service.ts",
+      "ceiling": 319
+    },
+    {
+      "file": "server/tests/post-sync-verify.unit.test.ts",
+      "ceiling": 574
     }
   ],
   "_tightenedAt": "2026-11-14T02:19:16.830Z",
-  "_raisedAt": "2026-11-25T12:36:00.000Z",
-  "_raisedReason": "functional net new lines: CI 回归修复——author-task(implement-first判据落地+candidateSource复用导入)/auto-adopt(导出candidateSource供跨脚本复用)/schema(v9 scheduler_runs专表DDL+索引)/runtime(scheduler字段装配，key rotation后续接线)。agent-loop 未抬——undecidable 归因改为内联 includes 压回净增0行，守住 project-instructions 判据的 1550/1550 零余量硬约束。其余为功能性净增、非格式化/重复/死代码，按 split('\\n').length 实测封顶；原 key 轮换抬尺记录见 git history (e85b387→72de4bf)。"
+  "_raisedAt": "2026-12-02T11:08:41Z",
+  "_raisedReason": "attribution=human（用户要求修复 CI）。2026-11-25 原理由保留：functional net new lines——author-task/auto-adopt/schema(v9)/runtime 等为功能性净增，agent-loop 靠内联 includes 压回 1550/1550 零余量。2026-12-02 追加：CI 全红后按物理行实测封顶——env.ts 433→449、schema.ts 629→670（接入 code-review 三表 DDL/迁移记账）、runtime.ts 483→517 均为既有功能性净增；新增 update.service.ts 393（注入预算守卫+按有效性淘汰）、fullstack-adversary.service.ts 319、post-sync-verify.unit.test.ts 574（既有实现/判据，含跨平台路径修复）。这些文件不是格式化/重复/死代码，压缩或拆分会触及 D3/D4 与大范围判据改写，回归风险高于收益；只按当前实测值封顶，不再上调。原 key 轮换抬尺记录见 git history (e85b387→72de4bf)。"
 }

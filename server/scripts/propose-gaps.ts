@@ -552,7 +552,7 @@ async function main(): Promise<void> {
     customBaseUrl: process.env.RSI_BASE_URL ?? process.env.TRIAL_BASE_URL ?? '',
     apiKey: getNextKey(),
     channelMode: 'native',
-    maxTokens: 8192,
+    maxTokens: Number(process.env.RSI_PROPOSE_MAX_TOKENS ?? 120000),
     // 6 次不够：要求它先读源码后，实测 6 次会全花在读文件上、被截断在半句话里。
     // 12 次能覆盖「读 1 个靶子 + 查 1 个类型 + 作答」，且不会多花钱（读完就停）。
     maxIterations: 12,

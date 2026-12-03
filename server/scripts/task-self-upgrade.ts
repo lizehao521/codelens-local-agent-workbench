@@ -890,10 +890,10 @@ async function main(): Promise<void> {
     customBaseUrl: process.env.RSI_BASE_URL ?? process.env.TRIAL_BASE_URL ?? '',
     apiKey: getNextKey(),
     channelMode: 'native',
-    // 8192 是服务端校验的硬上限（>`maxTokens Too big: expected <= 8192`）。
-    // 取满：实测有一轮它先写 29000 字符的「计划」再准备调工具，8k 输出在写计划时
+    // 131072 是出题实际使用的输出预算（服务端校验上限已放开到 1,048,576）。
+    // 取大：实测有一轮它先写 29000 字符的「计划」再准备调工具，小输出在写计划时
     // 就用完了，工具调用永远没发生——finishReason 仍是 stop，看起来像「它不想干」。
-    maxTokens: 8192,
+    maxTokens: Number(process.env.RSI_TASK_MAX_TOKENS ?? 120000),
     // 10 → 25：实测它花 17 次工具调用研究现成实现（path-jail 的签名、sys-exec 的
     // buildExecEnv 白名单、error-kind 的 union），第 10 次迭代就被掐断，一次写入都没发生。
     // 那不是空转，是「先看真代码再写」——这类任务的探索成本本来就高，

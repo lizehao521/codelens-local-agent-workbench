@@ -1,0 +1,13 @@
+{
+  "id": "glob-doublestar-zero-depth",
+  "title": "glob 的 `**/` 不匹配深度 0：根层文件被漏掉",
+  "allowed": [
+    "src/tools/builtin/glob.ts"
+  ],
+  "judge": "tests/self-upgrade/glob-doublestar-zero-depth.test.ts",
+  "probe": "glob-doublestar-zero-depth.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改变 globToRegExp 的导出签名与 `*`/`?` 语义；只让 `**/` 匹配零层目录"
+}

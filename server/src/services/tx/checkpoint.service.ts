@@ -296,7 +296,7 @@ export interface CheckpointServiceOptions {
 
 /** 能力未启用。code 稳定，调用方据此决定「跳过」还是「报错」。 */
 export class CheckpointDisabledError extends AppError {
-  constructor(message = 'CHECKPOINT_ENABLED 未开启') {
+  constructor(message = 'CHECKPOINT_DISABLED: CHECKPOINT_ENABLED 未开启') {
     super('CHECKPOINT_DISABLED', message, 409);
     this.name = 'CheckpointDisabledError';
   }

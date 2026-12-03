@@ -1,6 +1,6 @@
 {
   "note": "已知缺口池。来源：server/docs/rsi-kernel-charter.md 第 10 节 UNEXEC 清单 + 各文档边界。propose-gaps.ts 只把 agentActionable=true 的条目交给 Agent——因为靶子在 scripts/ 或 src/services/{judge,rsi,eval}/ 下的缺口，改它等于改尺子，只能人做。人维护此文件，Agent 够不到。 已完成的缺口保留在池里作留痕，但 status=done 且 agentActionable=false，不会再喂给提议模型。",
-  "updatedAt": "2026-11-25",
+  "updatedAt": "2026-12-03",
   "items": [
     {
       "id": "orphan-tool-gate",
@@ -57,7 +57,8 @@
       "targetHint": "scripts/judge-audit.mjs",
       "size": "中",
       "agentActionable": false,
-      "blockedBy": "靶子在 scripts/（受保护）——改它等于改尺子，只能人做"
+      "blockedBy": "靶子在 scripts/（受保护）——改它等于改尺子，只能人做",
+      "status": "open"
     },
     {
       "id": "unexec-third-state",
@@ -66,7 +67,8 @@
       "targetHint": "scripts/check-self-upgrade.mjs",
       "size": "中",
       "agentActionable": false,
-      "blockedBy": "靶子在 scripts/（受保护）"
+      "blockedBy": "靶子在 scripts/（受保护）",
+      "status": "open"
     },
     {
       "id": "strengthens-field",
@@ -75,7 +77,10 @@
       "targetHint": "self-upgrade/tasks.json",
       "size": "小",
       "agentActionable": false,
-      "blockedBy": "靶子在 self-upgrade/（受保护规格）"
+      "blockedBy": "靶子在 self-upgrade/（受保护规格）",
+      "status": "done",
+      "releasedIn": "2.21.0",
+      "note": "2026-12-03 ???tasks.json ???? strengthens ???C1 ????"
     },
     {
       "id": "judge-semantic-layer",
@@ -84,7 +89,8 @@
       "targetHint": "src/services/judge/",
       "size": "大",
       "agentActionable": false,
-      "blockedBy": "靶子在 src/services/judge/（受保护：那是判据计算层）"
+      "blockedBy": "靶子在 src/services/judge/（受保护：那是判据计算层）",
+      "status": "open"
     },
     {
       "id": "agent-loop-run-loop",
@@ -109,7 +115,8 @@
       "size": "小",
       "agentActionable": false,
       "source": "S6 交接 2026-11-14",
-      "blockedBy": "需要真实上游与浏览器环境，当前不在 CI"
+      "blockedBy": "需要真实上游与浏览器环境，当前不在 CI",
+      "status": "open"
     },
     {
       "id": "ledger-verify-agent-loop-split",
@@ -119,7 +126,10 @@
       "size": "小",
       "agentActionable": false,
       "source": "S6 交接 2026-11-14",
-      "blockedBy": "账本是外部人工/采纳流程，Agent 写不到"
+      "blockedBy": "账本是外部人工/采纳流程，Agent 写不到",
+      "status": "done",
+      "releasedIn": "2.38.0",
+      "note": "2026-12-03 ????? verified 63/63?S6 ??????"
     },
     {
       "id": "memory-exemplar-injection",
@@ -214,7 +224,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10 已知边界：调度未实现）",
       "blockedBy": "装配入口在 app.ts/routes，且调度器属 RSI 核心（src/services/rsi），改它等于改系统驱动层——按宪法只能人做",
-      "note": "2026-11-25 会话登记；已核实 scheduler.service.ts 存在但未被 app 初始化。"
+      "note": "2026-12-03 ???app.ts:199 ??? runtime.scheduler?scheduler_runs 36 ??ok ??? P0-2 ???",
+      "status": "done"
     },
     {
       "id": "update-dim-empty",
@@ -225,7 +236,9 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：Update 维空白）",
       "blockedBy": "题源表由人维护，Agent 不得自己给自己出题；判据须人写并落在仓库之外的候选池",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-12-03 ???Update 4 ??agent-verify/update-chain-evidence/policy-version-monotonic/update-inject-budget??",
+      "status": "done",
+      "releasedIn": "2.33.0"
     },
     {
       "id": "ledger-history-thin",
@@ -236,7 +249,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：账本历史稀）",
       "blockedBy": "外部账本在沙箱之外，Agent 够不到；历史事实不可凭空补写",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-12-03 ????? 320 ??verified 63/63??? 13 ? reconstructed ???",
+      "status": "done"
     },
     {
       "id": "ci-e2e-fence-gap",
@@ -247,7 +261,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：CI 覆盖不全）",
       "blockedBy": "靶子在 CI 配置与 scripts/，属改尺子/改门禁，只能人做",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-11-25 会话登记。",
+      "status": "open"
     },
     {
       "id": "ratchet-scan-blindspot",
@@ -258,7 +273,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：棘率扫描盲区）",
       "blockedBy": "靶子在 scripts/（受保护 D4），改它等于改尺子，只能人做",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-12-03 ???SCAN_ROOTS ? 5 ??775 ?????",
+      "status": "done"
     },
     {
       "id": "reissue-no-diagnosis",
@@ -269,7 +285,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：重派不带诊断）",
       "blockedBy": "靶子在 scripts/self-upgrade-loop.ts（D4 受保护），Agent 改不得",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-11-25 会话登记。",
+      "status": "open"
     },
     {
       "id": "dsh-tools-not-installed",
@@ -280,7 +297,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：DSH 工具未装）",
       "blockedBy": "属宿主环境与外部配置，非代码可解；工具名触发密钥规则须人工裁定",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-11-25 会话登记。",
+      "status": "open"
     },
     {
       "id": "no-pixel-baseline",
@@ -291,7 +309,8 @@
       "agentActionable": false,
       "source": "会话提取（手册 §10：无像素基线）",
       "blockedBy": "需引入视觉回归工具链与基线Recording，属新增能力建设，非单题可回归",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-11-25 会话登记。",
+      "status": "open"
     },
     {
       "id": "checkpoint-default-off",
@@ -302,7 +321,8 @@
       "agentActionable": false,
       "source": "会话提取（README 产品级边界）",
       "blockedBy": "产品级决策边界，默认关闭是刻意设计；变更须人工批准",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-11-25 会话登记。",
+      "status": "open"
     },
     {
       "id": "rollback-inv2-frozen",
@@ -313,7 +333,8 @@
       "agentActionable": false,
       "source": "会话提取（README 产品级边界）",
       "blockedBy": "冻结约束属安全红线，明确不构成解封条件，须人工批准且不得自动化",
-      "note": "2026-11-25 会话登记。"
+      "note": "2026-11-25 会话登记。",
+      "status": "open"
     },
     {
       "id": "rsi-exec-tool-unapproval",
@@ -325,7 +346,9 @@
       "gapType": "capability",
       "source": "2026-11-25 会话实证 + RSI 决策销账复盘",
       "boundary": "必须是白名单命令+沙箱根内+有墙钟/预算上限的受约束执行，不得等同任意命令执行；不得绕过 sys.exec 的 hard 审批语义去开放通用 shell；产物与判据由出题/采纳角色机械裁定，不由被衡量者自批。",
-      "note": "这是增量内修改：让 CodeLens 用 RSI/π 递归回归自行出题、采纳、实现、验证该能力。安全边界由出题人与机械闸裁定。"
+      "note": "2026-12-03 ???rsi.exec ????tasks.json 2.30.0 done?",
+      "status": "done",
+      "releasedIn": "2.30.0"
     },
     {
       "id": "delivery-template-converged-task",
@@ -350,7 +373,9 @@
       ],
       "targetFile": "src/../scripts/implement-task.ts",
       "gapType": "capability",
-      "status": "open"
+      "status": "open",
+      "agentActionable": false,
+      "note": "2026-12-03 ???implement-task.ts:152-162 ?????????auto-adopt A3 ?? status===0 ???????????"
     },
     {
       "id": "sandbox-root-workspace-trap",
@@ -365,7 +390,8 @@
       "targetFile": "../.env（SandboxRoot 配置）",
       "gapType": "capability",
       "status": "resolved-by-convention",
-      "resolution": "Judge 复核 CodeLens 方案后确认：allowDirs 机制正常(validateAllowDir 已正确保留绝对路径)，真实根因是派单用了相对路径。修复=派单模板统一用 /workspace/codelens-local-agent-workbench 绝对路径前缀；不改代码/不重启/不拆沙箱。CodeLens 方案B(放行一切绝对路径)会拆防线，已驳回。"
+      "resolution": "Judge 复核 CodeLens 方案后确认：allowDirs 机制正常(validateAllowDir 已正确保留绝对路径)，真实根因是派单用了相对路径。修复=派单模板统一用 /workspace/codelens-local-agent-workbench 绝对路径前缀；不改代码/不重启/不拆沙箱。CodeLens 方案B(放行一切绝对路径)会拆防线，已驳回。",
+      "agentActionable": false
     }
   ]
 }

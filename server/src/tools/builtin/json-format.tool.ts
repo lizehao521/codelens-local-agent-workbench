@@ -10,6 +10,8 @@ function resolvePointer(doc: unknown, pointer: string): { found: boolean; value?
   for (const rawSegment of pointer.slice(1).split('/')) {
     const segment = rawSegment.replace(/~1/g, '/').replace(/~0/g, '~');
     if (Array.isArray(current)) {
+      // RFC 6901：数组下标必须是 "0" 或非零开头十进制整数；拒绝空串/前导零/小数/指数。
+      if (!/^(?:0|[1-9][0-9]*)$/.test(segment)) return { found: false };
       const index = Number(segment);
       if (!Number.isInteger(index) || index < 0 || index >= current.length) return { found: false };
       current = current[index];

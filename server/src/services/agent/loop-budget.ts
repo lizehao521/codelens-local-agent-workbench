@@ -2,9 +2,10 @@
  * Loop budget and termination (architecture 4.4, 7.5): T-1..T-5.
  * Pure state machine: the loop feeds it observations, it answers "continue or stop".
  *
- * 四道预算（A 轮）：迭代数 / 工具调用总次数 / 累计 token / 墙钟。
- * 任一触顶都返回 stop + `budget` 记录（哪一道、上限、已用、第几步），
- * 由调用方先写 RunState 终态再收尾 —— **不抛错**。
+ * 2026-12-03 预算语义（用户明确「预算最大、上下文压缩继续无限」）：
+ * 主循环的停止条件只有 abort；迭代数 / 工具调用数 / 累计 token / 墙钟
+ * 仅作为观测值与审批 deadline 使用，不再触发 budget_exhausted / max_iterations。
+ * 需要恢复硬停时，先改这里并补判据，不要只改调用方。
  */
 
 export type BudgetKind = 'iterations' | 'tool_calls' | 'tokens' | 'wall_clock';
@@ -33,27 +34,27 @@ export interface BudgetState {
   retriesUsed: number;     // task-level auto-retries consumed (budget 5)
   maxRetries: number;
   startedAt: number;
-  totalBudgetMs: number;   // 180s task total
-  tokenBudget: number;     // task total token cap (prompt+completion), derived from context window
-  /** 自适应软上限：达到 tokenBudget 后可逐级扩展到这里；缺省等于 tokenBudget。 */
+  totalBudgetMs: number;   // 仅用于审批等待 deadline；不触发主循环停止
+  tokenBudget: number;     // 观测值 / 自适应扩展保留；当前不作为停止条件
+  /** 自适应软上限（保留）；当前不作为主循环停止条件。 */
   tokenBudgetMax?: number;
-  /** 每次扩展的步长（通常为一个上下文窗口）；0/缺省 = 不扩展。 */
+  /** 每次扩展的步长（保留）；0/缺省 = 不扩展。 */
   tokenBudgetStep?: number;
-  /** 任务累计工具调用次数（每轮 executeBatch 后累加）。 */
+  /** 任务累计工具调用次数（每轮 executeBatch 后累加，观测用）。 */
   toolCallsUsed: number;
-  /** 工具调用总次数上限；默认 40（12 轮 × 平均 3 次 + 余量）。 */
+  /** 工具调用总次数上限（观测值）；当前不作为主循环停止条件。 */
   maxToolCalls: number;
   aborted: boolean;
 }
 
 export const DEFAULT_MAX_RETRIES = 5;
-/** 180s：本地/远端首字节常 5–20s；正常 12 轮任务实测多在 60–150s。 */
+/** 审批等待 deadline 的默认值（run-services.ts）；不触发主循环停止。 */
 export const TASK_BUDGET_MS = 180_000;
-/** token 硬顶 = 上下文窗口 × 2（允许跨多轮的正常工作，同时防失控跑满）。 */
+/** token 预算的默认系数（观测/自适应扩展用）；不触发主循环停止。 */
 export const TOKEN_BUDGET_CONTEXT_FACTOR = 2;
-/** 默认工具调用总次数上限：12 轮 × 平均 3 次 ≈ 36，留 4 次余量。 */
+/** 工具调用观测上限默认值；不触发主循环停止。 */
 export const DEFAULT_MAX_TOOL_CALLS = 40;
-/** 未从上下文窗口推导时默认不启用 token 硬顶（软闸）。 */
+/** contextWindow 未知时的占位值；不参与主循环停止判定。 */
 export const UNLIMITED_TOKEN_BUDGET = Number.MAX_SAFE_INTEGER;
 
 export function deriveTokenBudget(contextWindow: number, factor = TOKEN_BUDGET_CONTEXT_FACTOR): number {
@@ -83,8 +84,8 @@ export function canRetry(state: BudgetState): boolean {
 }
 
 /**
- * token 预算自适应：命中当前软上限后，按 step 扩到硬上限。
- * 只在「有明确上限 + 有步长 + 还没到硬顶」时扩展；返回 null 表示不扩展。
+ * token 预算自适应 helper（保留）；当前主循环未调用，不触发停止。
+ * 有明确上限 + 有步长 + 未到硬顶时扩展；返回 null 表示不扩展。
  */
 export function extendTokenBudget(
   state: BudgetState,
@@ -105,7 +106,7 @@ export function consumeRetry(state: BudgetState): void {
   state.retriesUsed += 1;
 }
 
-/** Called before each LLM call. `usedTokens` = 任务累计 prompt+completion。 */
+/** 主循环终止判定：当前只响应 abort；usedTokens/usedToolCalls 仅保留兼容，不参与判定。 */
 export function checkTermination(
   state: BudgetState,
   usedTokens = 0,

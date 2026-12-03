@@ -41,9 +41,12 @@ for (const t of tasks) {
 // 「提到过」单独报 mentionedTasks，修口径不丢信息。
 const ledger = computeLedgerCoverage(tasks, existsSync(LEDGER) ? readFileSync(LEDGER, 'utf8') : null);
 
-const candidateCount = existsSync(CANDIDATES)
-  ? readdirSync(CANDIDATES).filter((f) => f.endsWith('.spec.json')).length
-  : 0;
+const specFiles = existsSync(CANDIDATES)
+  ? readdirSync(CANDIDATES).filter((f) => f.endsWith('.spec.json'))
+  : [];
+const doneIds = new Set(tasks.filter((t) => t.status === 'done' && typeof t.id === 'string').map((t) => t.id));
+// 待采纳 = spec 存在且对应题还没 done；已 done 的 spec 只是历史残留，不算候选。
+const candidateCount = specFiles.filter((f) => !doneIds.has(f.slice(0, -'.spec.json'.length))).length;
 
 const report = {
   tasks: {
@@ -64,6 +67,7 @@ const report = {
   },
   exemplars: existsSync(EXEMPLARS) ? 'present' : 'missing',
   candidates: candidateCount,
+  candidateSpecFiles: specFiles.length,
   note: 'read-only; no adoption, no writes',
 };
 
@@ -74,6 +78,6 @@ if (process.argv.includes('--json')) {
   console.log(`归属：${Object.entries(byStrengthen).map(([k, v]) => `${k}=${v}`).join(' / ')}`);
   console.log(`账本：${ledger.lines} 行，verified 覆盖 ${ledger.covered}/${ledger.doneCount}（提到过 ${ledger.mentionedTasks} 题），最后一条 ${ledger.lastAt ?? '(无)'}`);
   if (ledger.missing.length) console.log(`  未验证：${ledger.missing.join(', ')}`);
-  console.log(`正例库：${report.exemplars}；待采纳候选：${candidateCount}`);
+  console.log(`正例库：${report.exemplars}；待采纳候选：${candidateCount}（spec 文件 ${specFiles.length}，已完成 ${specFiles.length - candidateCount}）`);
   console.log('（只读体检：不采纳、不写盘）');
 }

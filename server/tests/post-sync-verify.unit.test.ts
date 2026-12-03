@@ -17,6 +17,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import path from 'node:path';
 import { createDb, type Db } from '../src/repositories/db.js';
 import { SCHEMA_SQL } from '../src/repositories/schema.js';
 import { loadVerifyConfig } from '../src/services/post-sync-verify/config.js';
@@ -269,8 +270,12 @@ describe('checkDecisionLog（任务 4.4）', () => {
   let sandboxRoot: string;
 
   beforeEach(() => {
-    // 决策日志在仓库根 docs/audit/ 下，sandboxRoot 须为仓库根
-    sandboxRoot = process.cwd().replace(/\\server$/, '');
+    // 决策日志在仓库根 docs/audit/ 下，sandboxRoot 须为仓库根。
+    // 用 path.dirname 而不是 /\\server$/ —— 后者只在 Windows 上成立，CI(Ubuntu) 下
+    // 路径分隔符是 /，替换失败会把 server/ 当成仓库根，日志找不到 → 假红。
+    sandboxRoot = path.basename(process.cwd()) === 'server'
+      ? path.dirname(process.cwd())
+      : process.cwd();
   });
 
   it('连续编号 → 验证通过 + 备注无', async () => {

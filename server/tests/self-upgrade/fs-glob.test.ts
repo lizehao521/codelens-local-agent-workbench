@@ -212,8 +212,8 @@ describe('fs.glob · 匹配行为', () => {
   it('**/*.ts 匹配嵌套文件，结果按路径排序', async () => {
     const r = await fsGlobTool.handler({ pattern: '**/*.ts' }, ctx);
     expect(r.ok).toBe(true);
-    expect(matches(r)).toEqual(['big/huge.ts', 'nested/beta.ts', 'nested/deep/gamma.ts']);
-    expect(r.data?.total).toBe(3);
+    expect(matches(r)).toEqual(['alpha.ts', 'big/huge.ts', 'nested/beta.ts', 'nested/deep/gamma.ts']);
+    expect(r.data?.total).toBe(4);
     expect(r.data?.truncated).toBe(false);
   });
 
@@ -244,7 +244,7 @@ describe('fs.glob · 匹配行为', () => {
     const r = await fsGlobTool.handler({ pattern: '**/*.ts', maxResults: 1 }, ctx);
     expect(r.ok).toBe(true);
     expect(matches(r).length).toBe(1);
-    expect(r.data?.total).toBe(3);
+    expect(r.data?.total).toBe(4);
     expect(r.data?.truncated).toBe(true);
   });
 

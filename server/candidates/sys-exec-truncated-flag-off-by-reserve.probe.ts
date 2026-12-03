@@ -10,8 +10,11 @@ export async function runProbe(): Promise<void> {
     signal: new AbortController().signal,
     reportProgress: () => {},
   };
-  // Small, harmless command that passes validation
-  const r = await sysExecTool.handler!({ command: 'echo', args: ['hello'] }, ctx);
+  // 白名单只允许 git/node：用 node 产生足够大的输出以触及截断标记路径
+  const r = await sysExecTool.handler!(
+    { command: 'node', args: ['-e', 'process.stdout.write("x".repeat(4000))'] },
+    ctx,
+  );
   const kind = r.error?.kind ?? 'ok';
   const premature = ['invalid_args', 'security', 'not_found', 'internal'].includes(kind);
   console.log('PROBE_RESULT=' + JSON.stringify({

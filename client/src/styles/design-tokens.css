@@ -2,6 +2,8 @@
    CodeLens Design Tokens — 唯一样式来源
    来源：docs/phase1-uiux.md §3/§4/§6，Spec §8 锁定
    铁律：组件层禁止裸色值（唯一例外 #fff/#000 仅允许出现在本文件 Token 定义处）
+   方向：Linear Aesthetic —— 近黑画布、微边(micro-border)、玻璃态、辉光、呼吸。
+   适配面：开发者工具 / AI 平台（frontend-design skill 主题选型）。
    ============================================================ */
 
 @import "tailwindcss";
@@ -11,27 +13,27 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* 背景层（亮度递进表达层级，不用阴影） */
-  --c-bg-primary: #0D1117;
-  --c-bg-secondary: #161B22;
-  --c-bg-tertiary: #21262D;
-  --c-bg-inset: #010409;
+  /* 背景层（近黑画布；亮度递进表达层级，不用阴影） */
+  --c-bg-primary: #080808;
+  --c-bg-secondary: #0A0A0A;
+  --c-bg-tertiary: #151517;
+  --c-bg-inset: #030303;
 
-  /* 前景层 */
-  --c-text-primary: #F0F6FC;
-  --c-text-secondary: #8B949E;
-  --c-text-tertiary: #7D8590;
+  /* 前景层（off-white 降刺眼） */
+  --c-text-primary: #EDEDEF;
+  --c-text-secondary: #A1A1AA;
+  --c-text-tertiary: #71717A;
   --c-text-on-accent: #FFFFFF;
 
-  /* 边框层 */
-  --c-border: #30363D;
-  --c-border-subtle: rgba(255, 255, 255, 0.06);
+  /* 边框层：micro-border（6-10% 白，近乎隐形的 Linear 细边） */
+  --c-border: rgba(255, 255, 255, 0.08);
+  --c-border-subtle: rgba(255, 255, 255, 0.04);
 
-  /* 强调色 Signal Blue（每屏可见使用 ≤ 2 处） */
-  --c-accent: #197FE6;
-  --c-accent-hover: #3B96F5;
-  --c-accent-active: #1268C4;
-  --c-accent-subtle: rgba(25, 127, 230, 0.14);
+  /* 强调色 Indigo Glow（每屏可见使用 ≤ 2 处） */
+  --c-accent: #6366F1;
+  --c-accent-hover: #818CF8;
+  --c-accent-active: #4F46E5;
+  --c-accent-subtle: rgba(99, 102, 241, 0.16);
 
   /* 语义色 */
   --c-success: #3FB950;
@@ -58,29 +60,42 @@
   /* 阴影 */
   --c-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.32);
   --c-shadow-drag: 0 16px 40px rgba(0, 0, 0, 0.40);
+
+  /* ── Linear 效果层（玻璃态 / 辉光 / micro-edge 光 / 呼吸） ── */
+  --c-glass-bg: rgba(10, 10, 10, 0.55);
+  --c-glow-accent: rgba(99, 102, 241, 0.12);
+  --c-glow-accent-strong: rgba(99, 102, 241, 0.26);
+  --c-glow-accent-2: rgba(168, 85, 247, 0.10);
+  --c-edge-light: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+  --c-shimmer: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  /* 环境光画布：双角辉光 + canvas 底色（永不扁平背景） */
+  --c-ambient-canvas:
+    radial-gradient(60% 45% at 15% 0%, var(--c-glow-accent), transparent 70%),
+    radial-gradient(50% 40% at 100% 100%, var(--c-glow-accent-2), transparent 70%),
+    var(--c-bg-primary);
 }
 
 /* ── 主题变量：浅色 ── */
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --c-bg-primary: #F9FAFB;
-  --c-bg-secondary: #F3F4F6;
-  --c-bg-tertiary: #E5E7EB;
-  --c-bg-inset: #F3F4F6;
+  --c-bg-primary: #FAFAFA;
+  --c-bg-secondary: #FFFFFF;
+  --c-bg-tertiary: #F0F0F0;
+  --c-bg-inset: #FFFFFF;
 
-  --c-text-primary: #111827;
-  --c-text-secondary: #4B5563;
-  --c-text-tertiary: #6B7280;
+  --c-text-primary: #18181B;
+  --c-text-secondary: #52525B;
+  --c-text-tertiary: #71717A;
   --c-text-on-accent: #FFFFFF;
 
-  --c-border: #E5E7EB;
-  --c-border-subtle: #F3F4F6;
+  --c-border: rgba(0, 0, 0, 0.08);
+  --c-border-subtle: rgba(0, 0, 0, 0.04);
 
-  --c-accent: #0B5CCB;
-  --c-accent-hover: #0A4FA8;
-  --c-accent-active: #083F87;
-  --c-accent-subtle: rgba(11, 92, 203, 0.08);
+  --c-accent: #4F46E5;
+  --c-accent-hover: #6366F1;
+  --c-accent-active: #4338CA;
+  --c-accent-subtle: rgba(79, 70, 229, 0.10);
 
   --c-success: #16A34A;
   --c-warning: #D97706;
@@ -103,6 +118,18 @@
 
   --c-shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.12);
   --c-shadow-drag: 0 16px 40px rgba(0, 0, 0, 0.16);
+
+  /* ── Linear 效果层（浅色） ── */
+  --c-glass-bg: rgba(255, 255, 255, 0.6);
+  --c-glow-accent: rgba(79, 70, 229, 0.10);
+  --c-glow-accent-strong: rgba(79, 70, 229, 0.18);
+  --c-glow-accent-2: rgba(138, 85, 247, 0.08);
+  --c-edge-light: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.06), transparent);
+  --c-shimmer: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.10), transparent);
+  --c-ambient-canvas:
+    radial-gradient(60% 45% at 15% 0%, var(--c-glow-accent), transparent 70%),
+    radial-gradient(50% 40% at 100% 100%, var(--c-glow-accent-2), transparent 70%),
+    var(--c-bg-primary);
 }
 
 /* ── 静态 Token（双主题共用） ── */
@@ -208,7 +235,7 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* 全项目统一焦点环：仅 :focus-visible 出现 */
+  /* 项目统一焦点环：仅 :focus-visible 出现 */
   :focus-visible {
     outline: none;
     box-shadow: var(--c-focus-ring), 0 0 0 2px var(--c-accent);

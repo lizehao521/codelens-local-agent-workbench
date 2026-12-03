@@ -20,6 +20,7 @@ import type { JudgeRunResult } from '../judge/types.js';
 import {
   DEFAULT_INJECTION_BUDGET,
   injectionChars,
+  lessonScore,
   selectInjections,
   type InjectionBudget,
   type LessonStat,
@@ -347,9 +348,11 @@ export class UpdateService {
    * 有效性数据源故障不该让本轮注入变成空集，更不把异常抛进 agent 主循环。
    */
   private readEffectiveness(): LessonStat[] | null {
-    if (!this.effectivenessProvider) return null;
+    const provider = this.effectivenessProvider
+      ?? (this.judgeRepo ? () => this.judgeRepo!.lessonEffectiveness() : null);
+    if (!provider) return null;
     try {
-      return this.effectivenessProvider();
+      return provider();
     } catch {
       return null;
     }
@@ -370,12 +373,20 @@ export class UpdateService {
   }
 
   /**
-   * 超限淘汰：先按经验状态（superseded / contradicted）显式标记优先丢弃，
-   * 剩余部分按追加顺序 FIFO —— 无有效性数据时这是唯一可论证的口径。
+   * 超限淘汰：先按经验状态（superseded / contradicted）显式标记优先丢弃；
+   * 其余按「注入后通过率」（Laplace 平滑）从低到高淘汰，无有效性数据时
+   * 退化为 FIFO（保持历史行为）。有证据时绝不按年龄淘汰最有效的经验。
    */
   private evict(current: string[], overflow: number, status?: Record<string, LessonStatus>): string[] {
     const marked = evictMarkedLessons(current, overflow, status);
     if (marked.overflow <= 0) return marked.lessons;
-    return marked.lessons.slice(0, Math.max(0, marked.lessons.length - marked.overflow));
+    const stats = this.readEffectiveness() ?? [];
+    const scores = new Map(stats.map((s) => [s.lesson, lessonScore(s.passes, s.fails)]));
+    const victims = new Set(
+      [...marked.lessons]
+        .sort((a, b) => (scores.get(a) ?? 0.5) - (scores.get(b) ?? 0.5))
+        .slice(0, marked.overflow),
+    );
+    return marked.lessons.filter((lesson) => !victims.has(lesson));
   }
 }

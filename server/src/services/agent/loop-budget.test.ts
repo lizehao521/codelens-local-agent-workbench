@@ -1,8 +1,8 @@
 /**
  * Unit tests for loop-budget.
  *
- * Iteration count, token usage and wall-clock time are not stopping conditions.
- * The remaining task budgets are abort, tool-call count and the retry helpers.
+ * 2026-12-03 预算语义：迭代数、token、墙钟与工具调用数都不是主循环的停止条件；
+ * 主循环只响应 abort（用户明确「预算最大」）。这些用例锁定该语义，不要改回硬停。
  */
 
 import { describe, it, expect } from 'vitest';

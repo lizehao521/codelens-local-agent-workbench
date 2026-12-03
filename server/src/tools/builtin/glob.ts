@@ -12,9 +12,12 @@ const WILDCARD_DOUBLE_STAR = '::DOUBLE_STAR::';
 export function globToRegExp(glob: string): RegExp {
   const escaped = glob
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\?/g, '[^/\\\\]')
+    // `**/` 必须匹配零层目录（RFC 9535 语义）：先单独替换，再处理剩余 `**`。
+    .replace(/\*\*\//g, '::DOUBLE_STAR_SLASH::')
     .replace(/\*\*/g, WILDCARD_DOUBLE_STAR)
     .replace(/\*/g, '[^/\\\\]*')
     .replace(new RegExp(WILDCARD_DOUBLE_STAR, 'g'), '.*')
-    .replace(/\?/g, '[^/\\\\]');
+    .replace(/::DOUBLE_STAR_SLASH::/g, '(?:.*/)?');
   return new RegExp(`^${escaped}$`);
 }

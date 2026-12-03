@@ -88,7 +88,7 @@ export const fsGlobTool: ToolDefinition = {
 
     // When path is a subdirectory, we need to match against paths relative to that subdirectory
     // but return paths relative to sandbox root
-    const rootRelative = path.relative(ctx.sandboxRoot, jail.absolutePath).replace(/\\/g, '/');
+    const rootRelative = jail.sandboxRelative === '.' ? '' : jail.sandboxRelative.replace(/\\/g, '/');
     const isSubdir = rootRelative !== '';
 
     for await (const file of walkFiles(jail.absolutePath, ctx.sandboxRoot)) {

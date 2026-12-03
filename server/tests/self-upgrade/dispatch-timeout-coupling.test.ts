@@ -90,7 +90,7 @@ describe('外层超时必须跟着服务端墙钟旋钮走', () => {
   });
 
   it('非法值一律回默认，绝不回 NaN —— timeout=NaN 等于外层守卫静默消失', () => {
-    for (const bad of ['', 'abc', '0', '-5', '999', '3600001', 'Infinity', '1e9']) {
+    for (const bad of ['', 'abc', '0', '-5', '999', '86400001', 'Infinity', '1e9']) {
       const t = dispatchTimeoutMs({ AGENT_TASK_BUDGET_MS: bad });
       expect(Number.isFinite(t), `非法值 ${bad} 产出了 ${t}`).toBe(true);
       expect(t).toBe(180000 + DISPATCH_HEADROOM_MS);
@@ -102,7 +102,7 @@ describe('外层超时必须跟着服务端墙钟旋钮走', () => {
     const src = read('src/config/env.ts');
     const line = src.split('\n').find((l) => l.includes('AGENT_TASK_BUDGET_MS:')) ?? '';
     expect(line).toContain('.min(1000)');
-    expect(line).toContain('.max(3_600_000)');
+    expect(line).toContain('.max(86_400_000)');
     expect(line).toContain('.default(180_000)');
     expect(taskBudgetMs({ AGENT_TASK_BUDGET_MS: '1000' })).toBe(1000);
     expect(taskBudgetMs({ AGENT_TASK_BUDGET_MS: '3600000' })).toBe(3600000);

@@ -26,6 +26,9 @@ import { fullstackAdaptTool } from './fullstack-adapt.tool.js';
 import { pageDesignTool } from './page-design.tool.js';
 import { mergeAdaptTool } from './merge-adapt.tool.js';
 import { postSyncVerifyTool } from './post-sync-verify.tool.js';
+import { codeReviewTool } from './code-review.tool.js';
+import { codeAnnotateTool } from './code-annotate.tool.js';
+import { codeMergeTool } from './code-merge.tool.js';
 
 export const BUILTIN_TOOLS: readonly ToolDefinition[] = [
   httpRequestTool,
@@ -53,4 +56,7 @@ export const BUILTIN_TOOLS: readonly ToolDefinition[] = [
   pageDesignTool,
   mergeAdaptTool,
   postSyncVerifyTool,
+  codeReviewTool,
+  codeAnnotateTool,
+  codeMergeTool,
 ];

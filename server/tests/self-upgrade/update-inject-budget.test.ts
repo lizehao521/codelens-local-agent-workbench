@@ -69,6 +69,10 @@ describe('update-inject-budget：超限裁剪而非静默丢弃', () => {
     const view = svc.getInjectableView();
     // lessons + evicted = 全部 20 条（没有静默丢弃）
     expect(view.lessons.length + view.evicted.length).toBe(20);
+    // 反向：20 条经验必须被裁剪到预算内，不是全量注入
+    expect(view.lessons.length).not.toBe(20);
+    // 反向：裁剪后不是空集，被裁的经验必须可见而不是被静默丢弃
+    expect(view.lessons).not.toEqual([]);
   });
 
   it('getPolicy 永远返回完整 lessons（裁剪不写回 policy）', () => {

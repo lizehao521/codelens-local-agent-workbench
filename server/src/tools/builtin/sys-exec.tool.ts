@@ -71,16 +71,16 @@ function makeSink(limitBytes: number): Sink {
       }
     },
     text(): string {
-      const headText = head.toString('utf8');
-      const tailText = tail.toString('utf8');
-      if (total <= limitBytes) return headText + tailText;
-      return `${headText}\n…已截断 ${total - limitBytes} 字节…\n${tailText}`;
+      const headText = head.toString('utf8'), tailText = tail.toString('utf8');
+      if (total <= usable) return headText + tailText;
+      return `${headText}\n…已截断 ${total - usable} 字节…\n${tailText}`;
     },
     get bytesTotal(): number {
       return total;
     },
     get truncated(): boolean {
-      return total > limitBytes;
+
+      return total > usable;
     },
   };
 }

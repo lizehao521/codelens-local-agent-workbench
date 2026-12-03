@@ -34,12 +34,12 @@ export function StatusBar() {
   }, []);
 
   return (
-    <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-border bg-bg-secondary px-3 text-xs text-text-secondary max-md:hidden">
+    <footer className="flex h-7 shrink-0 items-center gap-3 border-t border-border app-glass app-edge px-3 text-xs text-text-secondary max-md:hidden">
       <span className="flex items-center gap-1.5">
         <span
           className={cn(
             'h-1.5 w-1.5 rounded-full',
-            connected === null ? 'bg-text-tertiary' : connected ? 'bg-success' : 'bg-danger',
+            connected === null ? 'bg-text-tertiary' : connected ? 'bg-success breathe-dot' : 'bg-danger',
           )}
           aria-hidden="true"
         />

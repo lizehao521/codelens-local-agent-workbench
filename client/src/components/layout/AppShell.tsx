@@ -92,7 +92,7 @@ export function AppShell() {
   }, []);
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-bg-primary text-text-primary">
+    <div className="flex h-dvh flex-col overflow-hidden bg-bg-primary text-text-primary app-ambient">
       <TopBar />
 
       <div className="relative flex min-h-0 flex-1">
@@ -100,7 +100,7 @@ export function AppShell() {
         <SideRail />
 
         {/* 桌面会话栏（≥1024） */}
-        <aside className="hidden w-56 shrink-0 flex-col border-r border-border bg-bg-secondary lg:flex">
+        <aside className="hidden w-56 shrink-0 flex-col border-r border-border app-glass lg:flex">
           <SessionSidebar />
         </aside>
 

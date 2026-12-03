@@ -52,7 +52,7 @@ export function RightDock({ className }: { className?: string }) {
   const [tab, setTab] = useState<DockTab>('run');
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-col bg-bg-secondary', className)}>
+    <div className={cn('flex h-full min-h-0 flex-col app-glass', className)}>
       <div
         role="tablist"
         aria-label="检视器视图"
@@ -99,7 +99,7 @@ function CapabilityPanel() {
               type="button"
               onClick={() => openCapability(id)}
               aria-haspopup="dialog"
-              className="flex flex-col items-start gap-1 rounded-md border border-border bg-bg-primary p-2 text-left transition-colors duration-150 hover:border-accent hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex flex-col items-start gap-1 rounded-md border border-border bg-bg-primary p-2 text-left transition-colors duration-150 hover:border-accent hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent shimmer-sweep"
             >
               <Icon size={16} className="text-accent" />
               <span className="text-xs font-medium text-text-primary">{label}</span>
@@ -110,7 +110,7 @@ function CapabilityPanel() {
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-haspopup="dialog"
-            className="flex flex-col items-start gap-1 rounded-md border border-border bg-bg-primary p-2 text-left transition-colors duration-150 hover:border-accent hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex flex-col items-start gap-1 rounded-md border border-border bg-bg-primary p-2 text-left transition-colors duration-150 hover:border-accent hover:bg-accent-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent shimmer-sweep"
           >
             <KeyRound size={16} className="text-accent" />
             <span className="text-xs font-medium text-text-primary">模型与密钥</span>

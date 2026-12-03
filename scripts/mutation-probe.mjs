@@ -37,6 +37,16 @@ const DRY = process.argv.includes('--dry');
 const DIRTY = process.argv.includes('--dirty');
 const ONLY = arg('only');
 
+/**
+ * 无 git 时明确 UNEXEC：变异探针依赖 git clean 前置，缺 git 不是「全部 PASS」。
+ * --dirty 是显式放行脏文件的本地通道，可以绕过该前置；其余情况直接停机。
+ */
+const gitAvailable = spawnSync('git', ['--version'], { cwd: ROOT, encoding: 'utf8', shell: true }).status === 0;
+if (!gitAvailable && !DIRTY) {
+  console.error('[UNEXEC] git 不可用：变异探针需要 git clean 前置；修复 PATH 或显式 --dirty');
+  process.exit(2);
+}
+
 /** 三个根：靶子可以在 server/、client/，也可以在仓库根（尺子侧脚本）。 */
 const baseOf = (name) => (name === 'repo' ? ROOT : join(ROOT, name));
 /** git 的路径一律相对仓库根，否则脏净检查永远查的是不存在的路径。 */

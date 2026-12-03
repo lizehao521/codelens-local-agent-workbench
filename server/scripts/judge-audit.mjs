@@ -35,7 +35,15 @@ const NEGATIVE = [
   /\.toBeFalsy\(\)/g,
   /\.rejects\b/g,
   /\.toThrow\b/g,
-  /\.not\.toBe\(\s*true\s*\)/g,
+  /\.not\.toBe\(/g,
+  /\.not\.toEqual\(/g,
+  /\.not\.toContain\(/g,
+  /\.not\.toHaveLength\(/g,
+  /\.not\.toBeNull\(/g,
+  /\.not\.toBeUndefined\(/g,
+  /(?<!\.not)\.toBeNull\(\)/g,
+  /(?<!\.not)\.toBeUndefined\(\)/g,
+  /\.toHaveLength\(\s*0\s*\)/g,
 ];
 /** 正向断言：期望成功。 */
 const POSITIVE = [/\.toBe\(\s*true\s*\)/g, /\.toBeTruthy\(\)/g, /\.resolves\b/g, /\.toEqual\(/g, /\.toMatchObject\(/g];

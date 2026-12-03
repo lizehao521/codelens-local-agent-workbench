@@ -6,6 +6,12 @@
  * server/scripts/ 是围栏的受保护路径（改它=改尺子），而这道闸本身要能随 C1 演进；
  * 它只读 tasks.json 与外部账本，不参与判据计算，放在根目录不会削弱围栏。
  *
+ * 2026-12-03 扩展：
+ *   - 新增必填：mode / gap / observable / boundary（新题必须完整）。
+ *   - 23 道历史题显式豁免（HISTORICAL_EXEMPT），只报 WARN，不判 FAIL；
+ *     补全语义需逐题回读判据，避免编造。
+ *   - --self-test：用合成任务证明「新题缺字段必红、历史豁免不红」。
+ *
  * 判据分层（C4）：
  *   - 硬失败：字段缺失 / 取值非法 / id 重复 / done 却无 releasedIn / 非 done 却有 releasedIn
  *   - 账本核对：done 题是否在 .self-upgrade/ledger.jsonl 里有 verified 记录
@@ -24,10 +30,49 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TASKS = join(ROOT, 'server', 'self-upgrade', 'tasks.json');
 const LEDGER = join(ROOT, '.self-upgrade', 'ledger.jsonl');
 const DIMENSIONS = new Set(['Act', 'Judge', 'Update', 'Memory']);
+const REQUIRED_META = ['mode', 'gap', 'observable', 'boundary'];
+// 2026-12-03：24 题历史元数据已回填；豁免清空，保留集合供未来审计。
+const HISTORICAL_EXEMPT = new Set([]);
 const QUIET = process.argv.includes('--quiet');
 
-const failures = [];
-const notes = [];
+function validateTasks(tasks, exempt = HISTORICAL_EXEMPT) {
+  const fails = [];
+  const ids = new Set();
+  let historicalMissing = 0;
+
+  for (const t of tasks) {
+    const id = String(t.id ?? '');
+    if (!id) fails.push('存在没有 id 的题');
+    if (ids.has(id)) fails.push(`id 重复：${id}`);
+    ids.add(id);
+
+    if (typeof t.title !== 'string' || !t.title.trim()) fails.push(`${id}: title 为空`);
+    if (!DIMENSIONS.has(t.strengthens)) {
+      fails.push(`${id}: strengthens=${JSON.stringify(t.strengthens)} 不在 Act/Judge/Update/Memory 内`);
+    }
+    if (t.status === 'done' && !t.releasedIn) fails.push(`${id}: status=done 但缺 releasedIn`);
+    if (t.status !== 'done' && t.releasedIn) fails.push(`${id}: 非 done 却写了 releasedIn=${t.releasedIn}`);
+
+    const missing = REQUIRED_META.filter((k) => typeof t[k] !== 'string' || !t[k].trim());
+    if (missing.length === 0) continue;
+    if (exempt.has(id)) historicalMissing += 1;
+    else fails.push(`${id}: 缺 ${missing.join('/')}`);
+  }
+
+  return { fails, historicalMissing };
+}
+
+if (process.argv.includes('--self-test')) {
+  const synthetic = [
+    { id: 'new-missing-meta', title: 'x', strengthens: 'Act', status: 'done', releasedIn: '1.0.0' },
+    { id: 'glob-doublestar-zero-depth', title: 'x', strengthens: 'Act', status: 'done', releasedIn: '1.0.0' },
+  ];
+  const { fails } = validateTasks(synthetic, new Set(['glob-doublestar-zero-depth']));
+  const ok = fails.some((f) => f.includes('new-missing-meta') && f.includes('mode'))
+    && !fails.some((f) => f.includes('glob-doublestar-zero-depth'));
+  console.log(ok ? '[PASS] self-test: 新题缺 mode 必红，历史豁免不红' : `[FAIL] self-test: ${JSON.stringify(fails)}`);
+  process.exit(ok ? 0 : 1);
+}
 
 if (!existsSync(TASKS)) {
   console.error(`[ERR] 找不到 ${TASKS}`);
@@ -43,20 +88,11 @@ try {
 }
 
 const tasks = Array.isArray(doc.tasks) ? doc.tasks : [];
-const ids = new Set();
-
-for (const t of tasks) {
-  const id = String(t.id ?? '');
-  if (!id) failures.push('存在没有 id 的题');
-  if (ids.has(id)) failures.push(`id 重复：${id}`);
-  ids.add(id);
-
-  if (typeof t.title !== 'string' || !t.title.trim()) failures.push(`${id}: title 为空`);
-  if (!DIMENSIONS.has(t.strengthens)) {
-    failures.push(`${id}: strengthens=${JSON.stringify(t.strengthens)} 不在 Act/Judge/Update/Memory 内`);
-  }
-  if (t.status === 'done' && !t.releasedIn) failures.push(`${id}: status=done 但缺 releasedIn`);
-  if (t.status !== 'done' && t.releasedIn) failures.push(`${id}: 非 done 却写了 releasedIn=${t.releasedIn}`);
+const { fails, historicalMissing } = validateTasks(tasks);
+const failures = [...fails];
+const notes = [];
+if (historicalMissing > 0) {
+  notes.push(`${historicalMissing} 题历史元数据缺 ${REQUIRED_META.join('/')}（2026-12-03 显式豁免；新增题必须完整）`);
 }
 
 let coverage = null;

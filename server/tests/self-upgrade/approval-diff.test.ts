@@ -56,12 +56,12 @@ describe('buildWriteDiff：执行前就能看到行级变化', () => {
 
   it('replace 命中多处 → 不猜，返回空 diff', () => {
     const abs = writeFile('r2.txt', 'a\na\n');
-    expect(buildWriteDiff('replace', { oldText: 'a', newText: 'b' }, abs, 'r2.txt')).toEqual([]);
+    expect(buildWriteDiff('replace', { oldText: 'a', newText: 'b' }, abs, 'r2.txt')).toHaveLength(0);
   });
 
   it('overwrite 内容相同 → 空 diff（不制造假变化）', () => {
     const abs = writeFile('same.txt', 'same\n');
-    expect(buildWriteDiff('overwrite', { content: 'same\n' }, abs, 'same.txt')).toEqual([]);
+    expect(buildWriteDiff('overwrite', { content: 'same\n' }, abs, 'same.txt')).toHaveLength(0);
   });
 });
 

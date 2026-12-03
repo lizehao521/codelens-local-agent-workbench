@@ -53,12 +53,27 @@ for (const t of registry) {
   if (!t.risk) failures.push(`${t.name}: 缺 risk`);
 }
 
+// 历史别名：旧版工具名在审计记录里合法存在，不能按「注册表外名字」判违约。
+// 只做一次性对账提示；新写入仍必须用当前规范名。
+const LEGACY_ALIASES = new Map([
+  ['fs_read', 'fs.read'],
+  ['fs_write', 'fs.write'],
+  ['fs_edit', 'fs.write'],
+  ['read', 'fs.read'],
+  ['rsi_exec', 'rsi.exec'],
+]);
 if (existsSync(DB)) {
   try {
     const db = new DatabaseSync(DB, { readOnly: true });
     const rows = db.prepare('SELECT DISTINCT tool_name AS n FROM tool_calls').all();
     for (const r of rows) {
-      if (r.n && !names.has(r.n)) failures.push(`历史执行记录含注册表外的工具名：${r.n}`);
+      if (!r.n || names.has(r.n)) continue;
+      const mapped = LEGACY_ALIASES.get(r.n);
+      if (mapped && names.has(mapped)) {
+        unexec.push(`历史执行记录含旧工具名 ${r.n}（别名 ${mapped}），不计违约`);
+        continue;
+      }
+      failures.push(`历史执行记录含注册表外的工具名：${r.n}`);
     }
   } catch (err) {
     unexec.push(`执行记录核对失败（不判通过）：${err.message}`);
