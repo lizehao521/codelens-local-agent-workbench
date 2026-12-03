@@ -16,6 +16,7 @@ import { CheckpointService } from '../src/services/tx/checkpoint.service.js';
 import { RunStateService } from '../src/services/agent/run-state.service.js';
 import { RunResumeService } from '../src/services/agent/run-resume.service.js';
 import { RunsController } from '../src/controllers/runs.controller.js';
+import { SessionRepository } from '../src/services/memory/session.repository.js';
 
 const TMP_PREFIX = path.join(tmpdir(), 'codelens-audit-');
 
@@ -48,6 +49,11 @@ function mockRes() {
 beforeEach(async () => {
   db = createDb(':memory:');
   db.exec(SCHEMA_SQL);
+  // D6/D21/D22：run 读取需要会话归属；种子会话绑定测试设备令牌。
+  db.run(
+    `INSERT INTO sessions (id, provider, model, device_token_hash, created_at, updated_at) VALUES ('se', 'p', 'm', 'b2ddbe10d2db675725bc8330080c58597900f0e60ec3b4b01a4c919fc7b0025b', ?, ?)`,
+    [Date.now(), Date.now()],
+  );
   base = await mkdtemp(TMP_PREFIX);
   workspace = path.join(base, 'workspace');
   blobRoot = path.join(base, 'blobs');
@@ -78,7 +84,7 @@ describe('D · 审计台（diff 只认快照）', () => {
     });
     const runs = new RunStateService(db);
     const resume = new RunResumeService(runs, ckpt);
-    const controller = new RunsController(runs, ckpt, resume);
+    const controller = new RunsController(runs, ckpt, resume, new SessionRepository(db));
 
     await write('a.txt', 'v1\n');
     await ckpt.capture('se', { runId: 'run_audit', step: 1, toolCallIds: ['c1'] });
@@ -104,7 +110,7 @@ describe('D · 审计台（diff 只认快照）', () => {
     await write('a.txt', 'v3\n');
 
     const res = mockRes();
-    controller.audit({ params: { runId: 'run_audit' } } as never, res as never);
+    controller.audit({ params: { runId: 'run_audit' }, header: () => 'dt_test_token' } as never, res as never);
     expect(res.statusCode).toBe(200);
     const body = res.body as {
       steps: Array<{ files: Array<{ path: string; diff: string; step: number; checkpointId: string; toolCallIds: string[] }> }>;
@@ -138,7 +144,7 @@ describe('D · 审计台（diff 只认快照）', () => {
     });
     const runs = new RunStateService(db);
     const resume = new RunResumeService(runs, ckpt);
-    const controller = new RunsController(runs, ckpt, resume);
+    const controller = new RunsController(runs, ckpt, resume, new SessionRepository(db));
     const res = mockRes();
     controller.audit({ params: { runId: 'nope' } } as never, res as never);
     expect(res.statusCode).toBe(404);

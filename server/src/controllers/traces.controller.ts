@@ -13,10 +13,15 @@
 
 import type { Request, Response } from 'express';
 import type { TraceService } from '../services/observability/trace.service.js';
+import type { SessionRepository } from '../services/memory/session.repository.js';
+import { assertSessionOwned, ownedSessionIds } from '../services/memory/session-access.js';
 import { parseShadowVerdict } from '../services/observability/shadow-verdict.parser.js';
 
 export class TracesController {
-  constructor(private readonly service: TraceService) {}
+  constructor(
+    private readonly service: TraceService,
+    private readonly sessions: SessionRepository,
+  ) {}
 
   list(req: Request, res: Response): void {
     const enabled = this.service.enabled;
@@ -25,7 +30,10 @@ export class TracesController {
     // 视为未指定 —— 没有哪条轨迹能同时是两条。
     const rawTraceId = typeof req.query.traceId === 'string' ? req.query.traceId.trim() : '';
     if (rawTraceId) {
-      const spans = this.service.getSpans(rawTraceId);
+      // 未知 traceId 保持「空明细」语义，不泄露其是否存在；已知则校验会话归属。
+      const trace = this.service.get(rawTraceId);
+      if (trace) assertSessionOwned(this.sessions.get(trace.sessionId), req);
+      const spans = trace ? this.service.getSpans(rawTraceId) : [];
       res.json({ enabled, traceId: rawTraceId, spans, shadowVerdict: parseShadowVerdict(spans) });
       return;
     }
@@ -33,6 +41,8 @@ export class TracesController {
     // 只做 string → number 的类型转换；非法值 / 越界的收敛由 service 统一处理。
     const rawLimit = typeof req.query.limit === 'string' ? req.query.limit : undefined;
     const limit = rawLimit === undefined ? undefined : Number(rawLimit);
-    res.json({ enabled, traces: this.service.list(limit) });
+    // 列表是枚举面：无设备令牌 = 空集，只能看到本设备会话的轨迹。
+    const owned = ownedSessionIds(this.sessions, req);
+    res.json({ enabled, traces: this.service.list(limit).filter((t) => owned.has(t.sessionId)) });
   }
 }

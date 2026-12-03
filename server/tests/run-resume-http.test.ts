@@ -23,6 +23,7 @@ import { CheckpointService } from '../src/services/tx/checkpoint.service.js';
 import { RunStateService } from '../src/services/agent/run-state.service.js';
 import { RunResumeService } from '../src/services/agent/run-resume.service.js';
 import { RunsController } from '../src/controllers/runs.controller.js';
+import { SessionRepository } from '../src/services/memory/session.repository.js';
 import { createRunsRoutes } from '../src/routes/runs.routes.js';
 
 const RUN_ID = 'run-http-1';
@@ -69,7 +70,7 @@ function seedRun(): void {
 }
 
 async function resume(): Promise<{ status: number; body: Record<string, unknown> }> {
-  const res = await fetch(`${base}/api/v1/runs/${RUN_ID}/resume`, { method: 'POST' });
+  const res = await fetch(`${base}/api/v1/runs/${RUN_ID}/resume`, { method: 'POST', headers: { 'X-Device-Token': 'dt_test_token' } });
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
 }
 
@@ -78,6 +79,11 @@ beforeEach(async () => {
   db = createDb(path.join(tmpRoot, 'runs.db'));
   db.exec(SCHEMA_SQL);
   applyMigrations(db);
+  // D6/D21/D22：run 读取需要会话归属；种子会话绑定测试设备令牌。
+  db.run(
+    `INSERT INTO sessions (id, provider, model, device_token_hash, created_at, updated_at) VALUES (?, 'p', 'm', 'b2ddbe10d2db675725bc8330080c58597900f0e60ec3b4b01a4c919fc7b0025b', ?, ?)`,
+    [SESSION_ID, Date.now(), Date.now()],
+  );
   const workspace = path.join(tmpRoot, 'ws');
   mkdirSync(workspace, { recursive: true });
 
@@ -94,7 +100,7 @@ beforeEach(async () => {
 
   const app = express();
   app.use(express.json());
-  app.use('/api/v1', createRunsRoutes({ runs: new RunsController(runs, checkpoints, resumeService) }));
+  app.use('/api/v1', createRunsRoutes({ runs: new RunsController(runs, checkpoints, resumeService, new SessionRepository(db)) }));
   server = app.listen(0, '127.0.0.1');
   await new Promise<void>((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -174,7 +180,7 @@ describe('C · 续跑 HTTP 契约', () => {
     expect(body.status).toBe('ok');
 
     runs.finish(RUN_ID, 'ok', 'stop', { promptTokens: 10, completionTokens: 5 });
-    const getRes = await fetch(`${base}/api/v1/runs/${RUN_ID}`);
+    const getRes = await fetch(`${base}/api/v1/runs/${RUN_ID}`, { headers: { 'X-Device-Token': 'dt_test_token' } });
     expect(getRes.status).toBe(200);
     const payload = (await getRes.json()) as { state: { status: string }; report: { outcome: string } };
     expect(payload.state.status).toBe('ok');

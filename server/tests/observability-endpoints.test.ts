@@ -35,6 +35,14 @@ describe('可观测面端点接线（能力目录 / 轨迹 / 技能库 / 工作�
     }
   });
 
+  /** D6/D21/D22：轨迹明细需要会话归属；种子会话绑定测试设备令牌。 */
+  function seedSession(target: Runtime, id: string): void {
+    target.db.run(
+      `INSERT INTO sessions (id, provider, model, device_token_hash, created_at, updated_at) VALUES (?, 'p', 'm', 'b2ddbe10d2db675725bc8330080c58597900f0e60ec3b4b01a4c919fc7b0025b', ?, ?)`,
+      [id, Date.now(), Date.now()],
+    );
+  }
+
   it('GET /api/v1/capabilities 返回能力目录（含条目、计数与接线状态）', async () => {
     const app = createApp({ runtime, autoStartModelSync: false });
     const res = await request(app).get('/api/v1/capabilities');
@@ -138,6 +146,7 @@ describe('可观测面端点接线（能力目录 / 轨迹 / 技能库 / 工作�
       observabilityEnabled: true,
     });
     try {
+      seedSession(obsRuntime, 'shadow-ok-session');
       const trace = obsRuntime.traceService.startTrace('shadow-ok-session', 'shadow-ok');
       expect(trace).not.toBeNull();
       const detail = {
@@ -160,6 +169,7 @@ describe('可观测面端点接线（能力目录 / 轨迹 / 技能库 / 工作�
       const app = createApp({ runtime: obsRuntime, autoStartModelSync: false });
       const res = await request(app)
         .get(`/api/v1/traces?traceId=${encodeURIComponent(trace!.traceId)}`)
+        .set('X-Device-Token', 'dt_test_token')
         .expect(200);
 
       expect(res.body.enabled).toBe(true);
@@ -178,6 +188,7 @@ describe('可观测面端点接线（能力目录 / 轨迹 / 技能库 / 工作�
       observabilityEnabled: true,
     });
     try {
+      seedSession(obsRuntime, 'shadow-failed-session');
       const trace = obsRuntime.traceService.startTrace('shadow-failed-session', 'shadow-failed');
       expect(trace).not.toBeNull();
       obsRuntime.traceService.recordSpan(trace!.traceId, {
@@ -191,6 +202,7 @@ describe('可观测面端点接线（能力目录 / 轨迹 / 技能库 / 工作�
       const app = createApp({ runtime: obsRuntime, autoStartModelSync: false });
       const res = await request(app)
         .get(`/api/v1/traces?traceId=${encodeURIComponent(trace!.traceId)}`)
+        .set('X-Device-Token', 'dt_test_token')
         .expect(200);
 
       expect(res.body.shadowVerdict.outcome).toBe('failed');

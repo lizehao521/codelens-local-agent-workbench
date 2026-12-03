@@ -457,12 +457,12 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     wired: { skills: true, observability: true, checkpoint: true },
   });
   const capabilitiesController = new CapabilitiesController(capabilityRegistry);
-  const tracesController = new TracesController(traceService);
+  const tracesController = new TracesController(traceService, sessions);
   const skillsController = new SkillsController(skillLibrary);
-  const checkpointsController = new CheckpointsController(checkpointService);
+  const checkpointsController = new CheckpointsController(checkpointService, sessions);
   const sandboxGrantsController = new SandboxGrantsController(sandboxGrants);
   const runResumeService = new RunResumeService(runStateService, checkpointService);
-  const runsController = new RunsController(runStateService, checkpointService, runResumeService);
+  const runsController = new RunsController(runStateService, checkpointService, runResumeService, sessions);
 
   let closed = false;
   return {

@@ -37,6 +37,7 @@ let base: string;
 let workspace: string;
 let blobRoot: string;
 let outsideDir: string;
+const sessionsRepo = { get: (id: string) => ({ id, device_token_hash: 'b2ddbe10d2db675725bc8330080c58597900f0e60ec3b4b01a4c919fc7b0025b' }), listIdsByDeviceTokenHash: () => [SESSION] } as never;
 
 function makeService(
   overrides: Partial<{
@@ -473,20 +474,19 @@ describe('CheckpointService — 异常与安全', () => {
     await expect(svc.restore('cp_anything')).rejects.toThrow(CheckpointDisabledError);
   });
 });
-
 describe('CheckpointsController — 双重闸门', () => {
   function controllerFor(enabled: boolean): CheckpointsController {
-    return new CheckpointsController(makeService({ enabled }));
+    return new CheckpointsController(makeService({ enabled }), sessionsRepo);
   }
 
   it('GET /checkpoints：返回 enabled + checkpoints', async () => {
     await writeFileIn(workspace, 'a.txt', 'a');
     const svc = makeService();
     await svc.capture(SESSION);
-    const controller = new CheckpointsController(svc);
+    const controller = new CheckpointsController(svc, sessionsRepo);
 
     const res = mockRes();
-    controller.list({ query: { sessionId: SESSION } } as never, res as never);
+    controller.list({ query: { sessionId: SESSION }, header: () => 'dt_test_token' } as never, res as never);
     expect(res.statusCode).toBe(200);
     expect((res.body as { enabled: boolean }).enabled).toBe(true);
     expect((res.body as { checkpoints: unknown[] }).checkpoints.length).toBe(1);
@@ -504,7 +504,7 @@ describe('CheckpointsController — 双重闸门', () => {
     await writeFileIn(workspace, 'a.txt', 'a');
     const svc = makeService();
     const summary = await svc.capture(SESSION);
-    const controller = new CheckpointsController(svc);
+    const controller = new CheckpointsController(svc, sessionsRepo);
 
     const res = mockRes();
     await controller.rollback({ params: { id: summary.id }, headers: {} } as never, res as never);
@@ -515,7 +515,7 @@ describe('CheckpointsController — 双重闸门', () => {
   it('POST rollback：确认头值不对 → 400', async () => {
     const svc = makeService();
     const summary = await svc.capture(SESSION);
-    const controller = new CheckpointsController(svc);
+    const controller = new CheckpointsController(svc, sessionsRepo);
 
     const res = mockRes();
     await controller.rollback(
@@ -544,11 +544,11 @@ describe('CheckpointsController — 双重闸门', () => {
     const svc = makeService();
     const summary = await svc.capture(SESSION);
     await writeFile(path.join(workspace, 'a.txt'), 'BROKEN', 'utf8');
-    const controller = new CheckpointsController(svc);
+    const controller = new CheckpointsController(svc, sessionsRepo);
 
     const res = mockRes();
     await controller.rollback(
-      { params: { id: summary.id }, headers: { 'x-codelens-confirm': 'rollback' } } as never,
+      { params: { id: summary.id }, headers: { 'x-codelens-confirm': 'rollback' }, header: () => 'dt_test_token' } as never,
       res as never,
     );
     expect(res.statusCode).toBe(200);

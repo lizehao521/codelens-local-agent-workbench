@@ -13,12 +13,15 @@ import type { Request, Response } from 'express';
 import type { RunStateService } from '../services/agent/run-state.service.js';
 import type { CheckpointService, RunEvidenceStep } from '../services/tx/checkpoint.service.js';
 import type { RunResumeService } from '../services/agent/run-resume.service.js';
+import type { SessionRepository } from '../services/memory/session.repository.js';
+import { assertSessionOwned } from '../services/memory/session-access.js';
 
 export class RunsController {
   constructor(
     private readonly service: RunStateService,
     private readonly checkpoints: CheckpointService,
     private readonly resumeService: RunResumeService,
+    private readonly sessions: SessionRepository,
   ) {}
 
   get(req: Request, res: Response): void {
@@ -28,6 +31,7 @@ export class RunsController {
       res.status(404).json({ error: { code: 'RUN_NOT_FOUND', message: `run 不存在: ${runId}` } });
       return;
     }
+    assertSessionOwned(this.sessions.get(state.sessionId), req);
     res.json({ state, report: this.service.getReport(runId) });
   }
 
@@ -44,6 +48,9 @@ export class RunsController {
       res.status(404).json({ error: { code: 'RUN_NOT_FOUND', message: `run 不存在: ${runId}` } });
       return;
     }
+    // 归属校验：优先用 run 自身的 session；run 已被清理时用证据链里的会话兜底。
+    if (state) assertSessionOwned(this.sessions.get(state.sessionId), req);
+    else for (const sessionId of evidence.sessions) assertSessionOwned(this.sessions.get(sessionId), req);
 
     const steps: RunEvidenceStep[] = evidence.steps;
     // 每条 hunk 反向标注来源（第几步 / 哪次调用 / 哪个快照），前端据此可跳回审批与复核。
@@ -96,6 +103,8 @@ export class RunsController {
   /** C：按 runId 续跑；冲突时 409 + 冲突清单，且不写盘。 */
   async resume(req: Request, res: Response): Promise<void> {
     const runId = typeof req.params.runId === 'string' ? req.params.runId : '';
+    const state = this.service.get(runId);
+    if (state) assertSessionOwned(this.sessions.get(state.sessionId), req);
     const result = await this.resumeService.precheck(runId);
     if (result.status === 'not_found') {
       res.status(404).json({
@@ -121,6 +130,7 @@ export class RunsController {
       res.status(400).json({ error: { code: 'SESSION_REQUIRED', message: '需要 sessionId 查询 run 列表' } });
       return;
     }
+    assertSessionOwned(this.sessions.get(sessionId), req);
     const rawLimit = Number(req.query.limit);
     const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 200) : 50;
     res.json({ runs: this.service.list(sessionId, limit) });

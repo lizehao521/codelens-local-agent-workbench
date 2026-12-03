@@ -32,13 +32,31 @@ import {
   CheckpointNotFoundError,
   type CheckpointService,
 } from '../services/tx/checkpoint.service.js';
+import type { SessionRepository } from '../services/memory/session.repository.js';
+import { assertSessionOwned, ownedSessionIds } from '../services/memory/session-access.js';
 
 /** 回滚确认头：值必须严格等于它，否则视为未确认。 */
 export const ROLLBACK_CONFIRM_HEADER = 'x-codelens-confirm';
 export const ROLLBACK_CONFIRM_VALUE = 'rollback';
 
 export class CheckpointsController {
-  constructor(private readonly service: CheckpointService) {}
+  constructor(
+    private readonly service: CheckpointService,
+    private readonly sessions: SessionRepository,
+  ) {}
+
+  /** 按快照 id 校验归属；快照不存在时交给 service 报 404（不在此处区分）。 */
+  private assertCheckpointOwned(id: string, req: Request): void {
+    const row = this.service.repo.get(id);
+    if (row) assertSessionOwned(this.sessions.get(row.session_id), req);
+  }
+
+  /** 按 run 的证据链会话校验归属（同一 run 可能跨会话写入，逐个校验）。 */
+  private assertRunOwned(runId: string, req: Request): void {
+    for (const sessionId of this.service.getRun(runId).sessions) {
+      assertSessionOwned(this.sessions.get(sessionId), req);
+    }
+  }
 
   /**
    * GET /checkpoints?sessionId=
@@ -51,10 +69,18 @@ export class CheckpointsController {
       ? req.query.sessionId
       : undefined;
     const enabled = this.service.enabled;
-    res.json({
-      enabled,
-      checkpoints: enabled ? this.service.list(sessionId) : [],
-    });
+    let checkpoints = enabled ? this.service.list(sessionId) : [];
+    if (enabled) {
+      if (sessionId) {
+        // 显式指定会话：跨设备直接 403，而不是静默返回空列表。
+        assertSessionOwned(this.sessions.get(sessionId), req);
+      } else {
+        // 全局清单是枚举面：无设备令牌 = 空集，只能看到本设备会话的快照。
+        const owned = ownedSessionIds(this.sessions, req);
+        checkpoints = checkpoints.filter((cp) => owned.has(cp.sessionId));
+      }
+    }
+    res.json({ enabled, checkpoints });
   }
 
   /**
@@ -86,6 +112,7 @@ export class CheckpointsController {
     }
 
     const id = typeof req.params.id === 'string' ? req.params.id : '';
+    this.assertCheckpointOwned(id, req);
     const body = (req.body ?? {}) as { files?: unknown };
     const files = Array.isArray(body.files)
       ? body.files.filter((f): f is string => typeof f === 'string')
@@ -109,6 +136,7 @@ export class CheckpointsController {
       return;
     }
     const runId = typeof req.params.runId === 'string' ? req.params.runId : '';
+    this.assertRunOwned(runId, req);
     res.json({ enabled: true, evidence: this.service.getRun(runId) });
   }
 
@@ -130,6 +158,7 @@ export class CheckpointsController {
       return;
     }
     const runId = typeof req.params.runId === 'string' ? req.params.runId : '';
+    this.assertRunOwned(runId, req);
     const body = (req.body ?? {}) as { step?: unknown; files?: unknown };
     const step = typeof body.step === 'number' ? body.step : undefined;
     const files = Array.isArray(body.files)
@@ -142,6 +171,7 @@ export class CheckpointsController {
   /** POST /checkpoints/:id/pin → 重要节点永久保留（不进 20 run / 200 MB 淘汰）。 */
   pin(req: Request, res: Response): void {
     const id = typeof req.params.id === 'string' ? req.params.id : '';
+    this.assertCheckpointOwned(id, req);
     const body = (req.body ?? {}) as { pinned?: unknown };
     const pinned = body.pinned !== false;
     const ok = this.service.pin(id, pinned);
