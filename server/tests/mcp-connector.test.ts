@@ -121,10 +121,10 @@ describe('P2-1 MCP risk grading（annotations 分级，不再一律 high/hard）
   const stub = { isConnected: () => true } as unknown as McpManagerService;
   const schema = { type: 'object', properties: {} };
 
-  it('readOnlyHint → low/none，且登记为 idempotent（超时可安全重试）', () => {
+  it('readOnlyHint → low/soft + 首次人审，绝不免审批；仍登记为 idempotent', () => {
     const def = adaptMcpTool('srv', { name: 'search', inputSchema: schema, annotations: { readOnlyHint: true } }, stub)!;
     expect(def.risk).toBe('low');
-    expect(def.approvalMode).toBe('none');
+    expect(def.approvalMode).toBe('soft'); expect(def.requiresFirstUseApproval).toBe(true);
     expect(def.idempotent).toBe(true);
   });
 
@@ -139,21 +139,21 @@ describe('P2-1 MCP risk grading（annotations 分级，不再一律 high/hard）
     expect(def.idempotent).toBe(false);
   });
 
-  it('无提示的普通写 → medium/soft（仍有闸，绝不静默放行）', () => {
+  it('无提示的普通写 → medium/soft + 首次人审（D13：绝不静默放行）', () => {
     const def = adaptMcpTool('srv', { name: 'write_file', inputSchema: schema }, stub)!;
     expect(def.risk).toBe('medium');
-    expect(def.approvalMode).toBe('soft');
+    expect(def.approvalMode).toBe('soft'); expect(def.requiresFirstUseApproval).toBe(true);
     expect(def.idempotent).toBe(false);
   });
 
-  it('idempotentHint 单独出现：不降档，但允许自动重试', () => {
+  it('idempotentHint 单独出现：不降档，但允许自动重试；仍需首次人审', () => {
     const def = adaptMcpTool(
       'srv',
       { name: 'upsert', inputSchema: schema, annotations: { idempotentHint: true } },
       stub,
     )!;
     expect(def.risk).toBe('medium');
-    expect(def.approvalMode).toBe('soft');
+    expect(def.approvalMode).toBe('soft'); expect(def.requiresFirstUseApproval).toBe(true);
     expect(def.idempotent).toBe(true);
   });
 
@@ -254,10 +254,9 @@ describe('mcp-connector', () => {
     expect(echo!.wireName).toBe('mcp_fake_echo');
     expect(echo!.source).toBe('mcp');
     expect(echo!.category).toBe('mcp');
-    // P2-1: risk follows the server's annotations — echo declares readOnlyHint,
-    // so it is low/none instead of the old blanket high/hard.
+    // D28: readOnlyHint → low/soft + one human review first use (never `none`).
     expect(echo!.risk).toBe('low');
-    expect(echo!.approvalMode).toBe('none');
+    expect(echo!.approvalMode).toBe('soft');
     expect(echo!.idempotent).toBe(true);
     // The unannotated tool keeps a gate (default write tier, never `none`).
     const probe = registry.get('mcp.fake.env_probe')!;
@@ -276,7 +275,7 @@ describe('mcp-connector', () => {
     expect(gate.ok).toBe(true);
     if (gate.ok) {
       expect(gate.verdict.risk).toBe('low');
-      expect(gate.verdict.approvalMode).toBe('none');
+      expect(gate.verdict.approvalMode).toBe('soft');
     }
   }, 120_000);
 

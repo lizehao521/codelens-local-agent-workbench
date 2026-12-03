@@ -87,6 +87,13 @@ export class SessionRepository {
     return { items, total: totalRow?.n ?? 0 };
   }
 
+  /** 某设备令牌哈希名下的会话 id 列表（只读枚举面过滤用）。 */
+  listIdsByDeviceTokenHash(deviceTokenHash: string): string[] {
+    return this.db
+      .all<{ id: string }>('SELECT id FROM sessions WHERE device_token_hash = ?', [deviceTokenHash])
+      .map((row) => row.id);
+  }
+
   patch(id: string, fields: { title?: string; provider?: string; model?: string }): SessionRow | undefined {
     const sets: string[] = [];
     const params: Array<string | number> = [];

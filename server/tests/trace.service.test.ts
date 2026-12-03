@@ -16,6 +16,7 @@ import { TracesController } from '../src/controllers/traces.controller.js';
 
 let db: Db;
 let service: TraceService;
+const sessionsRepo = { get: (id: string) => ({ id, device_token_hash: 'b2ddbe10d2db675725bc8330080c58597900f0e60ec3b4b01a4c919fc7b0025b' }), listIdsByDeviceTokenHash: () => ['sess-9', 'sess-limit'] } as never;
 
 beforeEach(() => {
   db = createDb(':memory:');
@@ -298,10 +299,9 @@ describe('TraceService 降级（观测面不得成为故障点）', () => {
     expect(summary?.endedAt).toBeGreaterThanOrEqual(summary?.startedAt ?? 0);
   });
 });
-
 describe('TracesController 响应契约', () => {
   function call(query: Record<string, unknown>): { status: number; body: Record<string, unknown> } {
-    const controller = new TracesController(service);
+    const controller = new TracesController(service, sessionsRepo);
     let payload: Record<string, unknown> = {};
     const res = {
       json(body: Record<string, unknown>) {
@@ -309,7 +309,7 @@ describe('TracesController 响应契约', () => {
         return res;
       },
     };
-    const req = { query };
+    const req = { query, header: (n: string) => (n.toLowerCase() === 'x-device-token' ? 'dt_test_token' : undefined) };
     controller.list(req as never, res as never);
     return { status: 200, body: payload };
   }
@@ -337,7 +337,7 @@ describe('TracesController 响应契约', () => {
   });
 
   it('未启用：{ enabled: false, traces: [] }', () => {
-    const off = new TracesController(new TraceService({ db, enabled: false }));
+    const off = new TracesController(new TraceService({ db, enabled: false }), sessionsRepo);
     let payload: Record<string, unknown> = {};
     const res = {
       json(body: Record<string, unknown>) {

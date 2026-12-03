@@ -14,13 +14,12 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { access, realpath } from 'node:fs/promises';
 import path from 'node:path';
-
+import { hardlinkRejection, hardlinkRejectionSync } from './hardlink-guard.js';
 export type JailVerdict =
   | { ok: true; absolutePath: string; sandboxRelative: string }
   | { ok: false; code: 'PATH_ABSOLUTE' | 'PATH_TRAVERSAL' | 'PATH_OUTSIDE_SANDBOX' | 'PATH_RESERVED'; message: string };
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
-
 /** 可注入的异步 fs 依赖（AUDIT-036）：便于用 stub 断言确实走了异步 realpath/exists。 */
 export interface JailFs {
   realpath: (p: string) => Promise<string>;
@@ -85,6 +84,7 @@ function computeVerdict(root: string, realTarget: string, forWrite: boolean): Ja
   return { ok: true, absolutePath: realTarget, sandboxRelative: relative };
 }
 
+
 /** Realpath of the sandbox root, resolved once per call (root may be a symlink itself). */
 function realSandboxRoot(sandboxRoot: string): string {
   const root = path.resolve(sandboxRoot);
@@ -143,7 +143,7 @@ export function resolveInSandbox(
   }
 
   const verdict = computeVerdict(root, realTarget, forWrite);
-  if (verdict.ok) return verdict;
+  if (verdict.ok) return hardlinkRejectionSync(realTarget) ?? verdict;
   // 沙箱根内失败：尝试已白名单的 allowDirs（每个都是已校验 + realpath 的绝对目录）。
   if (allowedDirs && allowedDirs.length > 0) {
     const alt = tryAllowedDirsSync(candidate, forWrite, allowedDirs);
@@ -196,7 +196,7 @@ export async function resolveInSandboxAsync(
   }
 
   const verdict = computeVerdict(root, realTarget, forWrite);
-  if (verdict.ok) return verdict;
+  if (verdict.ok) return (await hardlinkRejection(realTarget)) ?? verdict;
   if (allowedDirs && allowedDirs.length > 0) {
     const alt = await tryAllowedDirsAsync(candidate, forWrite, allowedDirs, fs);
     if (alt) return alt;

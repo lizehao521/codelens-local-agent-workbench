@@ -334,7 +334,7 @@ const MAX_NOTE_LEN = 160;
 const HASH_CHUNK = 64 * 1024;
 
 export class CheckpointService {
-  private readonly repo: CheckpointRepository;
+  readonly repo: CheckpointRepository;
   private readonly sandboxRoot: string;
   private readonly enabledFlag: boolean;
   private readonly maxFiles: number;

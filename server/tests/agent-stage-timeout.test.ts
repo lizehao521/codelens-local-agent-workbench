@@ -82,6 +82,16 @@ describe('R3 阶段终局区分', () => {
       // 超时终局不再发 done：前端以 error 事件 + 阶段终局收尾。
       expect(events.some((e) => e.name === 'stage' && e.data.stage === 'done')).toBe(false);
       expect(events.find((e) => e.name === 'error')?.data.code).toBe('UPSTREAM_TIMEOUT');
+
+      // D2：错误路径也必须收口 RunState —— run 不得永久停留在 running。
+      const runId = timeoutStage!.data.runId as string;
+      expect(runId).toBeTruthy();
+      const row = runtime.db.get<{ status: string; ended_at: number | null }>(
+        'SELECT status, ended_at FROM agent_runs WHERE run_id = ?',
+        [runId],
+      );
+      expect(row?.status).toBe('error');
+      expect(row?.ended_at).toBeGreaterThan(0);
     },
   );
 });

@@ -88,6 +88,12 @@ export class RateLimiter {
     this.buckets.clear();
   }
 
+  /** 重置时间（ms epoch），用于 429 的 Retry-After / X-RateLimit-Reset。 */
+  resetAt(key: string, now: number = Date.now()): number {
+    const bucket = this.buckets.get(key);
+    return bucket && bucket.resetAt > now ? bucket.resetAt : now + this.windowMs;
+  }
+
   private evictExpired(now: number): void {
     for (const [key, bucket] of this.buckets) {
       if (bucket.resetAt <= now) this.buckets.delete(key);
@@ -111,10 +117,17 @@ const defaultLimiter = new RateLimiter();
 
 /** Build a rate-limit middleware for a fixed requests-per-minute budget. */
 export function rateLimit(limit: number, routeName: string): RequestHandler {
-  return (req: Request, _res: Response, next: NextFunction) => {
+  return (req: Request, res: Response, next: NextFunction) => {
     const key = `${routeName}:${clientKey(req)}`;
     defaultLimiter.takeSlot(key);
     if (defaultLimiter.currentCount(key) > limit) {
+      // D8/D20：429 必须带可执行的重试信息，监控/客户端才能退避而不是盲目重试。
+      const now = Date.now();
+      const resetAt = defaultLimiter.resetAt(key, now);
+      res.setHeader('Retry-After', String(Math.max(1, Math.ceil((resetAt - now) / 1000))));
+      res.setHeader('X-RateLimit-Limit', String(limit));
+      res.setHeader('X-RateLimit-Remaining', '0');
+      res.setHeader('X-RateLimit-Reset', String(Math.ceil(resetAt / 1000)));
       next(new AppError(ErrorCode.RATE_LIMITED, '请求过于频繁，请稍后再试'));
       return;
     }

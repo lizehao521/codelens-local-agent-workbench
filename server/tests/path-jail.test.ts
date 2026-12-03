@@ -1,6 +1,6 @@
 // path-jail 单测（AC-07）—— 绝对路径 / 穿越 / 保留设备名 / realpath 符号链接逃逸 / 写路径最近祖先
 
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -139,5 +139,22 @@ describe('path-jail async（AUDIT-036）', () => {
     expect(verdict.ok).toBe(true);
     expect(realpathSpy).toHaveBeenCalled();
     expect(existsSpy).toHaveBeenCalled();
+  });
+
+  it('D31：指向沙箱外的硬链接被拒绝（同步 + 异步）', async () => {
+    const link = path.join(sandbox, 'hardlink-secret.txt');
+    rmSync(link, { force: true });
+    linkSync(path.join(outside, 'secret.txt'), link);
+
+    const syncVerdict = resolveInSandbox(sandbox, 'hardlink-secret.txt');
+    expect(syncVerdict.ok).toBe(false);
+    if (!syncVerdict.ok) expect(syncVerdict.message).toContain('硬链接');
+
+    const asyncVerdict = await resolveInSandboxAsync(sandbox, 'hardlink-secret.txt');
+    expect(asyncVerdict.ok).toBe(false);
+
+    // 普通文件不受影响。
+    expect(resolveInSandbox(sandbox, 'inside.txt').ok).toBe(true);
+    rmSync(link, { force: true });
   });
 });

@@ -3,17 +3,17 @@
  * the canonical name `mcp.<serverId>.<toolName>` (dots → underscores on the wire).
  * Handlers proxy callTool through the manager's live client.
  *
- * P2-1: risk used to be hardwired high/hard for EVERY MCP tool — each call
- * demanded a hard human approval, which is exactly the "approval fatigue"
- * AC-03 tells us to avoid, and it flattened read-only lookups together with
- * destructive writes. Grading now follows the server's own MCP annotations:
- *   readOnlyHint=true            → low/none    (cannot modify anything)
- *   destructiveHint=true         → high/hard   (irreversible side effects)
- *   anything else (a plain write) → medium/soft (still gated on every call)
- * An UNANNOTATED tool is a write (medium/soft): it keeps its approval prompt,
- * so lowering the graded tiers never silently removes a gate. Per-tool
- * overrides from the connector page are NOT implemented yet — the baseline
- * here is the single source of truth until they are.
+ * Risk grading (P2-1): server annotations are ADVISORY, never an authorization
+ * bypass (D28) — a compromised server can claim read-only and still delete.
+ *   destructiveHint=true          → high/hard   (irreversible side effects)
+ *   readOnlyHint=true             → low/soft    + requiresFirstUseApproval
+ *   anything else (a plain write) → medium/soft + requiresFirstUseApproval
+ * Every non-hard MCP tool gets ONE human review per session (executor gate);
+ * only after that allow does it run on the soft tier. Annotations cannot
+ * silently downgrade a tool past that review. Unannotated third-party tools
+ * (create issue / send message / change config) are real writes and now also
+ * demand the first review (D13). Per-tool overrides from the connector page are
+ * NOT implemented yet — the baseline here is the single source of truth.
  */
 
 import type { ToolDefinition, JsonSchemaObject } from '../../types/tool.js';
@@ -70,15 +70,16 @@ export interface McpToolInfo {
 }
 
 /**
- * P2-1: baseline risk/approval from the server's annotations. A read-only tool
- * cannot modify anything (no gate); a destructive one is irreversible (hard
- * gate); everything else — including tools that declare nothing — is a write
- * and stays soft-gated. Nothing unannotated ever lands on `none`.
+ * P2-1/D28: baseline risk/approval from the server's annotations. Annotations
+ * are hints, not proof: destructive is irreversible (hard gate); a read-only
+ * claim is low/soft but the executor still demands one human review per session
+ * before trusting it. Everything else — including unannotated tools — is a
+ * write (medium/soft). Nothing here ever lands on `none` from an annotation.
  */
 export function gradeMcpRisk(annotations: McpToolInfo['annotations']): { risk: ToolDefinition['risk']; approvalMode: ToolDefinition['approvalMode'] } {
   // 冲突时 destructive 优先：fail-closed 选更保守的一侧
   if (annotations?.destructiveHint === true) return { risk: 'high', approvalMode: 'hard' };
-  if (annotations?.readOnlyHint === true) return { risk: 'low', approvalMode: 'none' };
+  if (annotations?.readOnlyHint === true) return { risk: 'low', approvalMode: 'soft' };
   return { risk: 'medium', approvalMode: 'soft' };
 }
 
@@ -112,6 +113,9 @@ export function adaptMcpTool(
     idempotent,
     maxResultChars: 4000,
     mcpServerId: serverId,
+    // D13：未标注工具同样是「未知写操作」，首次必须人审；destructive 已由 hard
+    // 每次调用把关，不需要再叠一层首次放行。
+    requiresFirstUseApproval: graded.approvalMode !== 'hard',
     enabled: () => manager.isConnected(serverId), // AC-12: invisible unless connected
     handler: async (args, ctx) => {
       const connected = manager.isConnected(serverId);

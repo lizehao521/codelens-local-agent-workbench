@@ -277,6 +277,12 @@ export class TraceService {
     }
   }
 
+  /** 单条轨迹摘要；未启用/不存在时返回 null（供归属校验定位 sessionId）。 */
+  get(id: string): TraceSummary | null {
+    if (!this.observabilityEnabled || !id) return null;
+    try { const row = this.repo.getTrace(id); return row ? toSummary(row) : null; } catch { return null; }
+  }
+
   /** 某条轨迹的 span 明细（按 seq 升序 = 发生顺序）。 */
   getSpans(traceId: string): TraceSpan[] {
     if (!this.observabilityEnabled) return [];

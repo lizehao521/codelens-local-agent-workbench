@@ -19,6 +19,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { OpenAICompatibleAdapter, type ChatParams } from '../src/providers/openai-compatible.adapter.js';
+import { ChannelRouter } from '../src/services/agent/channel-router.service.js';
 
 const PARAMS: ChatParams = {
   baseUrl: 'https://up.example.com/v1',
@@ -120,6 +121,92 @@ describe('probeToolSupport —— 三种判定', () => {
       status: 'unsupported',
       evidence: 'text_response',
     });
+  });
+});
+
+describe('probeToolSupport —— 推理型响应（D1）', () => {
+  it('推理内容 + tool_calls ⇒ supported（推理是正常响应，不得据此降级）', async () => {
+    const { adapter, calls } = makeAdapter(() =>
+      jsonResponse({
+        choices: [
+          {
+            finish_reason: 'tool_calls',
+            message: { content: '', reasoning_content: '先想一下，需要调用探测工具', tool_calls: [{ id: 'c1' }] },
+          },
+        ],
+      }),
+    );
+    const outcome = await adapter.probeToolSupport(PARAMS);
+    expect(outcome).toEqual({ status: 'supported', evidence: 'tool_calls_returned' });
+    expect(calls).toHaveLength(1);
+  });
+
+  it('只有推理、没有 tool_calls ⇒ 增大预算重试；重试拿到 tool_calls 判 supported', async () => {
+    const { adapter, calls } = makeAdapter((_call, index) => {
+      if (index === 0) {
+        return jsonResponse({
+          choices: [
+            { finish_reason: 'stop', message: { content: '', reasoning_content: '思考中…', tool_calls: null } },
+          ],
+        });
+      }
+      return jsonResponse({
+        choices: [{ finish_reason: 'tool_calls', message: { content: '', tool_calls: [{ id: 'c1' }] } }],
+      });
+    });
+    const outcome = await adapter.probeToolSupport(PARAMS);
+
+    expect(outcome).toEqual({ status: 'supported', evidence: 'tool_calls_returned' });
+    expect(calls).toHaveLength(2);
+    // 重试必须真的给推理留出更多预算，而不是原样重发。
+    expect(Number(calls[1]!.body.max_tokens)).toBeGreaterThan(Number(calls[0]!.body.max_tokens));
+  });
+
+  it('重试后仍只有推理 ⇒ failed/probe_truncated，绝不写 unsupported', async () => {
+    const { adapter, calls } = makeAdapter(() =>
+      jsonResponse({
+        choices: [
+          { finish_reason: 'stop', message: { content: '', reasoning_content: '还在想…', tool_calls: null } },
+        ],
+      }),
+    );
+    const outcome = await adapter.probeToolSupport(PARAMS);
+
+    // unsupported 会被 channel-router 缓存，等于永久把这个模型钉死在 ReAct 上。
+    expect(outcome).toMatchObject({ status: 'failed', evidence: 'probe_truncated' });
+    expect(calls).toHaveLength(2);
+  });
+});
+
+describe('ChannelRouter auto 通道（D1 验收）', () => {
+  it('推理型模型重试后探测到原生工具 ⇒ auto 保持 native，不降级 ReAct', async () => {
+    const { adapter, calls } = makeAdapter((_call, index) => {
+      if (index === 0) {
+        return jsonResponse({
+          choices: [
+            { finish_reason: 'stop', message: { content: '', reasoning_content: '思考中…', tool_calls: null } },
+          ],
+        });
+      }
+      return jsonResponse({
+        choices: [{ finish_reason: 'tool_calls', message: { content: '', tool_calls: [{ id: 'c1' }] } }],
+      });
+    });
+    const repo = { get: () => null, upsert: () => undefined };
+    const router = new ChannelRouter(adapter, repo as never);
+
+    const decision = await router.decide(
+      'auto',
+      'nvidia',
+      'thinkingmachines/inkling-2-small',
+      'k',
+      'https://up.example.com/v1',
+    );
+
+    expect(decision.channel).toBe('native');
+    expect(decision.degraded).toBe(false);
+    expect(decision.degradedReason).toBeNull();
+    expect(calls).toHaveLength(2);
   });
 });
 

@@ -113,10 +113,10 @@ const BASE_ENV_SCHEMA = {
   CHECKPOINT_MAX_FILES: z.coerce.number().int().min(0).default(200),
   /** 单次快照最多捕获的总字节数（单位 MB）；0 = 不限。 */
   CHECKPOINT_MAX_BYTES: z.coerce.number().int().min(0).default(50),
-  /** 证据链保留：最多保留多少个 run；0 = 不限。 */
-  CHECKPOINT_MAX_RUNS: z.coerce.number().int().min(0).default(20),
-  /** 证据链保留：最多保留多少 MB（run 级正文）；0 = 不限。 */
-  CHECKPOINT_RETENTION_MB: z.coerce.number().int().min(0).default(200),
+  /** 证据链保留：run 数 / MB（0=不限）。 */
+  CHECKPOINT_MAX_RUNS: z.coerce.number().int().min(0).default(20), CHECKPOINT_RETENTION_MB: z.coerce.number().int().min(0).default(200),
+  /** D33：数据保留天数（0=不删）与维护间隔小时（0=关闭）。 */
+  RETENTION_DAYS: z.coerce.number().int().min(0).default(0), DB_MAINTENANCE_INTERVAL_HOURS: z.coerce.number().int().min(0).default(6),
   /** 汇报卡：1 = 每轮必报；默认只在有实质变化时出。 */
   RUN_REPORT_EVERY: z.string().default(''),
   /** 独立复核开关；默认开启，设为 0 可整体关闭。 */
@@ -240,10 +240,9 @@ export interface AppConfig extends FullstackAdaptConfig, PostSyncVerifyConfig {
   checkpointMaxFiles: number;
   /** 单次快照最多捕获的总字节数；0 = 不限。 */
   checkpointMaxBytes: number;
-  /** 证据链保留：最多保留多少个 run；0 = 不限。 */
-  checkpointMaxRuns: number;
-  /** 证据链保留：最多保留多少 MB；0 = 不限。 */
-  checkpointRetentionMb: number;
+  /** 证据链保留：run 数 / MB（0=不限）。 */
+  checkpointMaxRuns: number; checkpointRetentionMb: number;
+  retentionDays: number; dbMaintenanceIntervalHours: number;
   /** 汇报卡是否每轮必报。 */
   runReportEvery: boolean;
   /** 独立复核是否开启。 */
@@ -410,8 +409,8 @@ function buildConfig(source: NodeJS.ProcessEnv): AppConfig {
     checkpointEnabled: parseBool(env.CHECKPOINT_ENABLED),
     checkpointMaxFiles: env.CHECKPOINT_MAX_FILES,
     checkpointMaxBytes: env.CHECKPOINT_MAX_BYTES,
-    checkpointMaxRuns: env.CHECKPOINT_MAX_RUNS,
-    checkpointRetentionMb: env.CHECKPOINT_RETENTION_MB,
+    checkpointMaxRuns: env.CHECKPOINT_MAX_RUNS, checkpointRetentionMb: env.CHECKPOINT_RETENTION_MB,
+    retentionDays: env.RETENTION_DAYS, dbMaintenanceIntervalHours: env.DB_MAINTENANCE_INTERVAL_HOURS,
     runReportEvery: parseBool(env.RUN_REPORT_EVERY),
     reviewEnabled: parseBool(env.REVIEW_ENABLED),
     observabilityEnabled: parseBool(env.OBSERVABILITY_ENABLED),

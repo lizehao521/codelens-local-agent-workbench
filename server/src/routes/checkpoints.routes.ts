@@ -11,9 +11,13 @@
 
 import { Router } from 'express';
 import type { CheckpointsController } from '../controllers/checkpoints.controller.js';
+import { managementGuard } from '../middlewares/management-guard.js';
 
 export function createCheckpointsRoutes(deps: { checkpoints: CheckpointsController }): Router {
   const router = Router();
+  // 管理面：快照可回滚工作区、证据链可永久保留（D27）。
+  // 会话归属校验（D21）在 controller 层另行补齐。
+  router.use(managementGuard());
   router.get('/checkpoints', (req, res) => deps.checkpoints.list(req, res));
   // 回滚是异步的（文件 IO 走 node:fs/promises），必须把 rejection 交给
   // express 的错误中间件，否则异步抛出的错会变成「请求挂死」而不是 500。

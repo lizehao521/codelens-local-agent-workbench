@@ -34,6 +34,7 @@ import { RsiReflectionController } from './controllers/rsi-reflection.controller
 import { ApprovalService } from './services/agent/approval.service.js';
 import { FallbackBudgetService } from './services/agent/fallback-budget.service.js';
 import { TrialHealthService } from './services/agent/trial-health.service.js';
+import { startDbMaintenance } from './services/maintenance/db-maintenance.service.js';
 import { resolveApprovalSecret } from './utils/approval-secret.js';
 import { setApprovalSecret } from './utils/hmac.js';
 import { RecoveryService } from './services/recovery.service.js';
@@ -273,15 +274,11 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   const traceService = new TraceService({ db, enabled: observabilityEnabled });
   // 独立复核：不可逆调用同步等结论，可逆调用并行回填；每次调用记录真实 token/耗时。
   const reviewService = new ReviewService(db, { timeoutMs: 15_000 });
-  // 保留策略：每次 run 收尾后按 20 run / 200 MB 淘汰最老的正文（pinned 永不淘汰）。
-  const retention = {
-    maxRuns: config.checkpointMaxRuns,
-    maxBytes: config.checkpointRetentionMb * 1024 * 1024,
-  };
+  // D33：数据保留 + WAL checkpoint + freelist 空间回收（文件库才需要；内存库跳过）。
+  startDbMaintenance(db, dbPath !== ':memory:', config.retentionDays, config.dbMaintenanceIntervalHours);
   // RunState：run 级结构化状态 + 模板化汇报卡（默认仅实质变化时出）。
   const runStateService = new RunStateService(db, { everyRun: config.runReportEvery });
   // 证据链保留策略在 run 收尾后异步执行；保留配置到 runtime 上供后续 endpoint 调用。
-  void retention;
   // 试用锁定：无 BYOK Key 的请求固定走服务端上游（默认 NVIDIA；TRIAL_BASE_URL 非空则走自建网关）。
   // 自建网关只作为可配置项存在，源码不写死地址；未配置时该上游不参与任何路径。
   const trialLock =
@@ -457,12 +454,12 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     wired: { skills: true, observability: true, checkpoint: true },
   });
   const capabilitiesController = new CapabilitiesController(capabilityRegistry);
-  const tracesController = new TracesController(traceService);
+  const tracesController = new TracesController(traceService, sessions);
   const skillsController = new SkillsController(skillLibrary);
-  const checkpointsController = new CheckpointsController(checkpointService);
+  const checkpointsController = new CheckpointsController(checkpointService, sessions);
   const sandboxGrantsController = new SandboxGrantsController(sandboxGrants);
   const runResumeService = new RunResumeService(runStateService, checkpointService);
-  const runsController = new RunsController(runStateService, checkpointService, runResumeService);
+  const runsController = new RunsController(runStateService, checkpointService, runResumeService, sessions);
 
   let closed = false;
   return {

@@ -21,6 +21,8 @@ export interface Db {
 export type SqlParams = Array<string | number | null> | Record<string, string | number | null>;
 
 const PRAGMAS = [
+  // D33：新库启用增量 vacuum；已有库在首次维护 VACUUM 后同样转为 INCREMENTAL。
+  'PRAGMA auto_vacuum = INCREMENTAL',
   'PRAGMA journal_mode = WAL',
   'PRAGMA foreign_keys = ON',
   'PRAGMA busy_timeout = 5000',

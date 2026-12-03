@@ -5,8 +5,13 @@ import type { NextFunction, Request, Response } from 'express';
 
 function fakeReqRes() {
   const req = { ip: '203.0.113.7', socket: { remoteAddress: '203.0.113.7' } } as unknown as Request;
-  const res = {} as Response;
-  return { req, res };
+  const headers: Record<string, string> = {};
+  const res = {
+    setHeader: (name: string, value: string) => {
+      headers[name] = value;
+    },
+  } as unknown as Response;
+  return { req, res, headers };
 }
 
 describe('rateLimit middleware', () => {
@@ -40,6 +45,18 @@ describe('rateLimit middleware', () => {
     expect(lastError).toBeDefined();
     expect((lastError as { code: string }).code).toBe(ErrorCode.RATE_LIMITED);
     expect((lastError as { status: number }).status).toBe(429);
+  });
+
+  it('D8/D20：429 响应带 Retry-After 与 X-RateLimit-* 头', () => {
+    const middleware = rateLimit(1, 'headers');
+    const { req, res, headers } = fakeReqRes();
+    middleware(req, res, () => undefined);
+    middleware(req, res, () => undefined);
+    expect(headers['Retry-After']).toMatch(/^\d+$/);
+    expect(Number(headers['Retry-After'])).toBeGreaterThanOrEqual(1);
+    expect(headers['X-RateLimit-Limit']).toBe('1');
+    expect(headers['X-RateLimit-Remaining']).toBe('0');
+    expect(headers['X-RateLimit-Reset']).toMatch(/^\d+$/);
   });
 
   it('tracks counters per route independently', () => {

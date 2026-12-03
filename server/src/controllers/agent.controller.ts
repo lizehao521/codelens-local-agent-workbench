@@ -54,7 +54,8 @@ export class AgentController {
     const onClose = (): void => requestController.abort();
     res.on('close', onClose);
 
-    const writer = new SseWriter(res);
+    // D32：慢读客户端导致待发送数据超限时，abort 本次 run，停止继续拉取上游。
+    const writer = new SseWriter(res, { onOverflow: () => requestController.abort() });
     try {
       // R3：请求已被接受、尚未访问任何上游（含能力探测）——先回执 connecting + runId，
       // 让客户端立刻进入「正在连接模型…」态，而不是等首个内容块才动。
