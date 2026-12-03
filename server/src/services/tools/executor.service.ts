@@ -660,7 +660,7 @@ export class ToolExecutor {
     // 结构化 payload 与全量序列化，因此可以按语义取字段，而不是只能对一串 JSON
     // 做字符前缀裁剪。审计链（sha256 / bytes / artifact）仍以全量 serialized 为准。
     const observation = renderToolObservation({
-      toolName: toolCall.tool_name,
+      toolName: toolCall.tool_name, source: definition.source,
       summary: outcome.summary,
       data: outcome.data,
       serialized,

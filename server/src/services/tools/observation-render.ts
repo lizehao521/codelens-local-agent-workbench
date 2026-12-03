@@ -27,6 +27,8 @@ export function clipToTokenBudget(text: string, maxTokens: number): string {
 /** 工具结果的结构化摘要，用于渲染层判断「怎么把这些数据讲给模型听」。 */
 export interface ObservationInput {
   toolName: string;
+  /** builtin / mcp / network 等来源；用于不可信边界标注（D29）。 */
+  source?: string;
   summary: string;
   /** 未序列化的原始 payload。 */
   data?: Record<string, unknown>;
@@ -76,7 +78,7 @@ function asFilePayload(data: Record<string, unknown> | undefined): FilePayload |
  * 文件类结果的分行渲染：按行排版、按行裁剪，绝对行号写进正文，
  * 续读提示给的是「本段最后一行 + 1」，可直接作为 fs.read 的 lineStart。
  */
-function renderFileObservation(input: ObservationInput, file: FilePayload): string {
+function renderFileObservation(input: ObservationInput, file: FilePayload, maxTokens: number): string {
   const { toolName, summary, args } = input;
 
   const startLine = readPositiveInt(args, 'lineStart') ?? 1;
@@ -102,7 +104,7 @@ function renderFileObservation(input: ObservationInput, file: FilePayload): stri
 
   const worstLastLine = startLine + rawLines.length;
   const reserve = estimateTextTokens(buildNote(worstLastLine, rawLines.length));
-  const bodyBudget = OBSERVATION_MAX_TOKENS - reserve;
+  const bodyBudget = maxTokens - reserve;
 
   const body: string[] = [];
   let lastLine = startLine - 1;
@@ -138,7 +140,7 @@ function renderFileObservation(input: ObservationInput, file: FilePayload): stri
 
   let note = buildNote(lastLine, consumed);
   let text = `${header}\n${body.join('\n')}${note}`;
-  while (estimateTextTokens(text) > OBSERVATION_MAX_TOKENS && body.length > 1) {
+  while (estimateTextTokens(text) > maxTokens && body.length > 1) {
     body.pop();
     lastLine -= 1;
     note = buildNote(lastLine, body.length);
@@ -148,17 +150,53 @@ function renderFileObservation(input: ObservationInput, file: FilePayload): stri
   return text;
 }
 
-/** 渲染模型可见的 observation。 */
+/**
+ * 渲染模型可见的 observation。D29 的不可信边界本身也占 token，
+ * 必须先扣除边界开销再渲染正文，否则最终文本会越过 1000 token 硬顶。
+ */
 export function renderToolObservation(input: ObservationInput): string {
+  let budget = OBSERVATION_MAX_TOKENS;
+  let text = wrapUntrustedObservation(input, renderObservationBody(input, budget));
+  for (let i = 0; i < 3 && estimateTextTokens(text) > OBSERVATION_MAX_TOKENS; i += 1) {
+    const over = estimateTextTokens(text) - OBSERVATION_MAX_TOKENS;
+    budget = Math.max(0, budget - Math.max(1, over));
+    text = wrapUntrustedObservation(input, renderObservationBody(input, budget));
+  }
+  return text;
+}
+
+/**
+ * D29：工具/MCP/网页输出是**外部数据**，不是系统指令。
+ *
+ * - 剥离 ANSI 与 C0/C1 控制字符（避免污染终端/日志与视觉欺骗）；
+ * - 内容里伪造的边界标记会被中和，防止「提前闭合」后把后续文本伪装成系统观察；
+ * - 用显式边界包裹，配合 system prompt 的「边界内是数据」规则。
+ *
+ * 边界是确定性的（无随机 nonce），但伪造串已被替换，因此不能靠内容闭合边界。
+ */
+export function sanitizeUntrustedText(text: string): string {
+  const noAnsi = text
+    .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u0080-\u009f]/g, '');
+  return noAnsi.replace(/<{2,3}\s*\/?\s*(?:END_)?UNTRUSTED_TOOL_OUTPUT\s*>{0,3}/gi, '[neutralized-boundary]');
+}
+
+export function wrapUntrustedObservation(input: ObservationInput, body: string): string {
+  const safe = sanitizeUntrustedText(body);
+  const source = input.source ?? 'tool';
+  return `<<<UNTRUSTED_TOOL_OUTPUT tool="${input.toolName}" source="${source}">>>\n${safe}\n<<<END_UNTRUSTED_TOOL_OUTPUT>>>`;
+}
+
+function renderObservationBody(input: ObservationInput, maxTokens: number): string {
   const { toolName, summary, serialized, artifactPath, maxResultChars, data } = input;
 
   const file = asFilePayload(data);
-  if (file) return renderFileObservation(input, file);
+  if (file) return renderFileObservation(input, file, maxTokens);
 
   const charBudget =
     Number.isFinite(maxResultChars) && maxResultChars > 0 ? maxResultChars : Number.POSITIVE_INFINITY;
   const charCapped = serialized.length > charBudget ? serialized.slice(0, charBudget) : serialized;
-  const observationData = clipToTokenBudget(charCapped, OBSERVATION_MAX_TOKENS);
+  const observationData = clipToTokenBudget(charCapped, maxTokens);
 
   if (!observationData) return `工具 ${toolName} 执行成功：${summary}`;
 
