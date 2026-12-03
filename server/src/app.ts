@@ -71,7 +71,15 @@ export function createApp(options: AppOptions = {}): Express {
   // Per-IP budgets, configurable; 0 disables a limiter. The recovery endpoint
   // gets its own tighter budget against recovery-code brute force.
   if (config.apiRateLimitPerMin > 0) {
-    app.use('/api', rateLimit(config.apiRateLimitPerMin, 'api'));
+    // D8：健康检查是编排/监控探针，不参与业务限流；否则探针抖动会被误判为 429 故障。
+    const apiLimiter = rateLimit(config.apiRateLimitPerMin, 'api');
+    app.use('/api', (req, res, next) => {
+      if (req.path === '/health') {
+        next();
+        return;
+      }
+      apiLimiter(req, res, next);
+    });
   }
   if (config.recoveryRateLimitPerMin > 0) {
     app.use('/api/v1/sessions/recover', rateLimit(config.recoveryRateLimitPerMin, 'recovery'));
