@@ -10,9 +10,12 @@
 
 import { Router } from 'express';
 import type { SandboxGrantsController } from '../controllers/sandbox-grants.controller.js';
+import { managementGuard } from '../middlewares/management-guard.js';
 
 export function createSandboxGrantsRoutes(deps: { grants: SandboxGrantsController }): Router {
   const router = Router();
+  // 管理面：授权决定会放行工作区外目录，撤销/允许都必须鉴权（D27）。
+  router.use(managementGuard());
   router.get('/sandbox-grants', (req, res) => deps.grants.list(req, res));
   router.post('/sandbox-grants/:id/decision', (req, res) => deps.grants.decide(req, res));
   router.delete('/sandbox-grants/:id', (req, res) => deps.grants.revoke(req, res));
