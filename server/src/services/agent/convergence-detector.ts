@@ -43,8 +43,10 @@ export function buildRoundSignature(
   const filesDelta = Math.max(0, state.fileChanges.length - Math.max(0, fileOffset));
   // 摘要不含 callId：callId 每轮唯一，含它会导致 digest 每轮必变、"无变化"检测失效。
   // 只按工具的语义内容（name/status/summary/errorCode）判断本轮是否与上轮实质相同。
+  // A-53：参数指纹必须参与——同一文件的 lineStart=1/78/138 三段续读 summary 逐字相同，
+  // 只看 summary 会把「正在读完全文」误判成空转，在模型输出结论前就 terminated。
   const payload = newTools
-    .map((t) => `${t.name}:${t.status}:${t.resultSummary ?? ''}:${t.errorCode ?? ''}`)
+    .map((t) => `${t.name}:${t.status}:${t.resultSummary ?? ''}:${t.errorCode ?? ''}:${t.argsDigest ?? ''}`)
     .join('|');
   const allFailed = newTools.length > 0 && newTools.every(isFailedTool);
   const hasNoSignal = newTools.length === 0 && filesDelta === 0;
@@ -54,6 +56,22 @@ export function buildRoundSignature(
     allFailed,
     hasNoSignal,
   };
+}
+
+/**
+ * A-53：工具参数的稳定指纹。key 排序后再序列化——同一组参数不因书写顺序不同
+ * 被误判成「有进展」，而 lineStart 这类真实差异必须体现在 digest 里。
+ */
+export function digestToolArgs(args: unknown): string {
+  return digest(stableStringify(args));
+}
+
+function stableStringify(value: unknown): string {
+  if (value === undefined) return 'undefined';
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const obj = value as Record<string, unknown>;
+  return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`;
 }
 
 function digest(text: string): string {

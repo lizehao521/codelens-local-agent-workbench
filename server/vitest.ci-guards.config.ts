@@ -49,6 +49,12 @@ export default defineConfig({
       'candidates/a15-budget-guard.guard.candidate.ts',
       // A-16 输出续写维修判据（用户授权改 src 三处：schema 容器上限/预算自适应不降档/agent-loop 截断续写）
       'candidates/a16-output-continuation.guard.candidate.ts',
+      // A-17 空正文续写判据（reasoning 烧光致正文空时走纯放大重跑、不落空锚点）
+      'candidates/a17-empty-text-continuation.guard.candidate.ts',
+      // A-121 单调接受护栏落地判据（最高授权 promote：src 正式模块 + CI；纯函数可选 gate）
+      'candidates/a121-monotonic-accept.guard.candidate.ts',
+      // A-13 架构分层骨架落地判据（最高授权 promote：orchestration + resource-memory 双模块 + CI）
+      'candidates/a13-architecture.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

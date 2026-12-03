@@ -75,7 +75,11 @@ export class ChannelRouter {
     const cached = this.capabilities.get(provider, model);
     const staticCaps = capabilitiesFor(provider);
     if (cached && (cached.probe_status === 'supported' || cached.probe_status === 'unsupported')) {
-      return { supports: cached.probe_status === 'supported', probed: false, status: 'cached', capabilities: staticCaps };
+      // A-52/A-53（双开复核 A/B 一致指出）：以 resolveCapabilities 为唯一合并口径，
+      // 让探测行的 context_window/tool_choice_values/retain_* 等字段全部生效；
+      // supports 布尔也由它折算，避免 cached 路径与主路径出现两份能力快照。
+      const caps = this.resolveCapabilities(provider, model);
+      return { supports: caps.nativeTools, probed: false, status: 'cached', capabilities: caps };
     }
     // 已取消：不发起探测，也不写能力表（取消不是能力结论）。
     if (signal?.aborted) {
@@ -113,7 +117,8 @@ export class ChannelRouter {
         explicitParallelToolCalls: caps.explicitParallelToolCalls,
         notes: `探测通过：${outcome.evidence}`,
       });
-      return { supports: true, probed: true, status: 'supported', capabilities: caps };
+      // A-52：probe 结论必须覆盖静态默认值，否则探测通过后同一 run 仍不发 tools。
+      return { supports: true, probed: true, status: 'supported', capabilities: { ...caps, nativeTools: true } };
     }
     if (outcome.status === 'unsupported') {
       this.capabilities.upsert({
@@ -128,7 +133,7 @@ export class ChannelRouter {
         explicitParallelToolCalls: caps.explicitParallelToolCalls,
         notes: outcome.evidence === 'tools_param_rejected' ? 'provider 拒绝 tools 参数' : '模型返回纯文本',
       });
-      return { supports: false, probed: true, status: 'unsupported', capabilities: caps };
+      return { supports: false, probed: true, status: 'unsupported', capabilities: { ...caps, nativeTools: false } };
     }
     // failed: cache as failed (not unsupported), keep static defaults for the decision.
     this.capabilities.upsert({
@@ -154,7 +159,19 @@ export class ChannelRouter {
   ): Promise<ChannelDecision> {
     const capabilities = this.resolveCapabilities(provider, model);
     if (mode === 'native') {
-      return { channel: 'native', degraded: false, degradedReason: null, capabilities };
+      // A-52：显式 native 是用户对该模型的能力声明，不能被「未探测时的静态保守默认
+      // nativeTools=false」反向否决——否则通道标 native、请求却一个 tools 都不带，
+      // 模型只能空口说"让我读文件"。上游真拒绝 tools 时由 shouldDegrade 降级 react。
+      // A-53：若能力表已明确判过 unsupported，仍尊重显式意图，但补可观测告警。
+      const knownUnsupported = this.capabilities.get(provider, model)?.probe_status === 'unsupported';
+      return {
+        channel: 'native',
+        degraded: false,
+        degradedReason: knownUnsupported
+          ? '显式指定 native，但该模型曾被探测判定不支持 tools；仍按 native 发送，上游拒绝时自动降级'
+          : null,
+        capabilities: { ...capabilities, nativeTools: true },
+      };
     }
     if (mode === 'react') {
       return { channel: 'react', degraded: false, degradedReason: null, capabilities };
@@ -162,12 +179,12 @@ export class ChannelRouter {
     const probe = await this.probe(provider, model, apiKey, baseUrl, signal);
     // 取消不是“探测未通过”：别把取消写进 degradedReason，run 会立刻终止。
     if (probe.status === 'cancelled') {
-      // Use probe capabilities if available, otherwise fall back to static capabilities
-      const probeCapabilities = probe.capabilities ?? capabilities;
-      return { channel: probeCapabilities.nativeTools ? 'native' : 'react', degraded: false, degradedReason: null, capabilities: probeCapabilities };
+      // probe() 所有返回路径都带 capabilities（类型非可选），无需 ?? 兜底。
+      return { channel: probe.capabilities.nativeTools ? 'native' : 'react', degraded: false, degradedReason: null, capabilities: probe.capabilities };
     }
     if (probe.supports) {
-      return { channel: 'native', degraded: false, degradedReason: null, capabilities };
+      // A-52：用 probe 刷新后的能力，而不是 decide 开头那份探测前快照。
+      return { channel: 'native', degraded: false, degradedReason: null, capabilities: probe.capabilities };
     }
     return {
       channel: 'react',
@@ -176,7 +193,9 @@ export class ChannelRouter {
         probe.status === 'unsupported'
           ? '该模型不支持原生 function calling，已切换提示词解析模式'
           : '能力探测未通过，暂时使用提示词解析模式',
-      capabilities,
+      // A-53：与 supports / cancelled 分支对齐，返回探测后的能力（unsupported 已在
+      // probe() 内落成 nativeTools=false），不能让「react 通道 + nativeTools=true」并存。
+      capabilities: probe.capabilities,
     };
   }
 
@@ -200,6 +219,16 @@ export class ChannelRouter {
       /\b(?:rejected|unrecognized|unknown)\b.*\btools? parameter\b/i,
       /\btools?\b.*(?:not supported|not allowed|unsupported|not recognized)/i,
       /\b(?:unrecognized|unknown)\b.*\btools?\b/i, // 422 unrecognized argument: tools
+      // A-53（双开复核）：参数名在前、否定词在后的常见 400/422 措辞，
+      // 如 "tools is not a valid parameter" / "tools: unexpected field"。
+      // 只认参数名 `tools`（复数）：单数 tool/tool_use_id/tool result 属于结果层，必须排除。
+      /\btools\b[^.]{0,40}\b(?:not (?:a )?valid|invalid|unsupported|unknown|unexpected|not allowed)\b/i,
+      /\b(?:invalid|unsupported|unexpected)\b[^.]{0,30}\btools\b/i,
+      // A-53（双开复核第二轮）：否定词在前的措辞，如 "does not support tool calling"；
+      // 以及 tool_choice 参数被拒。单数 tool 只允许紧跟 calling/use 等能力语境，
+      // 且 \b 边界天然排除 tool_use_id（结果层）。
+      /\bdoes not support\b[^.]{0,30}\btool(?:s|_choice)?\b/i,
+      /\btool_choice\b[^.]{0,40}\b(?:not supported|not allowed|unsupported|invalid|unrecognized)\b/i,
       // tool_calls/function_calls 结构本身被拒/无效（协议层），但排除 tool_use_id（结果层错误）
       /\btool_calls?\b.*(?:not supported|not allowed|unsupported|invalid|rejected)/i,
       /\bfunction_calls?\b.*(?:not supported|not allowed|unsupported|invalid|rejected)/i,

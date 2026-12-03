@@ -25,11 +25,11 @@ import { AbortRegistry } from './abort-registry.js';
 import { CallResolver } from './call-resolver.js';
 import { ChannelRouter, type Channel } from './channel-router.service.js';
 import { adaptOutputBudget, OUTPUT_BUDGET_MAX_RETRIES } from './output-budget.js';
-import { persistContinuation, shouldRetryTruncated } from './output-continuation.js';
+import { persistContinuation, shouldRetryTruncated, isReasoningOnlyTruncation } from './output-continuation.js';
 import { CircuitBreaker } from './circuit-breaker.js';
 import { ContextManager } from './context-manager.service.js';
 import { LoopDetector } from './loop-detector.js';
-import { ConvergenceDetector, buildRoundSignature } from './convergence-detector.js';
+import { ConvergenceDetector, buildRoundSignature, digestToolArgs } from './convergence-detector.js';
 import {
   canRetry,
   checkTermination,
@@ -191,7 +191,7 @@ export interface AgentLoopDeps {
   runState?: RunStateService;
   /** 技能库（可选）：提供且启用时按当前 message 匹配 topK=3 技能注入 system prompt；否则零开销（向后兼容）。 */
   skillLibrary?: import('../skills/skill-library.service.js').SkillLibraryService;
-  contractAuthority?: import('../governance/contract-authority.js').ContractAuthority; budgetAuthority?: import('../governance/budget-authority.js').BudgetAuthority; }
+  contractAuthority?: import('../governance/contract-authority.js').ContractAuthority; budgetAuthority?: import('../governance/budget-authority.js').BudgetAuthority; monotonicGate?: import('../governance/monotonic-gate.js').MonotonicApplyHook; }
 
 export interface TrialLock {
   provider: string;
@@ -884,7 +884,7 @@ export class AgentLoopService {
             approvalMode: item.verdict.approvalMode,
             effectReversible: effect ? effect.reversible : null,
             resultSummary: outcome.summary ? outcome.summary.slice(0, 200) : null,
-            errorCode: outcome.errorKind ?? null,
+            errorCode: outcome.errorKind ?? null, argsDigest: digestToolArgs(item.args),
           });
 
           // 可逆操作：默认放行，执行后出「结果审」卡（diff + 撤销 + 复核回填）。
@@ -1128,10 +1128,12 @@ export class AgentLoopService {
     usage.promptTokens += turn.usage.promptTokens;
     usage.completionTokens += turn.usage.completionTokens;
 
-    // 正文被 length 截断（正文非空也算）：落盘截断正文作续写锚点，放大预算后接着已写正文续写，不要从头重写。
-    if (shouldRetryTruncated(turn, budgetAdaptCount, OUTPUT_BUDGET_MAX_RETRIES)) {
+    // A-17：正文被 length 截断。空正文（reasoning 烧光）无锚点可续→纯放大重跑、不落空锚点；非空正文走 A-16 续写锚点（接着已落盘正文续写、不要从头）。
+    const empty = isReasoningOnlyTruncation(turn);
+    if (empty ? budgetAdaptCount < OUTPUT_BUDGET_MAX_RETRIES : shouldRetryTruncated(turn, budgetAdaptCount, OUTPUT_BUDGET_MAX_RETRIES)) {
       const next = adaptOutputBudget(maxTokens);
-      persistContinuation({ messages: this.deps.messages, sse, sessionId: session.id, turn, next, retryCount: budgetAdaptCount, maxRetries: OUTPUT_BUDGET_MAX_RETRIES, estimateTokens: (t, r) => estimateAssistantTokens(t, r, null) });
+      if (empty) sse.emitStage('budget_adapted', `正文为空（reasoning 独占预算，length）：放大到 ${next} 重跑、不落空续写锚点（第 ${budgetAdaptCount + 1}/${OUTPUT_BUDGET_MAX_RETRIES} 次）`);
+      else persistContinuation({ messages: this.deps.messages, sse, sessionId: session.id, turn, next, retryCount: budgetAdaptCount, maxRetries: OUTPUT_BUDGET_MAX_RETRIES, estimateTokens: (t, r) => estimateAssistantTokens(t, r, null) });
       budget.iteration -= 1;
       return { kind: 'retry', maxTokens: next };
     }
@@ -1397,7 +1399,7 @@ export class AgentLoopService {
           status: run.verdict === 'fail' ? 'error' : 'ok',
           detail: `verdict=${run.verdict} score=${run.score}`,
         });
-        const nextPolicy = policy.applyFromJudge(run, run.runId ?? 0);
+        const nextPolicy = this.deps.monotonicGate ? (this.deps.monotonicGate(policy, run, run.runId ?? 0) as import('../../repositories/policy.repository.js').Policy | null) : policy.applyFromJudge(run, run.runId ?? 0); // A-121 单调门（可选，未注入则原样）
         // 更新 span：只有真的改写了 π 才算一次 update（applyFromJudge 返回 null 表示没改）。
         if (nextPolicy) {
           this.recordSpan(traceId, {
