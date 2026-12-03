@@ -3,7 +3,8 @@
  *
  * AUDIT-018：detail / patch / remove 必须校验会话绑定的设备令牌；同实例上其他
  * 设备（或匿名）不能列举/修改/删除他人会话。已绑定会话在无 X-Device-Token 或
- * 令牌不匹配时返回 403 SESSION_ACCESS_DENIED；历史空哈希（早于设备机制）放行。
+ * 令牌不匹配时返回 403 SESSION_ACCESS_DENIED；历史空哈希（早于设备机制）不再放行，
+ * 必须先用恢复码走 recover 认领（D22）。
  *
  * AUDIT-017：detail 投影中 segments_json / args_json 损坏时返回 null 而非整条 500。
  */
@@ -19,7 +20,7 @@ import { SessionRepository } from '../src/services/memory/session.repository.js'
 import { MessageRepository } from '../src/services/memory/message.repository.js';
 import { ToolCallRepository } from '../src/services/memory/tool-call.repository.js';
 import { ApprovalRepository } from '../src/services/memory/approval.repository.js';
-import { RecoveryService } from '../src/services/recovery.service.js';
+import { RecoveryService, recoveryCodeHash } from '../src/services/recovery.service.js';
 import { SessionsController } from '../src/controllers/sessions.controller.js';
 import { sha256Hex } from '../src/utils/hash.js';
 
@@ -51,7 +52,7 @@ beforeEach(() => {
     new RecoveryService(sessions),
   );
 
-  // 无设备绑定的历史会话（device_token_hash 为空）——兼容旧数据，应放行。
+  // 无设备绑定的历史会话（device_token_hash 为空）——D22 起拒绝匿名访问。
   legacyId = sessions.create({ provider: 'openai', model: 'gpt-4o-mini' }).id;
   // 绑定到设备 A 的会话，并植入损坏的 JSON（AUDIT-017 用例）。
   ownedId = sessions.create({ provider: 'openai', model: 'gpt-4o-mini', deviceTokenHash: DEVICE_A }).id;
@@ -132,10 +133,25 @@ describe('AUDIT-018 会话设备归属校验', () => {
     );
   });
 
-  it('历史空哈希会话（无设备绑定）→ 任何/无令牌均放行（兼容旧数据）', () => {
-    const { res } = resJson();
-    expect(() => controller.detail(reqWith(legacyId), res)).not.toThrow();
-    expect(() => controller.detail(reqWith(legacyId, 'device-A-secret'), res)).not.toThrow();
+  it('历史空哈希会话：匿名/任意令牌均 403，恢复码认领后才可访问', () => {
+    const deny = resJson();
+    expect(() => controller.detail(reqWith(legacyId), deny.res)).toThrowError(
+      expect.objectContaining({ code: 'SESSION_ACCESS_DENIED', status: 403 }),
+    );
+    const deny2 = resJson();
+    expect(() => controller.detail(reqWith(legacyId, 'device-A-secret'), deny2.res)).toThrowError(
+      expect.objectContaining({ code: 'SESSION_ACCESS_DENIED', status: 403 }),
+    );
+
+    // 显式认领流程：恢复码换新设备令牌，并重绑到该会话。
+    const code = 'ABCD2345';
+    sessions.setRecoveryCode(legacyId, recoveryCodeHash(code, legacyId));
+    const claimed = resJson();
+    controller.recover({ body: { recoveryCode: code } } as Request, claimed.res);
+    const token = (claimed.take() as { deviceToken: string }).deviceToken;
+    expect(token).toMatch(/^dt_/);
+    const ok = resJson();
+    expect(() => controller.detail(reqWith(legacyId, token), ok.res)).not.toThrow();
   });
 
   it('patch：错误设备令牌 → 403；正确令牌 → 200', () => {

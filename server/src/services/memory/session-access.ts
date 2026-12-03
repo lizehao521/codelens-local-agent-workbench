@@ -23,14 +23,21 @@ export function deviceTokenHashOf(req: Request): string | null {
  * 会话存在且属于当前设备。
  *
  * - 会话不存在 → 403（fail-closed）：孤儿 run/轨迹不应成为可枚举的越权数据面。
- * - 历史空哈希（早于设备绑定机制）→ 放行（兼容旧数据；后续收紧）。
+ * - 历史空哈希（早于设备绑定机制）→ 403：自 D22 起不再匿名放行，
+ *   必须先用恢复码走 `POST /api/v1/sessions/recover` 认领（recover 会重绑设备令牌）。
  * - 设备令牌不匹配 → 403。
  */
 export function assertSessionOwned(session: SessionRow | undefined, req: Request): SessionRow {
   if (!session) {
     throw new AppError('SESSION_ACCESS_DENIED', '无权访问该会话', 403);
   }
-  if (!session.device_token_hash) return session;
+  if (!session.device_token_hash) {
+    throw new AppError(
+      'SESSION_ACCESS_DENIED',
+      '该会话尚未绑定设备令牌，请使用恢复码认领后再访问',
+      403,
+    );
+  }
   if (deviceTokenHashOf(req) !== session.device_token_hash) {
     throw new AppError('SESSION_ACCESS_DENIED', '无权访问该会话', 403);
   }

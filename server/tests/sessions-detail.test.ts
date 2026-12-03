@@ -23,6 +23,9 @@ import { ToolCallRepository } from '../src/services/memory/tool-call.repository.
 import { ApprovalRepository } from '../src/services/memory/approval.repository.js';
 import { RecoveryService } from '../src/services/recovery.service.js';
 import { SessionsController } from '../src/controllers/sessions.controller.js';
+import { sha256Hex } from '../src/utils/hash.js';
+
+const DEVICE_TOKEN = 'sessions-detail-test-device';
 
 let dir: string;
 let db: Db;
@@ -49,7 +52,13 @@ beforeEach(() => {
     new RecoveryService(sessions),
   );
 
-  sessionId = sessions.create({ provider: 'openai', model: 'gpt-4o-mini' })!.id;
+  // D22 起空 device_token_hash 一律 fail-closed；本套用例验的是投影，不是认领流程，
+  // 因此按真实客户端行为先绑定设备令牌。
+  sessionId = sessions.create({
+    provider: 'openai',
+    model: 'gpt-4o-mini',
+    deviceTokenHash: sha256Hex(DEVICE_TOKEN),
+  })!.id;
   messages.insert({
     sessionId,
     role: 'user',
@@ -132,7 +141,10 @@ interface DetailBody {
 
 function callDetail(id: string): DetailBody {
   let payload: DetailBody | undefined;
-  const req = { params: { id } } as unknown as Request;
+  const req = {
+    params: { id },
+    header: (name: string) => (name === 'X-Device-Token' ? DEVICE_TOKEN : undefined),
+  } as unknown as Request;
   const res = { json: (body: unknown) => { payload = body as DetailBody; } } as unknown as Response;
   controller.detail(req, res);
   if (!payload) throw new Error('detail did not respond');
@@ -187,7 +199,10 @@ interface UsageBody {
 
 function callUsage(id: string): UsageBody {
   let payload: UsageBody | undefined;
-  const req = { params: { id } } as unknown as Request;
+  const req = {
+    params: { id },
+    header: (name: string) => (name === 'X-Device-Token' ? DEVICE_TOKEN : undefined),
+  } as unknown as Request;
   const res = { json: (body: unknown) => { payload = body as UsageBody; } } as unknown as Response;
   controller.usage(req, res);
   if (!payload) throw new Error('usage did not respond');
