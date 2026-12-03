@@ -286,13 +286,11 @@ export class ApprovalService {
   }
 
   /**
-   * AUDIT-009: extends a still-pending approval's life so a present-but-slow
-   * human reviewer is never defeated by the 5-minute hard timeout (which would
-   * otherwise auto-reject the tool call and let the agent proceed unattended).
-   * Returns a fresh token + expiry; the in-memory park timer is re-armed so the
-   * server keeps waiting for the decision instead of expiring.
+   * AUDIT-009：延长待审批有效期（避免慢审批被 5 分钟硬超时自动拒绝），
+   * 返回新令牌+到期时间并重新布防 park 定时器；被任务 deadline 夹住时原样返回
+   * 且 extended=false。
    */
-  prolong(approvalId: string, token: string): { approvalId: string; approvalToken: string; expiresAt: number } {
+  prolong(approvalId: string, token: string): { approvalId: string; approvalToken: string; expiresAt: number; extended: boolean } {
     const row = this.approvals.get(approvalId);
     if (!row) throw new AppError('APPROVAL_NOT_FOUND', '审批不存在或已失效');
     if (row.status !== 'pending') {
@@ -317,7 +315,9 @@ export class ApprovalService {
     }
 
     const key = this.approvalToPark.get(row.id); const park = key ? this.callParks.get(key) : undefined;
-    const boundedExpiry = park?.deadline ? Math.min(Date.now() + APPROVAL_TTL_MS, park.deadline) : 0;
+    const boundedExpiry = park?.deadline ? Math.min(Date.now() + APPROVAL_TTL_MS, park.deadline) : Date.now() + APPROVAL_TTL_MS;
+    // D18：被 deadline 夹住时不抛错，原样返回并标记 extended=false（判据要求永不越界）。
+    if (boundedExpiry <= row.expires_at) return { approvalId: row.id, approvalToken: token, expiresAt: row.expires_at, extended: false };
     const { token: newToken, tokenHash, expiresAt } = issueApprovalToken({
       sessionId: row.session_id,
       toolCallId: row.tool_call_id,
@@ -326,7 +326,6 @@ export class ApprovalService {
       expiresAt: boundedExpiry,
     });
     this.approvals.reissue(row.id, tokenHash, expiresAt);
-
     // Re-arm the in-memory expiry timer so the parked executor keeps waiting
     // for the (now-extended) decision instead of resolving as 'expired'.
     if (park) {
@@ -334,9 +333,8 @@ export class ApprovalService {
       park.timer = this.armExpiry(row.id, key!, expiresAt, park.resolve);
     }
 
-    return { approvalId: row.id, approvalToken: newToken, expiresAt };
+    return { approvalId: row.id, approvalToken: newToken, expiresAt, extended: true };
   }
-
   /** Number of revisions already applied to a callId (chain walk, ≤3 enforced). */
   private revisionDepth(sessionId: string, callId: string): number {
     return this.toolCalls.listBySession(sessionId).filter((row) => row.call_id === callId && row.error_kind === 'revised').length;

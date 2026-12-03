@@ -330,11 +330,8 @@ describe('ApprovalService.prolong (AUDIT-009)', () => {
       status: 'pending',
       decision: null,
       reason: null,
-      mismatch_count: 0,
-      last_mismatch_at: null,
-      last_mismatch_detail: null,
-      revised_from_id: null,
-      revise_depth: 0,
+      mismatch_count: 0, last_mismatch_at: null, last_mismatch_detail: null,
+      revised_from_id: null, revise_depth: 0,
       expires_at: expiresAt,
       decided_at: null,
       created_at: Date.now(),
@@ -349,12 +346,15 @@ describe('ApprovalService.prolong (AUDIT-009)', () => {
     expect(result.approvalId).toBe('ap_prolong');
     expect(result.approvalToken).not.toBe(token);
     expect(result.expiresAt).toBeGreaterThan(Date.now() + 30_000);
+    expect(result.extended).toBe(true);
     expect(approvals.rows.get('ap_prolong')!.challenge_token_hash).toBe(sha256Hex(result.approvalToken));
+    // D18：超出「现在+5min」无法延长 → 原样返回并标记 extended=false，不给假成功。
+    const cappedAt = Date.now() + 10 * 60_000;
+    const capped = setupPending(cappedAt);
+    const unchanged = capped.service.prolong('ap_prolong', capped.token);
+    expect([unchanged.extended, unchanged.approvalToken, unchanged.expiresAt]).toEqual([false, capped.token, cappedAt]);
   });
-
   it('已过期令牌 → APPROVAL_EXPIRED，不重新签发', () => {
-    // 与 submitDecision 过期用例一致：令牌仍合法，仅行级 expires_at 被回拨到过去，
-    // 触发 prolong 的「行已过期」分支（令牌内嵌过期由 HMAC 校验先行拦截为 TOKEN_MISMATCH）。
     const { service, approvals, token } = setupPending(Date.now() + 60_000);
     approvals.rows.get('ap_prolong')!.expires_at = Date.now() - 1000;
     expect(() => service.prolong('ap_prolong', token)).toThrowError(
