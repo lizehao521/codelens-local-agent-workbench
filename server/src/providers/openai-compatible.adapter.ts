@@ -9,6 +9,7 @@
 import { appendFileSync } from 'node:fs';
 import { Agent, EnvHttpProxyAgent, fetch as undiciFetch, type Dispatcher } from 'undici';
 import { acquireRateLimit } from './rate-limit.js';
+import { runToolSupportProbe } from './probe-tool-support.js';
 import { AppError, ErrorCode } from '../utils/errors.js';
 import type {
   NormalizedToolCall,
@@ -657,101 +658,20 @@ export class OpenAICompatibleAdapter {
   }
 
   /**
-   * AC-01 capability probe: sends a single-parameter fake tool and inspects the
-   * reply. tool_calls in the response → supported; plain text or a rejected
-   * `tools` parameter → unsupported; network/auth failure → failed (distinct
-   * from unsupported so a flaky key never gets cached as "no function calling").
+   * AC-01 capability probe. 判定与重试逻辑在 `probe-tool-support.ts`：
+   * 推理型模型先用更大预算重试，且「没测出来」绝不能写成 unsupported
+   * （否则会被能力表缓存，永久把模型钉死在 ReAct 上）。
    */
   async probeToolSupport(params: ChatParams, signal?: AbortSignal): Promise<ProbeOutcome> {
-    const probeTool: ProviderToolSpec = {
-      type: 'function',
-      function: {
-        name: '__probe__',
-        description: 'Connectivity probe',
-        parameters: {
-          type: 'object',
-          properties: { ping: { type: 'string' } },
-          required: ['ping'],
-        },
+    return runToolSupportProbe(
+      {
+        post: (p, body, s) => this.post(p, body, s),
+        buildBody: (p, tool, maxTokens, toolChoice) =>
+          buildChatBody({ ...p, stream: false, tools: [tool], toolChoice, maxTokens }, undefined),
+        redact: (message) => maskKey(message, params.apiKey),
       },
-    };
-
-    /**
-     * 探测预算：原来是 16 token，但**推理型模型**（带 reasoning_content 的那些）
-     * 会先把预算花在思维链上，模型还没输出 tool_calls 就被 `finish_reason: 'length'`
-     * 截断。实测某模型 16 token 全被 reasoning 吃掉（reasoning_tokens=192），
-     * 于是一个明明支持 function calling 的模型被判成 unsupported。
-     * 256 足够产出一个 tool_call，成本可忽略。
-     */
-    const PROBE_MAX_TOKENS = 256;
-
-    const sendProbe = (toolChoice: 'required' | 'auto') =>
-      this.post(
-        params,
-        buildChatBody(
-          { ...params, stream: false, tools: [probeTool], toolChoice, maxTokens: PROBE_MAX_TOKENS },
-          undefined,
-        ),
-        signal,
-      );
-
-    if (signal?.aborted) return { status: 'cancelled', evidence: 'aborted' };
-
-    try {
-      /**
-       * 先用 `required`。
-       *
-       * `auto` 下模型「可以调但选择不调」——面对一个描述只有 "Connectivity probe"
-       * 的假工具，它经常直接回一段文本说明自己不需要调用，于是被判定为
-       * 「不支持 function calling」。这两件事必须分开：不会调 ≠ 不支持。
-       * `required` 强制它必须给出 tool_calls，才能真正验证能力。
-       */
-      let response = await sendProbe('required');
-
-      if (response.status === 400) {
-        const bodyText = await response.text().catch(() => '');
-        // 只拒绝 `tool_choice` 值的 provider（不是拒绝 tools 本身）→ 回退 auto 再试一次。
-        // buildChatBody 的注释说明过 auto 是「所有 provider 都接受」的值，不能硬要求 required。
-        if (/tool_choice/i.test(bodyText)) {
-          response = await sendProbe('auto');
-        } else if (/tool|function/i.test(bodyText)) {
-          // A 400 that names the tools parameter means the provider rejects them.
-          return { status: 'unsupported', evidence: 'tools_param_rejected' };
-        } else {
-          return { status: 'failed', evidence: 'network', detail: 'HTTP 400' };
-        }
-      }
-
-      if (!response.ok) {
-        const status = response.status;
-        if (status === 401 || status === 403) return { status: 'failed', evidence: 'auth', detail: `HTTP ${status}` };
-        return { status: 'failed', evidence: 'network', detail: `HTTP ${status}` };
-      }
-
-      const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
-      const choices = payload?.choices;
-      if (!Array.isArray(choices) || choices.length === 0) {
-        return { status: 'failed', evidence: 'network', detail: 'empty choices' };
-      }
-      const message = (choices[0] as Record<string, unknown>)?.message as Record<string, unknown> | undefined;
-      if (message && Array.isArray(message.tool_calls) && message.tool_calls.length > 0) {
-        return { status: 'supported', evidence: 'tool_calls_returned' };
-      }
-
-      // 被 max_tokens 截断：这是「没探测出来」，不是「不支持」。
-      // 报 failed 而不是 unsupported，免得能力表里留下一个错误的结论。
-      const finishReason = (choices[0] as Record<string, unknown>)?.finish_reason;
-      if (finishReason === 'length') {
-        return { status: 'failed', evidence: 'probe_truncated', detail: 'probe hit max_tokens before emitting tool_calls' };
-      }
-
-      return { status: 'unsupported', evidence: 'text_response' };
-    } catch (err) {
-      // 取消不是故障：探测被 abort 时不能返回 failed（会被当成网络问题缓存/展示）。
-      if (signal?.aborted) return { status: 'cancelled', evidence: 'aborted' };
-      const message = err instanceof Error ? err.message : String(err);
-      const authLike = /401|403|unauthor|api key|invalid/i.test(message);
-      return { status: 'failed', evidence: authLike ? 'auth' : 'network', detail: maskKey(message, params.apiKey) };
-    }
+      params,
+      signal,
+    );
   }
 }
