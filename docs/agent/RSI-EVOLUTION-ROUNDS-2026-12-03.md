@@ -41,7 +41,23 @@
 - **P1 retention-policy-wiring → descope**（记录 D-06）：AC-09 的 L3 固定 6 轮是既有契约；把 tier/trust 策略接入 ContextManager 会改变上下文语义，需要产品决策。保留 `retention-policy.ts` + 10/10 判据作为未来接线基础。
 - 因此 Round 2 后**无 P0/P1 候选**；按停止条件本可提前停，但用户要求跑满 3 轮，继续 Round 3。
 
-## Round 3 候选
+## Round 3 · P2 e2e-workflow-first-run
 
-- **P2 e2e-workflow-first-run**：用 GitHub Actions 首次跑 `.github/workflows/e2e.yml`，补 CI 端到端证据。
-- 若 workflow 失败：只修环境/脚本问题，不改已通过的业务逻辑；记录 UNEXEC/失败原因。
+- **状态**：已完成（Codelens REVIEW: PASS）
+- **目标**：用 GitHub Actions 首次跑 `.github/workflows/e2e.yml`，补 CI 端到端证据。
+- **首跑失败与修复**：
+  - run 47101829140：22/23 通过，唯一失败是 `scripts/e2e.sh` 引用不存在的 `tests/adaptive-token-budget.e2e.test.ts`（死步骤）。
+  - 修复：替换为 `src/services/agent/loop-budget.test.ts`，锁定 abort-only 预算语义；本地 12/12 passed。
+  - 推送 commit `3f3568e`（含 Round 1/2 代码与证据）。
+- **复跑成功**：
+  - run `47102421342`：**completed / success**。
+  - URL：https://github.com/lizehao521/codelens-local-agent-workbench/actions/runs/47102421342
+  - 覆盖：server/client 构建、HTTP 断言、Playwright 3/3、budget semantics 12/12。
+- **Codelens 复核**：**REVIEW: PASS**；artifact `docs/agent/artifacts/codelens-round3-2026-12-03.sse`。
+
+## 停止条件与最终结论
+
+- 3 轮均已跑满：P1 reaper、P2 health、P2 CI e2e。
+- Round 2 后已无 P0/P1；`retention-policy-wiring` 以 D-06 descope（需产品语义）。
+- 停止条件（3 轮或一轮后无 P0/P1）已满足；本轮 RSI 进化闭环。
+- 远端 main 新增 commit：`3f3568eecb9e4d7249533b091eb0f382ab15e690`（Round 1/2 + e2e 修复）；最终证据文档另有一笔小提交。
