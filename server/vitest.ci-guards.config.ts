@@ -57,6 +57,10 @@ export default defineConfig({
       'candidates/a13-architecture.guard.candidate.ts',
       // A-52 native 工具能力链判据（cached/supported/unsupported 分支口径 + 降级措辞反向护栏）
       'candidates/a52-native-tools-capability.guard.candidate.ts',
+      // A-53 收敛误杀判据（分段续读算进展：签名纳入 argsDigest）
+      'candidates/a53-convergence-arg-progress.guard.candidate.ts',
+      // A-121/A-13 真实调用点接线判据（单调门 + DAG/资源装配层）
+      'candidates/a121-a13-wiring.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

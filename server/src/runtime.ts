@@ -50,7 +50,7 @@ import { McpController } from './controllers/mcp.controller.js';
 import { ProvidersController } from './controllers/providers.controller.js';
 import { HealthController } from './controllers/health.controller.js';
 import { SandboxPermissionsController } from './controllers/sandbox-permissions.controller.js';
-import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js';
+import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js'; import { createMonotonicApplyHook } from './services/governance/monotonic-gate.js';
 import { CapabilityRegistryService } from './services/capability/capability-registry.service.js';
 import { CapabilitiesController } from './controllers/capabilities.controller.js';
 import { TraceService } from './services/observability/trace.service.js';
@@ -322,6 +322,17 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     // 强化内核闭环：π（版本化策略）+ Judge（产 r）+ Update（r → π'）。
     policy,
     judge,
+    // R6：单调门真实注入。observe 模式不拦截、只观测（enforce 需历史判决基线，
+    // heldout 数据源未就绪前不开——否则「从失败提炼经验」会被反向拒绝）。
+    monotonicGate: createMonotonicApplyHook({
+      getCurrentPolicy: () => {
+        const p = policy.getPolicy();
+        return { version: policy.currentVersion(), thresholds: p.thresholds ?? {}, lessons: p.lessons ?? [] };
+      },
+      lessonsFor: (run) => policy.lessonsFor(run),
+      applyFromJudge: (run, runId) => policy.applyFromJudge(run, runId),
+      mode: 'observe',
+    }),
     // RSI 旁路对账（L1 机械桥）：消费同一批 verdicts，生成跨代四态 verdict；
     // 双轨并存，不阻断现有闭环。内存库时 rsi=undefined，loop 跳过。
     rsi,

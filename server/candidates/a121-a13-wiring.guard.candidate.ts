@@ -10,8 +10,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyMonotonicGate, isMonotonicRejected, verdictsToScores, buildHeldout,
+  createMonotonicApplyHook,
   type MonotonicGateContext,
 } from '../src/services/governance/monotonic-gate.js';
+import { acceptCandidate, buildCandidate } from '../src/services/governance/monotonic-accept.js';
 import {
   assertDAG, governancePort, assembleResources, retrieveMemory,
 } from '../src/services/governance/orchestration-gate.js';
@@ -56,15 +58,25 @@ describe('A-121 接线 · applyMonotonicGate 真实采纳点', () => {
     expect((r as { reason: string }).reason).toBe('CRITICAL_CRITERIA_EMPTY');
   });
 
-  it('baseVersion 漂移 → 拒绝（乐观锁）', () => {
+  it('digest 可选：不传则不校验；evidenceDigest 与 currentDigest 不一致 → 拒绝（R5 可达性）', () => {
     const c = ctx({ 'tool.success_rate': 0.7 }, { 'tool.success_rate': 0.9 });
-    c.basePolicy = { ...basePolicy, version: 99 };
-    c.edits = { addedLessons: ['L2'], thresholdDeltas: {} };
-    // judgeRunId 不变；候选 baseVersion 取自 basePolicy.version=99，与自身一致 → 此处校验
-    // 聚焦于「调用方传入版本与 π 版本不一致」场景由内核负责；这里确认 digest 不一致被拦。
-    c.currentDigest = 'bad';
-    const r = applyMonotonicGate('next', { ...c, currentDigest: undefined });
-    expect(isMonotonicRejected(r)).toBe(false); // digest 可选，不传不校验
+    const r = applyMonotonicGate('next', { ...c, evidenceDigest: undefined, currentDigest: undefined });
+    expect(isMonotonicRejected(r)).toBe(false); // 可选，不传不校验
+    // 传了就必须相等：构建时刻 digest ≠ 现行 digest → EVIDENCE_DIGEST_MISMATCH
+    const r2 = applyMonotonicGate('next', { ...c, evidenceDigest: 'built-then', currentDigest: 'now' });
+    expect(isMonotonicRejected(r2)).toBe(true);
+    expect((r2 as { reason: string }).reason).toBe('EVIDENCE_DIGEST_MISMATCH');
+    // 相等 → 放行
+    const r3 = applyMonotonicGate('next', { ...c, evidenceDigest: 'same', currentDigest: 'same' });
+    expect(isMonotonicRejected(r3)).toBe(false);
+  });
+
+  it('BASE_VERSION_DRIFT：候选 baseVersion 与 π 版本不一致 → 内核拒绝（乐观锁）', () => {
+    const cand = buildCandidate(basePolicy.version, edits, 7, undefined);
+    cand.baseVersion = 99; // 模拟构造后 π 版本前进（竞态漂移）
+    const d = acceptCandidate(basePolicy, cand, { base: { 'tool.success_rate': 0.7 }, candidate: { 'tool.success_rate': 0.9 } }, new Set(['tool.success_rate']));
+    expect(d.decision).toBe('reject');
+    expect(d.reason).toBe('BASE_VERSION_DRIFT');
   });
 
   it('verdictsToScores：pass=1 / fail=0 / unexec 跳过', () => {
@@ -104,5 +116,67 @@ describe('A-13 接线 · 编排/资源装配层', () => {
     ]);
     const budget: RetrievalBudget = { maxTokens: 4000, tierWeights: { procedural: 0.5, semantic: 0.3, episodic: 0.2 } };
     expect(retrieveMemory('关键 事实', store, budget).some((m) => m.includes('关键'))).toBe(true);
+  });
+});
+
+describe('R6 createMonotonicApplyHook 真实注入语义', () => {
+  const run = { verdicts: [v('tool.success_rate', 'fail')], sessionId: 's', runId: 3 } as never;
+  it('observe 模式：不拦截，增量非空时透传 applyFromJudge', () => {
+    const calls: string[] = [];
+    let applied = 0;
+    const hook = createMonotonicApplyHook<{ ok: true }>({
+      getCurrentPolicy: () => ({ version: 1, thresholds: {}, lessons: [] }),
+      lessonsFor: () => ['L-x'],
+      applyFromJudge: () => { applied++; return { ok: true } as never; },
+      mode: 'observe',
+      onDecision: (info) => calls.push(info.outcome),
+    });
+    expect(hook({ applyFromJudge: () => null }, run as never, 3)).toEqual({ ok: true });
+    expect(applied).toBe(1);
+    expect(calls).toEqual(['observe-apply']);
+  });
+
+  it('observe 模式：无失败经验 → skip，不调用 applyFromJudge', () => {
+    let applied = 0;
+    const hook = createMonotonicApplyHook({
+      getCurrentPolicy: () => ({ version: 1, thresholds: {}, lessons: [] }),
+      lessonsFor: () => [],
+      applyFromJudge: () => { applied++; return null; },
+      mode: 'observe',
+    });
+    expect(hook({ applyFromJudge: () => null }, run as never, 3)).toBeNull();
+    expect(applied).toBe(0);
+  });
+
+  it('enforce 模式：无历史基线 + 全 fail 判决 → NO_STRICT_IMPROVEMENT 拒绝（阻塞点护栏）', () => {
+    let applied = 0;
+    const reasons: string[] = [];
+    const hook = createMonotonicApplyHook({
+      getCurrentPolicy: () => ({ version: 1, thresholds: {}, lessons: [] }),
+      lessonsFor: () => ['L-x'],
+      applyFromJudge: () => { applied++; return { ok: true }; },
+      mode: 'enforce',
+      criticalCriteria: new Set(['tool.success_rate']),
+      onDecision: (info) => reasons.push(info.reason),
+    });
+    expect(hook({ applyFromJudge: () => null }, run as never, 3)).toBeNull();
+    expect(applied).toBe(0);
+    expect(reasons[0]).toBe('NO_STRICT_IMPROVEMENT');
+  });
+
+  it('enforce 模式：历史基线 + critical 不回归 + 总分提升 → 采纳', () => {
+    let applied = 0;
+    const hook = createMonotonicApplyHook({
+      getCurrentPolicy: () => ({ version: 1, thresholds: {}, lessons: ['L0'] }),
+      lessonsFor: () => ['L-x'],
+      applyFromJudge: () => { applied++; return { ok: true }; },
+      mode: 'enforce',
+      baseVerdicts: [v('tool.success_rate', 'fail')],
+      criticalCriteria: new Set(['tool.success_rate']),
+    });
+    // 本次 pass=1 > 历史 fail=0 → 严格提升且 critical 不回归
+    const run2 = { verdicts: [v('tool.success_rate', 'pass')], sessionId: 's', runId: 4 } as never;
+    expect(hook({ applyFromJudge: () => null }, run2 as never, 4)).toEqual({ ok: true });
+    expect(applied).toBe(1);
   });
 });
