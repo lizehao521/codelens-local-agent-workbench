@@ -453,7 +453,7 @@ ${FULLSTACK_ADAPT_SCHEMA_DDL}
 ${POST_SYNC_VERIFY_SCHEMA_DDL}
 ${CODE_REVIEW_SCHEMA_DDL}`;
 
-export const SCHEMA_VERSION = 5;
+// D26：版本以 schema_migrations 表的最大值为准；不再暴露一个永远落后的常量。
 
 /**
  * 增量迁移（幂等）。`SCHEMA_SQL` 只管「从零建表」，已有库的列变更必须走这里 ——
