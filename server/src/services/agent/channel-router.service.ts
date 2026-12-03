@@ -232,6 +232,9 @@ export class ChannelRouter {
       // tool_calls/function_calls 结构本身被拒/无效（协议层），但排除 tool_use_id（结果层错误）
       /\btool_calls?\b.*(?:not supported|not allowed|unsupported|invalid|rejected)/i,
       /\bfunction_calls?\b.*(?:not supported|not allowed|unsupported|invalid|rejected)/i,
+      // R9：错误体截断窗外的工具参数拒绝由 adapter 在全量体上识别后打标，
+      // 这里认标记即可，不依赖截断窗口里的原文措辞。
+      /\[tool-parameter-rejected\]/,
     ];
     return toolRelatedPatterns.some((pattern) => pattern.test(message));
   }

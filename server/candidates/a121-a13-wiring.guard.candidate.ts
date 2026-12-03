@@ -180,3 +180,18 @@ describe('R6 createMonotonicApplyHook 真实注入语义', () => {
     expect(applied).toBe(1);
   });
 });
+
+describe('R17 running 集维护（防双活跃）', () => {
+  it('resume 登记、interrupt 释放（此前只有 delete 无 add）', async () => {
+    const { resumeThread, interruptThread, startThread } = await import('../src/services/governance/orchestration.js');
+    const state = {
+      active: new Map(), turns: new Map(), running: new Set<string>(),
+      memory: new Map(), policy: { maxThreads: 8, maxTurnsPerThread: 32, allowFork: true, allowSteer: true, memoryBudgetTokens: 8000 },
+    } as never as Parameters<typeof startThread>[0];
+    startThread(state, { id: 't1', createdAt: 0, updatedAt: 0, metadata: {} } as never);
+    resumeThread(state, 't1', 'react', {});
+    expect((state as unknown as { running: Set<string> }).running.has('t1')).toBe(true);
+    interruptThread(state, 't1');
+    expect((state as unknown as { running: Set<string> }).running.has('t1')).toBe(false);
+  });
+});

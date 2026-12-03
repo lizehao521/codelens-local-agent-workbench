@@ -192,3 +192,19 @@ describe('A-53 双开复核 finding 固化（cached 字段保留 / unsupported �
     expect(ChannelRouter.shouldDegrade(new Error('tool result references unknown call'))).toBe(false);
   });
 });
+
+describe('R9 截断窗外的工具参数拒绝仍可降级', () => {
+  it('全量体命中粗判 → 稳定标记，shouldDegrade 认标记降级', async () => {
+    const { looksLikeToolParamRejection } = await import('../src/providers/openai-compatible.adapter.js');
+    // 措辞在第 600 字节之后：展示层截 500 时原文不可见
+    const longBody = 'x'.repeat(600) + ' {"error":{"message":"tools is not a valid parameter"}}';
+    expect(looksLikeToolParamRejection(longBody)).toBe(true);
+    expect(ChannelRouter.shouldDegrade(new Error('上游（h）返回 HTTP 400 [tool-parameter-rejected]'))).toBe(true);
+  });
+
+  it('反向：纯结果层错误不打标、不降级', async () => {
+    const { looksLikeToolParamRejection } = await import('../src/providers/openai-compatible.adapter.js');
+    expect(looksLikeToolParamRejection('{"error":{"message":"invalid tool_use_id: call_1"}}')).toBe(false);
+    expect(ChannelRouter.shouldDegrade(new Error('invalid tool_use_id: call_1'))).toBe(false);
+  });
+});

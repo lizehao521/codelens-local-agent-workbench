@@ -207,14 +207,24 @@ export function describeHttpError(status: number, raw: string, apiKey: string, b
   return `上游服务返回错误 (HTTP ${status})${detail}${host ? `；上游节点 ${host}` : ''}`;
 }
 
+/** R9：在**全量**错误体上粗判「工具参数被拒」。截断窗口可能切掉关键措辞，
+ *  命中则给消息打稳定标记，供 ChannelRouter.shouldDegrade 不依赖截断窗口。 */
+export function looksLikeToolParamRejection(fullBody: string): boolean {
+  if (!fullBody) return false;
+  return /\btools?\b/i.test(fullBody)
+    && /\b(?:not supported|unsupported|not allowed|not (?:a )?valid|invalid|unrecognized|not recognized|unexpected|unknown)\b/i.test(fullBody);
+}
+
 async function readErrorBody(response: Response, apiKey: string, baseUrl?: string): Promise<string> {
   let raw = '';
   try {
-    raw = (await response.text()).slice(0, ERROR_BODY_MAX_CHARS);
+    raw = await response.text();
   } catch {
     raw = '';
   }
-  return describeHttpError(response.status, raw, apiKey, baseUrl);
+  // R9：展示层仍截 500；但先在全量体上识别工具参数拒绝，命中补稳定标记。
+  const marker = looksLikeToolParamRejection(raw) ? ' [tool-parameter-rejected]' : '';
+  return describeHttpError(response.status, raw.slice(0, ERROR_BODY_MAX_CHARS), apiKey, baseUrl) + marker;
 }
 
 function extractContent(message: unknown): string {

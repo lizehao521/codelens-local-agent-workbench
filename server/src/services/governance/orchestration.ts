@@ -82,6 +82,9 @@ export function resumeThread(state: ThreadManagerState, threadId: string, mode: 
     contextSnapshot: ctx, items: [],
   };
   turns.push(turn);
+  // R17：running 集此前只有 delete 没有 add，防双活跃集合从未被维护（死写入）。
+  // resume 即登记，interrupt/steer 时释放——与注释声明的不变量对齐。
+  state.running.add(threadId);
   return turn;
 }
 
