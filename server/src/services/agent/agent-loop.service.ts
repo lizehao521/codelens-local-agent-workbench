@@ -339,7 +339,9 @@ export class AgentLoopService {
     if (traceId) this.activeTraces.set(session.id, traceId);
 
     if (this.deps.abortRegistry.isActive(session.id)) {
-      await this.deps.abortRegistry.abortAndWait(session.id);
+      // D19：同会话新请求取代旧任务时，旧流的中止原因应显示「被新请求取代」，
+      // 而不是误报「用户中止」。
+      await this.deps.abortRegistry.abortAndWait(session.id, undefined, 'superseded');
     }
     const registryController = this.deps.abortRegistry.register(session.id);
     const cancel = new RunCancellation()
