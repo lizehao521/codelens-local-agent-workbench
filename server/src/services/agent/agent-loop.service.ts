@@ -24,6 +24,7 @@ import { ApprovalDedupService } from './approval-dedup.service.js';
 import { AbortRegistry } from './abort-registry.js';
 import { CallResolver } from './call-resolver.js';
 import { ChannelRouter, type Channel } from './channel-router.service.js';
+import { resolveTrialTarget, selectFilesToSnapshot, selectCreatedFiles, type TrialLock } from './agent-loop.helpers.js';
 import { adaptOutputBudget, OUTPUT_BUDGET_MAX_RETRIES } from './output-budget.js';
 import { persistContinuation, shouldRetryTruncated } from './output-continuation.js';
 import { CircuitBreaker } from './circuit-breaker.js';
@@ -193,90 +194,9 @@ export interface AgentLoopDeps {
   skillLibrary?: import('../skills/skill-library.service.js').SkillLibraryService;
   contractAuthority?: import('../governance/contract-authority.js').ContractAuthority; budgetAuthority?: import('../governance/budget-authority.js').BudgetAuthority; }
 
-export interface TrialLock {
-  provider: string;
-  model: string;
-  baseUrl?: string;
-}
-
-/**
- * 本轮真正使用的上游三元组。
- *
- * 三条规则（顺序即优先级）：
- * 1. 自带 BYOK Key 的请求永不被锁 —— 用户自己选的上游优先级最高；
- * 2. 无 Key 且服务端配了兜底 Key（fallback）+ 锁定项存在 → 强制覆盖 provider/model；
- * 3. 锁定项没配 baseUrl 时保留请求里的 customBaseUrl（不误伤自带端点 + 自带 Key 的场景）。
- *
- * 导出为纯函数：无需跑整条 agent 循环即可单测「锁没锁对」，避免回归。
- */
-export function resolveTrialTarget<
-  T extends { provider: string; model: string; customBaseUrl?: string },
->(
-  req: T,
-  isFallback: boolean,
-  lock: TrialLock | null | undefined,
-): { provider: string; model: string; customBaseUrl: string | undefined } {
-  if (!isFallback || !lock) {
-    return { provider: req.provider, model: req.model, customBaseUrl: req.customBaseUrl };
-  }
-  return {
-    provider: lock.provider,
-    model: lock.model,
-    // 兜底用的是服务端 Key，因此 Base URL 必须完全由服务端锁定项决定：
-    // 绝不把请求里用户自带的 customBaseUrl 与服务端 Key 组合使用，否则等于把 Key 发往任意地址。
-    customBaseUrl: lock.baseUrl,
-  };
-}
-
-/**
- * 从本轮工具调用里挑出「本轮将被改动的文件」路径，作为快照白名单。
- *
- * 两条取舍：
- * 1. 只认 `fs.write`。`fs.read` / `fs.list` 同属 file 分类但不改文件，
- *    给它们拍快照只会产出无意义的 IO 与记录。
- * 2. 猜不出路径时宁可不拍。漏拍的代价只是少一个回滚点；错拍（拍了一堆无关文件）
- *    则会浪费 IO 并让用户误以为「这些文件都在快照里」。
- *
- * rename 要同时算 `path` 与 `newPath`：目标若已存在会被覆盖，必须一起拍。
- *
- * 导出为模块级纯函数而不是私有方法：它是纯计算（无 IO、无状态），
- * 导出后可直接被单测覆盖 —— 而私有方法只能靠跑整条 agent 循环才能碰到。
- */
-export function selectFilesToSnapshot(
-  items: Array<{ toolCall: { tool_name: string }; args: Record<string, unknown> }>,
-): string[] {
-  const paths = new Set<string>();
-  for (const item of items) {
-    if (item.toolCall.tool_name !== 'fs.write') continue;
-    if (typeof item.args?.operation !== 'string') continue;
-    for (const key of ['path', 'newPath'] as const) {
-      const value = item.args?.[key];
-      if (typeof value === 'string' && value.trim().length > 0) paths.add(value.trim());
-    }
-  }
-  return [...paths];
-}
-
-/**
- * 本轮「新建文件」候选：`fs.write` 且 `operation=create` 的 path。
- *
- * 单独挑出来的原因：新建文件在**执行前不存在**，`capture` 拿不到正文，
- * 白名单模式下不会落记录；执行后需要用这份清单补一条 create 记录，
- * 否则新文件在审计 / 续跑校验 / 撤销里全部隐形。
- */
-export function selectCreatedFiles(
-  items: Array<{ toolCall: { tool_name: string }; args: Record<string, unknown> }>,
-): string[] {
-  const paths = new Set<string>();
-  // A35-A-2：overwrite/append 对缺失路径也新建文件，须进白名单（captureAfter 二次判定兜底既有文件）。
-  for (const item of items) {
-    if (item.toolCall.tool_name !== 'fs.write') continue;
-    if (!['create', 'overwrite', 'append'].includes(item.args?.operation as string)) continue;
-    const value = item.args?.path;
-    if (typeof value === 'string' && value.trim().length > 0) paths.add(value.trim());
-  }
-  return [...paths];
-}
+// 纯函数辅助已抽到 agent-loop.helpers.ts（行数棘轮）；保留 re-export 兼容既有 import。
+export type { TrialLock } from './agent-loop.helpers.js';
+export { resolveTrialTarget, selectFilesToSnapshot, selectCreatedFiles } from './agent-loop.helpers.js';
 
 interface RunLoopParams {
   sse: SseWriter;
@@ -542,6 +462,21 @@ export class AgentLoopService {
         userMsg, isFallback, status: runStatus,
       });
       traceStatus = runStatus.value;
+    } catch (err) {
+      // D7：流进行中会话被删除后，级联清理让 messages/tool_calls 的写入触发
+      // FOREIGN KEY constraint failed。这不是服务内部故障，而是任务被外部生命周期
+      // 终止 —— 必须收口为 aborted，且不能把「外键错误」当成 INTERNAL_ERROR 抛给用户。
+      if (!this.sessionExists(session.id)) {
+        traceStatus = 'error';
+        const detail = '会话已被删除，任务已中止';
+        sse.emitStage('aborted', detail);
+        this.finish(
+          sse, session, 'aborted', budget.iteration, usage, detail,
+          undefined, budget.tokenBudget, firstTokenMs(), undefined, budget.startedAt,
+        );
+        return;
+      }
+      throw err;
     } finally {
       // 任何出口（正常 return、continue 到终点、或任一层抛错）都必须交还会话槽位，
       // 否则该 session 之后每一个请求都要先空等 35s 再被秒退（AUDIT-004）。
@@ -1119,9 +1054,26 @@ export class AgentLoopService {
       const code = message.includes('超时') ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_ERROR';
       sse.emitStage(code === 'UPSTREAM_TIMEOUT' ? 'upstream_timeout' : 'upstream_error', message);
       sse.emit('error', { code, message, retryable: code === 'UPSTREAM_TIMEOUT' });
+      // D2：错误分支也必须收口 RunState，否则 run 永久停留在 running，
+      // 审计台无法据 run 状态判断任务已失败，也拿不到错误汇报。
+      // emitTerminal=false：SSE 的终局契约仍是 error（不再补 done），
+      // 但 DB status / endedAt / run_report 必须落终态。
+      const errorRunId = sse.runId;
+      if (errorRunId && this.deps.runState) {
+        this.deps.runState.error(errorRunId, {
+          code,
+          kind: code === 'UPSTREAM_TIMEOUT' ? 'timeout' : 'error',
+          message,
+          at: Date.now(),
+        });
+      }
       this.deps.abortRegistry.markDone(session.id);
       this.deps.abortRegistry.release(session.id);
       this.approvalService.abortSession(session.id);
+      this.finish(
+        sse, session, 'stream_interrupted', budget.iteration, usage, message,
+        undefined, budget.tokenBudget, firstTokenMs(), undefined, budget.startedAt, false,
+      );
       return { kind: 'terminated', error: true };
     }
 
@@ -1299,6 +1251,8 @@ export class AgentLoopService {
     firstTokenMs?: number | null,
     budgetHit?: BudgetHit,
     runStartedAt?: number,
+    /** false = 只收口 DB/RunState（错误分支已单独发 error 帧），不再补 done 帧。 */
+    emitTerminal = true,
   ): void {
     // 本任务 forge 的义肢在 Judge/汇报之前回收；能力库 .codelens 不动。
     cleanupForgedTools(session.id, this.deps.sandboxRoot);
@@ -1329,7 +1283,6 @@ export class AgentLoopService {
         });
       }
     }
-
     // 强化内核闭环：先由 Judge 产出结构化判决 r，再由 Update 消费 r 生成 π 增量。
     this.maybeDepositLesson(session, finishReason, iteration, usage, tokenBudget ?? 0, budgetHit, runStartedAt);
     // 用完即清：同一 session 下一轮可能是测量轮（rsiMeasure=true）。
@@ -1344,6 +1297,7 @@ export class AgentLoopService {
       sse.emit('delta', { text: `\n\n【${detail}】` });
     }
     // 阶段终局：done 在 done 事件之前发，前端可先收状态再收统计。
+    if (!emitTerminal) return;
     sse.emitStage('done', detail ?? null);
     sse.emit('done', {
       finishReason,
