@@ -3,6 +3,18 @@
 import { z } from 'zod';
 import { TASK_KINDS } from '../services/agent/task-prompts.js';
 
+// D14：只允许 http(s)，并拒绝云元数据地址（本机/内网模型仍允许，见 BYOK 信任模型）。
+const BLOCKED_METADATA_HOST = /^(169\.254\.169\.254|metadata\.google\.internal|fd00:ec2::254)$/i;
+function isSafeCustomBaseUrl(raw: string): boolean {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    return !BLOCKED_METADATA_HOST.test(url.hostname.replace(/^\[|\]$/g, ''));
+  } catch {
+    return false;
+  }
+}
+
 export const AgentRequestSchema = z.object({
   sessionId: z.string().uuid().optional(),
   provider: z.string().min(1).max(64),
@@ -16,7 +28,7 @@ export const AgentRequestSchema = z.object({
   // 自定义 Provider（provider='custom'）的自带 Base URL。非 custom  provider 忽略。
   // 历史上仅 legacy chat 接口透传该字段，Agent 流接口漏掉 → resolveBaseUrl 抛
   // 「customBaseUrl is required for custom provider」（2026-10-24 修复）。
-  customBaseUrl: z.string().trim().min(1).max(512).optional(),
+  customBaseUrl: z.string().trim().min(1).max(512).refine(isSafeCustomBaseUrl, 'customBaseUrl 必须是 http(s) 且不能指向云元数据地址').optional(),
   message: z.string().min(1).max(32000),
   tools: z.array(z.string().min(1).max(64)).max(64).optional(),
   channelMode: z.enum(['auto', 'native', 'react']).default('auto'),
