@@ -122,7 +122,7 @@ export class ApprovalService {
     return this.sessionGrants.get(sessionId)?.has(`${toolName}:${digest}`) ?? false;
   }
 
-  private addSessionGrant(sessionId: string, toolName: string, digest: string): void {
+  addSessionGrant(sessionId: string, toolName: string, digest: string): void {
     const grants = this.sessionGrants.get(sessionId) ?? new Set<string>();
     grants.add(`${toolName}:${digest}`);
     this.sessionGrants.set(sessionId, grants);

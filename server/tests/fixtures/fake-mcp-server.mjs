@@ -6,8 +6,8 @@
  * ping / tools/list / tools/call，其余带 id 的请求回 -32601。
  *
  * 暴露三个工具：
- *  - echo       回显 text（annotations: readOnlyHint → low/none）
- *  - add       两数求和（annotations: readOnlyHint → low/none）
+ *  - echo       回显 text（annotations: readOnlyHint → low/soft，首次调用人审）
+ *  - add       两数求和（annotations: readOnlyHint → low/soft，首次调用人审）
  *  - env_probe 报告子进程可见的环境变量（无 annotations → 默认写档 medium/soft）
  *
  * 注意：不要放 inputSchema.type !== 'object' 的工具——MCP SDK 在协议层

@@ -80,6 +80,8 @@ export interface ToolDefinition {
   idempotent: boolean;
   maxResultChars: number;
   mcpServerId?: string;
+  /** D28：上游只凭注解自证的「只读」，首次调用仍要人审（会话级一次）。 */
+  requiresFirstUseApproval?: boolean;
 }
 
 /** Projection served by `GET /api/v1/tools`. Never contains `handler`. */
