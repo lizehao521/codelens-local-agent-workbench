@@ -53,7 +53,7 @@ export class HealthController {
       // 版本号读 package.json（唯一真相源），不再写字面量：
       // 写死会与安装包版本、仓库版本长期漂移。
       version: APP_VERSION,
-      db: { ok: dbOk, sizeBytes, degraded, tables: tableCount, expectedTables: EXPECTED_TABLE_COUNT },
+      db: { ok: dbOk, sizeBytes, degraded, tables: tableCount, expectedTables: EXPECTED_TABLE_COUNT, actualTables: tableCount, tableDelta: tableCount - EXPECTED_TABLE_COUNT },
       mcp: mcpHealth,
       sandbox: { rootConfigured: sandboxConfigured, writable: sandboxWritable },
     });

@@ -121,11 +121,11 @@ else
   tail -20 /tmp/e2e-playwright.log
 fi
 
-echo "== 9.1 agent-loop token 预算自适应 =="
-if ( cd "$ROOT/server" && npx vitest run tests/adaptive-token-budget.e2e.test.ts --reporter=dot >/tmp/e2e-budget.log 2>&1 ); then
-  ok "agent-loop：256k → 384k budget_adapted"
+echo "== 9.1 agent-loop 预算语义（abort-only）=="
+if ( cd "$ROOT/server" && npx vitest run src/services/agent/loop-budget.test.ts --reporter=dot >/tmp/e2e-budget.log 2>&1 ); then
+  ok "agent-loop 预算语义：仅 abort 停止（budget 不作为停止条件）"
 else
-  bad "agent-loop token 自适应（见 /tmp/e2e-budget.log）"
+  bad "agent-loop 预算语义（见 /tmp/e2e-budget.log）"
   tail -20 /tmp/e2e-budget.log
 fi
 

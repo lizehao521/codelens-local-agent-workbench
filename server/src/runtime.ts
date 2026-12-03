@@ -61,7 +61,7 @@ import { SkillsController } from './controllers/skills.controller.js';
 import { CheckpointService } from './services/tx/checkpoint.service.js';
 import { CheckpointsController } from './controllers/checkpoints.controller.js';
 import { ReviewService } from './services/agent/review.service.js';
-import { RunStateService } from './services/agent/run-state.service.js';
+import { RunStateService } from './services/agent/run-state.service.js'; import { reapStaleRunningRuns } from './services/agent/stale-run-reaper.js';
 import { RunResumeService } from './services/agent/run-resume.service.js';
 import { SandboxGrantService } from './services/tools/sandbox-grant.service.js';
 import { SandboxGrantsController } from './controllers/sandbox-grants.controller.js';
@@ -279,7 +279,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     maxBytes: config.checkpointRetentionMb * 1024 * 1024,
   };
   // RunState：run 级结构化状态 + 模板化汇报卡（默认仅实质变化时出）。
-  const runStateService = new RunStateService(db, { everyRun: config.runReportEvery });
+  const runStateService = new RunStateService(db, { everyRun: config.runReportEvery }); reapStaleRunningRuns(db);
   // 证据链保留策略在 run 收尾后异步执行；保留配置到 runtime 上供后续 endpoint 调用。
   void retention;
   // 试用锁定：无 BYOK Key 的请求固定走服务端上游（默认 NVIDIA；TRIAL_BASE_URL 非空则走自建网关）。

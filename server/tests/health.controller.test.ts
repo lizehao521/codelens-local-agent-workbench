@@ -57,6 +57,8 @@ describe('AUDIT-026 health controller', () => {
     expect(body().db.ok).toBe(true);
     expect(body().db.tables).toBe(EXPECTED_TABLE_COUNT);
     expect(body().db.expectedTables).toBe(EXPECTED_TABLE_COUNT);
+    expect(body().db.actualTables).toBe(EXPECTED_TABLE_COUNT);
+    expect(body().db.tableDelta).toBe(0);
     expect(body().db.sizeBytes).toBeGreaterThan(0);
     expect(body().sandbox.rootConfigured).toBe(true);
     expect(body().sandbox.writable).toBe(true);

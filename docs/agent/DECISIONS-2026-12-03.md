@@ -38,8 +38,16 @@
 - **结果**：`npm run build` exit 0；`cd client && npx playwright test` **3/3 passed**（Tab 草稿、插件右栏、RSI 雷达）。详见 `docs/agent/E2E-2026-12-03.md`。
 - **仍 UNEXEC**：`bash scripts/e2e.sh` 的 HTTP 断言子集（无 bash/WSL 发行版），由 CI workflow 承载。
 
+## D-06 retention-policy-wiring
+
+- **决定**：本轮 RSI **descope**，不把 `retention-policy` 接入 ContextManager。
+- **理由**：AC-09 的 L3 固定 6 轮尾窗是既有契约；tier/trust/pinned 的运行时映射会改变上下文语义，需要产品决策。当前保留纯策略库 + 10/10 判据作为未来接线基础。
+- **恢复条件**：产品确认 tier/trust/pinned 规则与开关；以默认关闭方式接入 ContextManager，并补「关闭时现有行为逐字节不变」判据。
+- **归属**：Product / Architecture。
+
 ## 结论
 
 - P2-5/P2-6 是 **descope**，不是失败；恢复条件与归属已写明。
+- retention-policy-wiring 同样 descope；当前不改变上下文行为。
 - 8080/Go/e2e 是外部/环境项；已给出责任人与复跑命令。
 - 本决策不改变已交付代码与判据。
