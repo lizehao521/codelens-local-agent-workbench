@@ -43,6 +43,8 @@ CI（GitHub Actions）双 job：`server`（typecheck + 验收套件 + krsi）、
 | `AGENT_APPROVAL_SECRET` | 空 | 审批签名密钥 |
 | `ADMIN_TOKEN` | 空 | 管理面（MCP/插件/检查点/沙箱授权）令牌；空 = 仅本机可访问，远程需配置 |
 | `AGENT_MAX_CONCURRENT` | `3` | 单实例并行 Agent 任务上限 |
+| `RETENTION_DAYS` | `0` | 数据保留天数；0 = 不按时间删除（D33） |
+| `DB_MAINTENANCE_INTERVAL_HOURS` | `6` | WAL checkpoint + 空间回收间隔；0 = 关闭（D33） |
 | `TRIAL_MODE_ENABLED` | 空 | 试用模式开关 |
 
 完整表见 `docs/agent/CODELENS-MANUAL.md`。
