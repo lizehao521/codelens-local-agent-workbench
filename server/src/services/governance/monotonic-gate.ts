@@ -21,6 +21,7 @@ import {
   type HeldoutScores, type AcceptDecision, type CandidatePolicy, type RollbackPlan,
 } from './monotonic-accept.js';
 import type { CriterionVerdict } from '../judge/types.js';
+import { rollbackByVersion } from './crossgen-reconcile.js';
 
 /** 调用方装配好的单调门上下文（全部纯数据，不持句柄）。 */
 export interface MonotonicGateContext {
@@ -267,12 +268,16 @@ export function createMonotonicApplyHookFromJudgeRepo(policy: {
   lessonsFor(run: import('../judge/types.js').JudgeRunResult): string[];
   applyFromJudge(run: import('../judge/types.js').JudgeRunResult, runId: number): unknown;
   reconcileCrossGenerationRollback?(verdictOf: (judgeRunId: number) => 'improved' | 'not_improved' | 'undecidable' | 'refused' | null): unknown;
+  listVersions?(): Array<{ version: number; parentVersion: number | null }>;
+  rollbackTo?(version: number): unknown;
 }, judgeRepo: {
   listRuns(options: { limit?: number }): Array<{ id: number }>;
   listVerdicts(runId: number): Array<{ criterion: string; status: import('../judge/types.js').CriterionVerdict['status']; score?: number | null; weightExcluded?: boolean }>;
 }, env?: {
   mode?: 'observe' | 'enforce';
   rsi?: { verdictForRun(judgeRunId: number): 'improved' | 'not_improved' | 'undecidable' | 'refused' | null } | null;
+  /** P2-3：heldout 细判（异步两阶段）——reject 时按版本回滚 π′。 */
+  heldout?: { shadowEvaluate(input: { judgeRunId: number; candidateVersion: number; baseVersion: number }): Promise<{ verdict: string }> } | null;
 }): MonotonicApplyHook {
   const hook = createMonotonicApplyHookFromUpdate(policy, {
     // E15：隔离/回滚必须可观测——默认打服务端日志（调用方可注入 onDecision 覆盖）
@@ -300,6 +305,27 @@ export function createMonotonicApplyHookFromJudgeRepo(policy: {
         // 对账是旁路能力：失败不拖垮判决/更新主链路
       }
     }
-    return hook(policyApi, run, runId);
+    const before = policy.currentVersion();
+    const next = hook(policyApi, run, runId);
+    // P2-3：π′ 先采纳（T0），heldout 细判异步进行（T2）；reject → 按版本回滚（T3）。
+    // undecidable（含执行器未接线的 U1）按 fail-open 保留 π′——见 p1-tasks §A。
+    if (mode === 'enforce' && next && env?.heldout && policy.listVersions && policy.rollbackTo) {
+      const after = policy.currentVersion();
+      if (after > before) {
+        const candidateVersion = after;
+        void env.heldout.shadowEvaluate({ judgeRunId: runId, candidateVersion, baseVersion: before })
+          .then((rec) => {
+            if (rec.verdict === 'reject') {
+              rollbackByVersion({
+                listVersions: () => policy.listVersions!().map((r) => ({ ...r, sourceJudgment: null })),
+                currentVersion: () => policy.currentVersion(),
+                rollbackTo: (v: number) => policy.rollbackTo!(v),
+              }, candidateVersion);
+            }
+          })
+          .catch(() => { /* 细判是旁路能力：异常不拖垮主链路 */ });
+      }
+    }
+    return next;
   };
 }

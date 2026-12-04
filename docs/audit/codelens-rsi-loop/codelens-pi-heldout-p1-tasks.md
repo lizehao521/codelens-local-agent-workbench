@@ -96,3 +96,18 @@ undecidable 时：
 | P1-6 | ✅ | `createHeldoutShadow`（HELDOUT_SHADOW=1 开启，默认关）+ runtime 一行接线；尺子两次抓红 runtime 增量（518>517）→ 合并语句过线（**不抬刻度**） | 默认关零行为（CI 31 文件/242 全绿 + 全量见下）；开启后 executor 显式抛错 → 评估落 U1 undecidable（fail-open，不产假数据） | **边界（标注原因）**：探针双跑需「按策略版本钉住执行」的执行器（π 基线快照跑），属 P2 范围；P1 接线先行、语义自洽 |
 
 **验收汇总**：CI 判据通道 **31 文件/242 passed**（新增 heldout-shadow 11 条）· typecheck 0 · 行数尺子 33/33 · 全量回归见总账。
+
+---
+
+## E. P2 拦截阶段实施记录（2026-01-04 15:10，串行完成）
+
+| 序 | 处理状态 | 变更依据 | RSI/π 复核结论 | 待办/阻塞 |
+|---|---|---|---|---|
+| P2-1 | ✅ | `heldout-executor.ts`：`createPinnedProbeExecutor` 按版本取 π 快照（`UpdateService.getVersion` 新增，392/393 过尺子）→ buildSystemPrompt → chat 端口一轮 → 三判据归一（工具参数 JSON 可解析为 ok 代理；assess 缺省走 ruleSemanticAssessor） | 判据 2 条（版本不存在→U1；缺省 assessor 不炸）；端口契约统一为适配器原生形状（首版测试抓红 1 条：ok/arguments 两层口径不一，已统一） | 无 |
+| P2-2 | ✅ | `rollbackByVersion`（crossgen-reconcile）：目标仍是当前版才回滚到父版，幂等（被覆盖/无父版/不存在 → 无动作） | **mutation 自证**：去掉 rollbackTo 调用 → 2 条回滚判据精确抓红，恢复复绿 | 无 |
+| P2-3 | ✅ | 单调门 factory enforce 分支接两阶段细判：T0 采纳 π′ → 异步 `heldout.shadowEvaluate`（T2）→ reject 则 `rollbackByVersion`（T3）；undecidable fail-open 保留（§A）；observe 零触发 | 判据 3 条（reject 异步回滚且版本只前滚/accept+undecidable 保留/observe 不触发） | 无 |
+| P2-4 | ✅ | 判据入 CI：`heldout-p2-intercept.guard` 7 条 | CI 通道 **32 文件/249 passed** | 无 |
+| P2-5 | ✅ | `createHeldoutShadow(db, policy, adapter, env?)`：HELDOUT_SHADOW=1 且 HELDOUT_PROBE_API_KEY 齐备 → 真实上游探针口（baseUrl/model 可 env 覆盖，温度 0、探针预算）；缺 key → 执行器显式抛错（U1 fail-open，不产假数据）。runtime 一行接线：`monotonicGate: ..., { rsi, heldout }` | 判据 1 条（默认关 undefined；开+无 key → U1）；runtime 517/517 过尺子 | **边界（标注）**：真实上游探针成本由 HELDOUT_SHADOW/PROBE_API_KEY 双闸控制，生产开启前需配凭据并预算评估 |
+
+**P2 验收汇总**：CI **32 文件/249 passed** · typecheck 0 · 行数尺子 33/33 · 全量回归见下。
+**方案 §6-P2 DoD 对照**：critical 回归→回滚且回滚只前滚 ✅（P2-3 判据）；accept→保留 ✅；内核严格提升路径数据源就绪 ✅（scoreProbeExecutions→HeldoutScores 同构）。

@@ -9,7 +9,6 @@
  * 评估能力缺失（U1~U6）时保留 π′ + 落 undecidable 行 + 可观测回调，绝不误回滚。
  */
 import type { HeldoutScores } from './monotonic-accept.js';
-import { DEFAULT_PROBE_TASKS } from './heldout-probe-tasks.js';
 
 // ===== P1-2：类型与 DDL（DDL 自管，不动 schema.ts——行数尺子 670/670 已满） =====
 
@@ -257,18 +256,4 @@ export class HeldoutService {
   noteResolved(): void {
     this.consecutiveUndecidable = 0;
   }
-}
-
-/**
- * P1-6 组合根装配：HELDOUT_SHADOW=1 时创建影子服务（默认关=零行为变化）。
- * 探针双跑需要「按策略版本钉住执行」的执行器（P2）——未就绪前 executor 显式抛错，
- * 评估按 U1 落 undecidable（fail-open 保留 π′），绝不产假数据。
- */
-export function createHeldoutShadow(db: HeldoutDb): HeldoutService | undefined {
-  if (process.env.HELDOUT_SHADOW !== '1') return undefined;
-  return new HeldoutService({
-    repo: new HeldoutRepository(db),
-    tasks: [...DEFAULT_PROBE_TASKS],
-    executor: { run: async () => { throw new Error('P2: policy-pinned probe executor 未接线'); } },
-  });
 }

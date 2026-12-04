@@ -340,6 +340,8 @@ export class UpdateService {
     return this.repo.listVersions();
   }
 
+  getVersion(version: number): Policy | undefined { return this.repo.getVersion(version); } // P2：探针快照（只读）
+
   /**
    * 读排序依据。任何异常都收敛成 null（= 退化全量注入）：
    * 有效性数据源故障不该让本轮注入变成空集，更不把异常抛进 agent 主循环。

@@ -55,3 +55,21 @@ export function reconcileCrossGenerationRollback(
   port.rollbackTo(last.parentVersion);
   return { rolledBack: true, judgeRunId, verdict, version: last.version };
 }
+
+/**
+ * P2-2：heldout 细判拒绝后的回滚（与 C3 粗筛回滚同语义家族）。
+ * 目标版本仍是当前版才回滚（幂等：已被覆盖/无父版/版本不存在 → 无动作）。
+ * 回滚本身只前滚（rollbackTo 追加等容版本），可审计、可再回滚回来。
+ */
+export function rollbackByVersion(
+  port: ReconcilePort,
+  candidateVersion: number,
+): { rolledBack: boolean; version?: number } {
+  const rows = port.listVersions();
+  const target = rows.find((r) => r.version === candidateVersion);
+  if (!target) return { rolledBack: false };
+  if (port.currentVersion() !== candidateVersion) return { rolledBack: false }; // 已被覆盖
+  if (!target.parentVersion) return { rolledBack: false }; // 无父版可回
+  port.rollbackTo(target.parentVersion);
+  return { rolledBack: true, version: candidateVersion };
+}
