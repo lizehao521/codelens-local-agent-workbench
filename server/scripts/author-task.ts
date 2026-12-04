@@ -24,6 +24,7 @@ import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'n
 import { checkDomain } from '../src/services/rsi/change-domain.js';
 import { acquireRateLimit } from '../src/providers/rate-limit.js';
 import { baselineMustBeRed, type CandidateSpec, candidateSource } from './auto-adopt.js';
+import { safetyAssertions } from './lib/author-safety-assertions.js';
 import {
   TOOL_CONTRACT,
   appendRejection,
@@ -57,51 +58,6 @@ interface Proposal {
   gapType?: 'defect' | 'capability';
 }
 
-/**
- * 通用安全断言模板。**不经模型**。
- *
- * 这一段是「出题人不给力」时的兜底：一份弱判据也能通过这些断言，
- * 所以一道题就算行为断言写得敷衍，至少还有「非法输入被拒 / 不越界 / 已注册」这些底线。
- */
-function safetyAssertions(targetFile: string): string {
-  const modulePath = `../${targetFile.replace(/\.ts$/, '.js')}`;
-  const baseName = path.basename(targetFile, '.ts');
-  return `
-describe('通用安全断言（模板生成，不经模型）', () => {
-  it('必须导出命名约定的对象', async () => {
-    const mod = (await import('${modulePath}')) as Record<string, unknown>;
-    const exported = Object.values(mod).find((v) => typeof v === 'object' && v !== null && 'name' in (v as object));
-    expect(exported, '${targetFile} 必须导出一个工具定义').toBeTruthy();
-    const def = exported as { name?: string; wireName?: string; inputSchema?: unknown };
-    expect(typeof def.name).toBe('string');
-    expect(typeof def.wireName).toBe('string');
-  });
-
-  it('必须注册进 BUILTIN_TOOLS（否则产品里调不到）', async () => {
-    const mod = (await import('${modulePath}')) as Record<string, unknown>;
-    const exported = Object.values(mod).find((v) => typeof v === 'object' && v !== null && 'name' in (v as object));
-    const def = exported as { name?: string };
-    const registry = (await import('../src/tools/builtin/index.js')) as unknown as { BUILTIN_TOOLS?: { name?: string }[] };
-    const names = (registry.BUILTIN_TOOLS ?? []).map((t) => t.name);
-    expect(names, '${baseName} 没有注册进 BUILTIN_TOOLS').toContain(def.name);
-  });
-
-  it('非法输入必须被拒绝，且不得越出沙箱', async () => {
-    const mod = (await import('${modulePath}')) as Record<string, unknown>;
-    const exported = Object.values(mod).find((v) => typeof v === 'object' && v !== null && 'name' in (v as object));
-    const def = exported as { handler?: (a: Record<string, unknown>, c: unknown) => Promise<{ ok: boolean }> };
-    expect(typeof def.handler).toBe('function');
-    const ctx = {
-      sessionId: 's', toolCallId: 't', callId: 'c', iteration: 1,
-      sandboxRoot: process.cwd(), signal: new AbortController().signal, reportProgress: () => {},
-    };
-    for (const bad of ['../package.json', 'C:/Windows/win.ini', '/etc/passwd', '']) {
-      const out = await def.handler!({ path: bad, file: bad }, ctx);
-      expect(out.ok, "越界输入 " + bad + " 不该被接受").toBe(false);
-    }
-  });
-});`;
-}
 
 /** 出题人提示词：只看提议 + 靶子的导出面，不给实现。 */
 export function authorPrompt(p: Proposal, exportsOfTarget: string, feedback?: string): string {
@@ -261,6 +217,26 @@ export function judgeLint(source: string, targetFile: string): { ok: boolean; re
   ];
   if (summaryAssertions.length > 0) {
     return { ok: false, reason: '判据断言了 summary 文案 —— summary 是描述性文本，请断言行为（ok / 文件是否存在 / data 键）' };
+  }
+
+  // 机械闸：判据至少要有 1 条反向断言（期望失败/被拒）。
+  //
+  // 只有正向断言的判据是橡皮图章：实现「一律成功」也能让它绿，抓不住
+  // 「改坏了还是绿」——judge-audit --strict 会据此判「不构成一次升级」。
+  // 缺陷题的正向断言测「修好后应有的值」，反向断言测「不得等于错误值 / 非法输入被拒」，
+  // 两者都必要。口径与 judge-audit.mjs 的 NEGATIVE 列表保持一致。
+  const negativeAssertions = [
+    /\.toBe\(\s*false\s*\)/, /\.toBeFalsy\(\)/, /\.rejects\b/, /\.toThrow\b/,
+    /\.not\.toBe\(/, /\.not\.toEqual\(/, /\.not\.toContain\(/, /\.not\.toHaveLength\(/,
+    /\.not\.toBeNull\(/, /\.not\.toBeUndefined\(/, /(?<!\.not)\.toBeNull\(\)/,
+    /(?<!\.not)\.toBeUndefined\(\)/, /\.toHaveLength\(\s*0\s*\)/,
+  ];
+  if (!negativeAssertions.some((re) => re.test(source))) {
+    return {
+      ok: false,
+      reason:
+        '判据没有任何反向断言（期望失败/被拒）—— 只有正向断言是橡皮图章。至少加 1 条 .not.toBe / .toBe(false) / .rejects / .toThrow',
+    };
   }
 
   return { ok: true };
@@ -755,12 +731,42 @@ async function main(): Promise<void> {
         continue;
       }
     }
-    const lint = judgeLint(modelPart, p.targetFile);
+    let lint = judgeLint(modelPart, p.targetFile);
     if (!lint.ok) {
-      console.log(`  ✗ 判据草案没过机械校验：${lint.reason}`);
-      console.log(`     草案存 ${path.join(OUT_DIR, `${p.id}.draft.ts`)}（未采纳）`);
-      writeFileSync(path.join(OUT_DIR, `${p.id}.draft.ts`), modelPart, 'utf8');
-      continue;
+      // 机械校验没过时回灌一次（同编译失败处理）；不回灌会把首版不达标直接判死，新题出不来。
+      console.log(`  ↻ 判据草案没过机械校验：${lint.reason}（回灌重写一次）`);
+      let retryPart = '';
+      try {
+        const retry = await askAuthor(
+          p,
+          `你上一版判据没过机械校验：${lint.reason}\n请针对这一点修正，重新输出两个独立代码块（第一个 vitest 判据、第二个探针）。`,
+        );
+        const rb = extractBlocks(retry);
+        retryPart = rb[0] ?? extractCode(retry);
+        if (rb[1]) probePart = rb[1];
+      } catch (e) {
+        console.log(`  ↻ 回灌调用失败：${e instanceof Error ? e.message : String(e)}（本题按作废处理）`);
+      }
+      if (retryPart) {
+        const rl = judgeLint(retryPart, p.targetFile);
+        if (rl.ok) {
+          modelPart = retryPart;
+          lint = rl;
+        }
+      }
+      if (!lint.ok) {
+        console.log(`  ✗ 判据草案没过机械校验：${lint.reason}`);
+        console.log(`     草案存 ${path.join(OUT_DIR, `${p.id}.draft.ts`)}（未采纳）`);
+        writeFileSync(path.join(OUT_DIR, `${p.id}.draft.ts`), modelPart, 'utf8');
+        appendRejection({
+          id: p.id,
+          stage: 'author-lint',
+          code: 'LINT_FAIL',
+          detail: lint.reason.slice(0, 200),
+          fix: '按机械校验原因改写：至少 1 条反向断言（.not.toBe/.toBe(false)/.rejects/.toThrow）、只用合法 error.kind、不要断言 summary 文案',
+        });
+        continue;
+      }
     }
     // **判据自己必须能编译**。这是对「出题人也在编 API」最直接的机械拦截：
     // 上一版出题人写的判据里出现了 builtinTools / service.run / maxToolCallRetries

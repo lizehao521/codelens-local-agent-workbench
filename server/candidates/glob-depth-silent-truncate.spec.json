@@ -1,0 +1,14 @@
+{
+  "id": "glob-depth-silent-truncate",
+  "title": "fs.glob 深层遍历静默漏掉超出深度上限的文件且不标 truncated",
+  "allowed": [
+    "src/tools/builtin/sandbox-walk.ts"
+  ],
+  "judge": "tests/self-upgrade/glob-depth-silent-truncate.test.ts",
+  "probe": "glob-depth-silent-truncate.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "strengthens": "Act",
+  "boundary": "不改 walkFiles/glob 对外签名与 SKIP_DIRS 过滤规则；只要求超出默认深度的匹配文件要么被列出要么结果显式标记 truncated=true，不得静默丢弃"
+}

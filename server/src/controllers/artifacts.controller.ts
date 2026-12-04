@@ -18,8 +18,8 @@
 
 import type { Request, Response } from 'express';
 import { AppError } from '../utils/errors.js';
-import { sha256Hex } from '../utils/hash.js';
 import type { SessionRepository, SessionRow } from '../services/memory/session.repository.js';
+import { assertSessionOwned } from '../services/memory/session-access.js';
 import {
   ArtifactNotFoundError,
   ArtifactPathEscapeError,
@@ -34,14 +34,9 @@ export class ArtifactsController {
     private readonly artifacts: ArtifactService,
   ) {}
 
-  /** AUDIT-018 口径与 SessionsController.assertOwned 一致。 */
+  /** AUDIT-018 / D22 口径与 SessionsController 一致：空哈希需恢复码认领。 */
   private assertOwned(session: SessionRow, req: Request): void {
-    if (!session.device_token_hash) return;
-    const deviceHeader = req.header('X-Device-Token');
-    const deviceTokenHash = deviceHeader ? sha256Hex(deviceHeader) : null;
-    if (deviceTokenHash !== session.device_token_hash) {
-      throw new AppError('SESSION_ACCESS_DENIED', '无权访问该会话', 403);
-    }
+    assertSessionOwned(session, req);
   }
 
   private loadSession(req: Request): SessionRow {

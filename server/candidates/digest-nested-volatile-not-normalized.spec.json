@@ -1,0 +1,13 @@
+{
+  "id": "digest-nested-volatile-not-normalized",
+  "title": "嵌套参数里的易变字段未归一，同一调用被判成不同签名",
+  "allowed": [
+    "src/utils/digest.ts"
+  ],
+  "judge": "tests/self-upgrade/digest-nested-volatile-not-normalized.test.ts",
+  "probe": "digest-nested-volatile-not-normalized.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改顶层 volatile 语义、不改 callSignature 的拼接格式与导出签名"
+}

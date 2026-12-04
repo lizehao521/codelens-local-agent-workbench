@@ -1,0 +1,14 @@
+{
+  "id": "json-repair-truncated-trailing-comma",
+  "title": "截断的 JSON 带尾随逗号时修复串不起来，回执仍是失败",
+  "allowed": [
+    "src/utils/json-repair.ts"
+  ],
+  "judge": "tests/self-upgrade/json-repair-truncated-trailing-comma.test.ts",
+  "probe": "json-repair-truncated-trailing-comma.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "strengthens": "Act",
+  "boundary": "不改 repairJson 对外签名与 fail-closed 语义（真正无法还原的输入仍 ok=false）；只要求「截断且末尾是逗号」的可还原输入修复成功并产出 value"
+}

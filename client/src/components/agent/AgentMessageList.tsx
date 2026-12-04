@@ -59,13 +59,15 @@ export function AgentMessageList({ messages, onRetryStep, onRerunFrom, busy, emp
   return (
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
       {messages.map((message) => (
-        <AgentMessageItem
-          key={message.id}
-          message={message}
-          onRetryStep={onRetryStep}
-          onRerunFrom={onRerunFrom}
-          busy={busy}
-        />
+        // D24：长会话首屏渲染优化——可视区外的消息跳过布局/绘制（虚拟化的轻量替代）。
+        <div key={message.id} style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 200px' }}>
+          <AgentMessageItem
+            message={message}
+            onRetryStep={onRetryStep}
+            onRerunFrom={onRerunFrom}
+            busy={busy}
+          />
+        </div>
       ))}
     </div>
   );

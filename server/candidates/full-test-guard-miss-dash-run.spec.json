@@ -1,0 +1,13 @@
+{
+  "id": "full-test-guard-miss-dash-run",
+  "title": "全量测试闸只认裸 run，vitest --run 可绕过",
+  "allowed": [
+    "src/tools/builtin/full-test-policy.ts"
+  ],
+  "judge": "tests/self-upgrade/full-test-guard-miss-dash-run.test.ts",
+  "probe": "full-test-guard-miss-dash-run.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改单文件测试放行规则，不动 agent.verify/test.run 行为"
+}

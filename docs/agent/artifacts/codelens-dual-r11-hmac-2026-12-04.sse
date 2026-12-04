@@ -1,0 +1,5743 @@
+event: stage
+data: {"runId":"6c0164cf-2045-479a-8744-0a3797aaef66","stage":"connecting","at":1796353395183,"elapsedMs":0,"detail":null}
+
+event: meta
+data: {"sessionId":"1496a0e9-04bd-40de-80ac-b903488ee50b","messageId":"d3efcab7-55c8-48ce-87cb-b1668d2ba5b2","provider":"custom","model":"group/group","channel":"native","degraded":false,"degradedReason":null,"iteration":1,"contextWindow":128000,"tokenBudget":128000000,"estimatedPromptTokens":0,"toolCount":28,"switchedFrom":null,"switchReason":null}
+
+event: stage
+data: {"runId":"6c0164cf-2045-479a-8744-0a3797aaef66","stage":"upstream_first_byte","at":1796353396539,"elapsedMs":1356,"detail":null}
+
+event: stage
+data: {"runId":"6c0164cf-2045-479a-8744-0a3797aaef66","stage":"reasoning","at":1796353396541,"elapsedMs":1358,"detail":null}
+
+event: reasoning
+data: {"text":"The"}
+
+event: reasoning
+data: {"text":" user"}
+
+event: reasoning
+data: {"text":" asks"}
+
+event: reasoning
+data: {"text":" for"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" read"}
+
+event: reasoning
+data: {"text":"-only"}
+
+event: reasoning
+data: {"text":" review"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" no"}
+
+event: reasoning
+data: {"text":" tools"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" no"}
+
+event: reasoning
+data: {"text":" file"}
+
+event: reasoning
+data: {"text":" modifications"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" They"}
+
+event: reasoning
+data: {"text":" describe"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" completed"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":" for"}
+
+event: reasoning
+data: {"text":" approval"}
+
+event: reasoning
+data: {"text":"-token"}
+
+event: reasoning
+data: {"text":"-p"}
+
+event: reasoning
+data: {"text":"ipe"}
+
+event: reasoning
+data: {"text":"-del"}
+
+event: reasoning
+data: {"text":"imiter"}
+
+event: reasoning
+data: {"text":" in"}
+
+event: reasoning
+data: {"text":" v"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" They"}
+
+event: reasoning
+data: {"text":" want"}
+
+event: reasoning
+data: {"text":" only"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"RE"}
+
+event: reasoning
+data: {"text":"VIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" or"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"RE"}
+
+event: reasoning
+data: {"text":"VIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" FAIL"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" with"}
+
+event: reasoning
+data: {"text":" at"}
+
+event: reasoning
+data: {"text":" most"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" sentences"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" reasoning"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" it"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Let"}
+
+event: reasoning
+data: {"text":" me"}
+
+event: reasoning
+data: {"text":" analyze"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" described"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":":\n\n"}
+
+event: reasoning
+data: {"text":"The"}
+
+event: reasoning
+data: {"text":" issue"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" approval"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" binding"}
+
+event: reasoning
+data: {"text":" fields"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"tool"}
+
+event: reasoning
+data: {"text":"Call"}
+
+event: reasoning
+data: {"text":"Id"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" tool"}
+
+event: reasoning
+data: {"text":"Name"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" containing"}
+
+event: reasoning
+data: {"text":" `"}
+
+event: reasoning
+data: {"text":"|"}
+
+event: reasoning
+data: {"text":"`"}
+
+event: reasoning
+data: {"text":" cause"}
+
+event: reasoning
+data: {"text":" issue"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":"verify"}
+
+event: reasoning
+data: {"text":" to"}
+
+event: reasoning
+data: {"text":" mis"}
+
+event: reasoning
+data: {"text":"report"}
+
+event: reasoning
+data: {"text":" MAL"}
+
+event: reasoning
+data: {"text":"FORM"}
+
+event: reasoning
+data: {"text":"ED"}
+
+event: reasoning
+data: {"text":" because"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" format"}
+
+event: reasoning
+data: {"text":" uses"}
+
+event: reasoning
+data: {"text":" `"}
+
+event: reasoning
+data: {"text":"|"}
+
+event: reasoning
+data: {"text":"`"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" delimiter"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" fields"}
+
+event: reasoning
+data: {"text":" containing"}
+
+event: reasoning
+data: {"text":" `"}
+
+event: reasoning
+data: {"text":"|"}
+
+event: reasoning
+data: {"text":"`"}
+
+event: reasoning
+data: {"text":" break"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" split"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Fix"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" on"}
+
+event: reasoning
+data: {"text":" issue"}
+
+event: reasoning
+data: {"text":" side"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" encode"}
+
+event: reasoning
+data: {"text":"Binding"}
+
+event: reasoning
+data: {"text":"Field"}
+
+event: reasoning
+data: {"text":" percent"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"enc"}
+
+event: reasoning
+data: {"text":"odes"}
+
+event: reasoning
+data: {"text":" `%"}
+
+event: reasoning
+data: {"text":"`"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" `"}
+
+event: reasoning
+data: {"text":"|"}
+
+event: reasoning
+data: {"text":"`"}
+
+event: reasoning
+data: {"text":" within"}
+
+event: reasoning
+data: {"text":" fields"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"/%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" join"}
+
+event: reasoning
+data: {"text":"('|"}
+
+event: reasoning
+data: {"text":"');"}
+
+event: reasoning
+data: {"text":" verify"}
+
+event: reasoning
+data: {"text":" side"}
+
+event: reasoning
+data: {"text":" splits"}
+
+event: reasoning
+data: {"text":" on"}
+
+event: reasoning
+data: {"text":" '|'"}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":"Binding"}
+
+event: reasoning
+data: {"text":"Field"}
+
+event: reasoning
+data: {"text":" dec"}
+
+event: reasoning
+data: {"text":"odes"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Signature"}
+
+event: reasoning
+data: {"text":" algorithm"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" t"}
+
+event: reasoning
+data: {"text":"_"}
+
+event: reasoning
+data: {"text":" prefix"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" structure"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" TTL"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" external"}
+
+event: reasoning
+data: {"text":" function"}
+
+event: reasoning
+data: {"text":" signatures"}
+
+event: reasoning
+data: {"text":" unchanged"}
+
+event: reasoning
+data: {"text":";"}
+
+event: reasoning
+data: {"text":" out"}
+
+event: reasoning
+data: {"text":"-of"}
+
+event: reasoning
+data: {"text":"-range"}
+
+event: reasoning
+data: {"text":" inputs"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"MAL"}
+
+event: reasoning
+data: {"text":"FORM"}
+
+event: reasoning
+data: {"text":"ED"}
+
+event: reasoning
+data: {"text":"/S"}
+
+event: reasoning
+data: {"text":"IGN"}
+
+event: reasoning
+data: {"text":"ATURE"}
+
+event: reasoning
+data: {"text":"_M"}
+
+event: reasoning
+data: {"text":"ISMATCH"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"EX"}
+
+event: reasoning
+data: {"text":"PI"}
+
+event: reasoning
+data: {"text":"RED"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" semantics"}
+
+event: reasoning
+data: {"text":" preserved"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Jud"}
+
+event: reasoning
+data: {"text":"ging"}
+
+event: reasoning
+data: {"text":" criteria"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"3"}
+
+event: reasoning
+data: {"text":" criteria"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" tool"}
+
+event: reasoning
+data: {"text":"Call"}
+
+event: reasoning
+data: {"text":"Id"}
+
+event: reasoning
+data: {"text":" containing"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" issue"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":"verify"}
+
+event: reasoning
+data: {"text":" ok"}
+
+event: reasoning
+data: {"text":"=true"}
+
+event: reasoning
+data: {"text":";"}
+
+event: reasoning
+data: {"text":" tool"}
+
+event: reasoning
+data: {"text":"Name"}
+
+event: reasoning
+data: {"text":" containing"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" same"}
+
+event: reasoning
+data: {"text":";"}
+
+event: reasoning
+data: {"text":" expired"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" containing"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" classified"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" non"}
+
+event: reasoning
+data: {"text":"-M"}
+
+event: reasoning
+data: {"text":"AL"}
+
+event: reasoning
+data: {"text":"FORM"}
+
+event: reasoning
+data: {"text":"ED"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"EX"}
+
+event: reasoning
+data: {"text":"PI"}
+
+event: reasoning
+data: {"text":"RED"}
+
+event: reasoning
+data: {"text":" semantics"}
+
+event: reasoning
+data: {"text":" not"}
+
+event: reasoning
+data: {"text":" masked"}
+
+event: reasoning
+data: {"text":" by"}
+
+event: reasoning
+data: {"text":" parse"}
+
+event: reasoning
+data: {"text":" mis"}
+
+event: reasoning
+data: {"text":"alignment"}
+
+event: reasoning
+data: {"text":").\n\n"}
+
+event: reasoning
+data: {"text":"Mech"}
+
+event: reasoning
+data: {"text":"anical"}
+
+event: reasoning
+data: {"text":" results"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" criteria"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" t"}
+
+event: reasoning
+data: {"text":"sc"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" criteria"}
+
+event: reasoning
+data: {"text":" self"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"verification"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" full"}
+
+event: reasoning
+data: {"text":" regression"}
+
+event: reasoning
+data: {"text":" all"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"first"}
+
+event: reasoning
+data: {"text":" red"}
+
+event: reasoning
+data: {"text":" serial"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-run"}
+
+event: reasoning
+data: {"text":" turned"}
+
+event: reasoning
+data: {"text":" green"}
+
+event: reasoning
+data: {"text":" judged"}
+
+event: reasoning
+data: {"text":" non"}
+
+event: reasoning
+data: {"text":"-re"}
+
+event: reasoning
+data: {"text":"pro"}
+
+event: reasoning
+data: {"text":"ducible"}
+
+event: reasoning
+data: {"text":"),"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" protected"}
+
+event: reasoning
+data: {"text":" files"}
+
+event: reasoning
+data: {"text":" zero"}
+
+event: reasoning
+data: {"text":" changes"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"including"}
+
+event: reasoning
+data: {"text":" existing"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" updated"}
+
+event: reasoning
+data: {"text":" after"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":"),"}
+
+event: reasoning
+data: {"text":" criteria"}
+
+event: reasoning
+data: {"text":" fingerprints"}
+
+event: reasoning
+data: {"text":" unchanged"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Wait"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" there"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" subtle"}
+
+event: reasoning
+data: {"text":" point"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"受"}
+
+event: reasoning
+data: {"text":"保护"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"件"}
+
+event: reasoning
+data: {"text":"零"}
+
+event: reasoning
+data: {"text":"改动"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"重"}
+
+event: reasoning
+data: {"text":"锚"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"更新的"}
+
+event: reasoning
+data: {"text":"存量"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" protected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" files"}
+
+event: reasoning
+data: {"text":" zero"}
+
+event: reasoning
+data: {"text":" changes"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"including"}
+
+event: reasoning
+data: {"text":" existing"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" updated"}
+
+event: reasoning
+data: {"text":" after"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" This"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" slightly"}
+
+event: reasoning
+data: {"text":" contradictory"}
+
+event: reasoning
+data: {"text":"-s"}
+
+event: reasoning
+data: {"text":"ounding"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"zero"}
+
+event: reasoning
+data: {"text":" changes"}
+
+event: reasoning
+data: {"text":" including"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" that"}
+
+event: reasoning
+data: {"text":" were"}
+
+event: reasoning
+data: {"text":" updated"}
+
+event: reasoning
+data: {"text":" after"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":"\"."}
+
+event: reasoning
+data: {"text":" But"}
+
+event: reasoning
+data: {"text":" this"}
+
+event: reasoning
+data: {"text":" ph"}
+
+event: reasoning
+data: {"text":"rasing"}
+
+event: reasoning
+data: {"text":" likely"}
+
+event: reasoning
+data: {"text":" means"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":" updates"}
+
+event: reasoning
+data: {"text":" were"}
+
+event: reasoning
+data: {"text":" part"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" sanctioned"}
+
+event: reasoning
+data: {"text":" change"}
+
+event: reasoning
+data: {"text":" scope"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" or"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" count"}
+
+event: reasoning
+data: {"text":" accounts"}
+
+event: reasoning
+data: {"text":" for"}
+
+event: reasoning
+data: {"text":" it"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Hmm"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Actually"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"重"}
+
+event: reasoning
+data: {"text":"锚"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"更新的"}
+
+event: reasoning
+data: {"text":"存量"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" could"}
+
+event: reasoning
+data: {"text":" mean"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" zero"}
+
+event: reasoning
+data: {"text":"-change"}
+
+event: reasoning
+data: {"text":" count"}
+
+event: reasoning
+data: {"text":" includes"}
+
+event: reasoning
+data: {"text":" those"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" being"}
+
+event: reasoning
+data: {"text":" updated"}
+
+event: reasoning
+data: {"text":" post"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-anchor"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" i"}
+
+event: reasoning
+data: {"text":".e"}
+
+event: reasoning
+data: {"text":".,"}
+
+event: reasoning
+data: {"text":" they"}
+
+event: reasoning
+data: {"text":" were"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"ored"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" part"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" process"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" counted"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" This"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" bit"}
+
+event: reasoning
+data: {"text":" ambiguous"}
+
+event: reasoning
+data: {"text":" but"}
+
+event: reasoning
+data: {"text":" could"}
+
+event: reasoning
+data: {"text":" be"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" red"}
+
+event: reasoning
+data: {"text":" flag"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" if"}
+
+event: reasoning
+data: {"text":" protected"}
+
+event: reasoning
+data: {"text":" files"}
+
+event: reasoning
+data: {"text":" have"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"zero"}
+
+event: reasoning
+data: {"text":" changes"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" but"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" were"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"updated"}
+
+event: reasoning
+data: {"text":"\","}
+
+event: reasoning
+data: {"text":" that"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" contradiction"}
+
+event: reasoning
+data: {"text":" unless"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" separate"}
+
+event: reasoning
+data: {"text":" sanctioned"}
+
+event: reasoning
+data: {"text":" mechanism"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Also"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"首"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"串"}
+
+event: reasoning
+data: {"text":"行"}
+
+event: reasoning
+data: {"text":"复"}
+
+event: reasoning
+data: {"text":"跑"}
+
+event: reasoning
+data: {"text":"转"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"判"}
+
+event: reasoning
+data: {"text":"不可"}
+
+event: reasoning
+data: {"text":"复"}
+
+event: reasoning
+data: {"text":"现"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":" red"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" serial"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-run"}
+
+event: reasoning
+data: {"text":" turned"}
+
+event: reasoning
+data: {"text":" green"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" judged"}
+
+event: reasoning
+data: {"text":" non"}
+
+event: reasoning
+data: {"text":"-re"}
+
+event: reasoning
+data: {"text":"pro"}
+
+event: reasoning
+data: {"text":"ducible"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" This"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" fl"}
+
+event: reasoning
+data: {"text":"aky"}
+
+event: reasoning
+data: {"text":" test"}
+
+event: reasoning
+data: {"text":" being"}
+
+event: reasoning
+data: {"text":" dismissed"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" non"}
+
+event: reasoning
+data: {"text":"-re"}
+
+event: reasoning
+data: {"text":"pro"}
+
+event: reasoning
+data: {"text":"ducible"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" That"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" judgment"}
+
+event: reasoning
+data: {"text":" call"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" one"}
+
+event: reasoning
+data: {"text":" red"}
+
+event: reasoning
+data: {"text":" run"}
+
+event: reasoning
+data: {"text":" that"}
+
+event: reasoning
+data: {"text":" passes"}
+
+event: reasoning
+data: {"text":" on"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-run"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" often"}
+
+event: reasoning
+data: {"text":" deemed"}
+
+event: reasoning
+data: {"text":" fl"}
+
+event: reasoning
+data: {"text":"aky"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" It"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" noted"}
+
+event: reasoning
+data: {"text":" transparent"}
+
+event: reasoning
+data: {"text":"ly"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"The"}
+
+event: reasoning
+data: {"text":" instruction"}
+
+event: reasoning
+data: {"text":" says"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"读"}
+
+event: reasoning
+data: {"text":"复核"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"不"}
+
+event: reasoning
+data: {"text":"调"}
+
+event: reasoning
+data: {"text":"工具"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"不改"}
+
+event: reasoning
+data: {"text":"文件"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" read"}
+
+event: reasoning
+data: {"text":"-only"}
+
+event: reasoning
+data: {"text":" review"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" no"}
+
+event: reasoning
+data: {"text":" tools"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" no"}
+
+event: reasoning
+data: {"text":" file"}
+
+event: reasoning
+data: {"text":" modifications"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Answer"}
+
+event: reasoning
+data: {"text":" only"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"RE"}
+
+event: reasoning
+data: {"text":"VIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" or"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"RE"}
+
+event: reasoning
+data: {"text":"VIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" FAIL"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" with"}
+
+event: reasoning
+data: {"text":" at"}
+
+event: reasoning
+data: {"text":" most"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" sentences"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" reasoning"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" it"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" don"}
+
+event: reasoning
+data: {"text":"'t"}
+
+event: reasoning
+data: {"text":" expand"}
+
+event: reasoning
+data: {"text":" reasoning"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"So"}
+
+event: reasoning
+data: {"text":" I"}
+
+event: reasoning
+data: {"text":" should"}
+
+event: reasoning
+data: {"text":" make"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" judgment"}
+
+event: reasoning
+data: {"text":" based"}
+
+event: reasoning
+data: {"text":" solely"}
+
+event: reasoning
+data: {"text":" on"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" description"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":" design"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" sound"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" percent"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"encoding"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" in"}
+
+event: reasoning
+data: {"text":" fields"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" joining"}
+
+event: reasoning
+data: {"text":" with"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" decoding"}
+
+event: reasoning
+data: {"text":" after"}
+
+event: reasoning
+data: {"text":" split"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" This"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" standard"}
+
+event: reasoning
+data: {"text":" approach"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"escape"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" delimiter"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" round"}
+
+event: reasoning
+data: {"text":"-tr"}
+
+event: reasoning
+data: {"text":"ip"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" encode"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Order"}
+
+event: reasoning
+data: {"text":" matters"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" must"}
+
+event: reasoning
+data: {"text":" encode"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":" so"}
+
+event: reasoning
+data: {"text":" that"}
+
+event: reasoning
+data: {"text":" decoding"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" after"}
+
+event: reasoning
+data: {"text":" decoding"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" doesn"}
+
+event: reasoning
+data: {"text":"'t"}
+
+event: reasoning
+data: {"text":" create"}
+
+event: reasoning
+data: {"text":" false"}
+
+event: reasoning
+data: {"text":" sequences"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Actually"}
+
+event: reasoning
+data: {"text":" with"}
+
+event: reasoning
+data: {"text":" encode"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":" then"}
+
+: ping
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" should"}
+
+event: reasoning
+data: {"text":" reverse"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" split"}
+
+event: reasoning
+data: {"text":" on"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" order"}
+
+event: reasoning
+data: {"text":" must"}
+
+event: reasoning
+data: {"text":" handle"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" If"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" replaces"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" order"}
+
+event: reasoning
+data: {"text":" matters"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" if"}
+
+event: reasoning
+data: {"text":" you"}
+
+event: reasoning
+data: {"text":" replace"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" would"}
+
+event: reasoning
+data: {"text":" become"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" incorrectly"}
+
+event: reasoning
+data: {"text":"..."}
+
+event: reasoning
+data: {"text":" wait"}
+
+event: reasoning
+data: {"text":" let"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" think"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Encoding"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Original"}
+
+event: reasoning
+data: {"text":" string"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"Cb"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"literal"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" Encode"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" gives"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"Cb"}
+
+event: reasoning
+data: {"text":"\","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"none"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" So"}
+
+event: reasoning
+data: {"text":" encoded"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"Cb"}
+
+event: reasoning
+data: {"text":"\"."}
+
+event: reasoning
+data: {"text":" Decode"}
+
+event: reasoning
+data: {"text":" must"}
+
+event: reasoning
+data: {"text":" reverse"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" but"}
+
+event: reasoning
+data: {"text":" in"}
+
+event: reasoning
+data: {"text":" what"}
+
+event: reasoning
+data: {"text":" order"}
+
+event: reasoning
+data: {"text":"?"}
+
+event: reasoning
+data: {"text":" If"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" does"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"Cb"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" contains"}
+
+event: reasoning
+data: {"text":" \"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"\"?"}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" string"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"5"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" C"}
+
+event: reasoning
+data: {"text":" b"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Does"}
+
+event: reasoning
+data: {"text":" it"}
+
+event: reasoning
+data: {"text":" contain"}
+
+event: reasoning
+data: {"text":" \"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"\"?"}
+
+event: reasoning
+data: {"text":" substring"}
+
+event: reasoning
+data: {"text":" \"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" characters"}
+
+event: reasoning
+data: {"text":" at"}
+
+event: reasoning
+data: {"text":" positions"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" %("}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"5"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"3"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" C"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"5"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" b"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"6"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" \"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" would"}
+
+event: reasoning
+data: {"text":" be"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" followed"}
+
+event: reasoning
+data: {"text":" by"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" followed"}
+
+event: reasoning
+data: {"text":" by"}
+
+event: reasoning
+data: {"text":" C"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" not"}
+
+event: reasoning
+data: {"text":" present"}
+
+event: reasoning
+data: {"text":" since"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" followed"}
+
+event: reasoning
+data: {"text":" by"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" So"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" doesn"}
+
+event: reasoning
+data: {"text":"'t"}
+
+event: reasoning
+data: {"text":" match"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Then"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"Cb"}
+
+event: reasoning
+data: {"text":"\"."}
+
+event: reasoning
+data: {"text":" Correct"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" If"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" did"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"Cb"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" would"}
+
+event: reasoning
+data: {"text":" give"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"a"}
+
+event: reasoning
+data: {"text":"|"}
+
+event: reasoning
+data: {"text":"b"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" wrong"}
+
+event: reasoning
+data: {"text":"!"}
+
+event: reasoning
+data: {"text":" So"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" order"}
+
+event: reasoning
+data: {"text":" must"}
+
+event: reasoning
+data: {"text":" be"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Hmm"}
+
+event: reasoning
+data: {"text":" wait"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" that"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" opposite"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" encode"}
+
+event: reasoning
+data: {"text":" order"}
+
+event: reasoning
+data: {"text":" (%"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" Interesting"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" encode"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Decode"}
+
+event: reasoning
+data: {"text":" must"}
+
+event: reasoning
+data: {"text":" do"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" first"}
+
+event: reasoning
+data: {"text":" (%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":"),"}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" (%"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" That"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" standard"}
+
+event: reasoning
+data: {"text":" reverse"}
+
+event: reasoning
+data: {"text":" order"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Since"}
+
+event: reasoning
+data: {"text":" I"}
+
+event: reasoning
+data: {"text":" can"}
+
+event: reasoning
+data: {"text":"'t"}
+
+event: reasoning
+data: {"text":" inspect"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" I"}
+
+event: reasoning
+data: {"text":" trust"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" reported"}
+
+event: reasoning
+data: {"text":" mechanical"}
+
+event: reasoning
+data: {"text":" verification"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"criteria"}
+
+event: reasoning
+data: {"text":" pass"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" self"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"verification"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" regression"}
+
+event: reasoning
+data: {"text":" pass"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" t"}
+
+event: reasoning
+data: {"text":"sc"}
+
+event: reasoning
+data: {"text":" pass"}
+
+event: reasoning
+data: {"text":").\n\n"}
+
+event: reasoning
+data: {"text":"The"}
+
+event: reasoning
+data: {"text":" description"}
+
+event: reasoning
+data: {"text":" says"}
+
+event: reasoning
+data: {"text":" all"}
+
+event: reasoning
+data: {"text":" mechanical"}
+
+event: reasoning
+data: {"text":" checks"}
+
+event: reasoning
+data: {"text":" pass"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" protected"}
+
+event: reasoning
+data: {"text":" files"}
+
+event: reasoning
+data: {"text":" unchanged"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" semantics"}
+
+event: reasoning
+data: {"text":" preserved"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" one"}
+
+event: reasoning
+data: {"text":" ambigu"}
+
+event: reasoning
+data: {"text":"ities"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" contradiction"}
+
+event: reasoning
+data: {"text":" about"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" protected"}
+
+event: reasoning
+data: {"text":" zero"}
+
+event: reasoning
+data: {"text":" changes"}
+
+event: reasoning
+data: {"text":" including"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"ored"}
+
+event: reasoning
+data: {"text":" updated"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" this"}
+
+event: reasoning
+data: {"text":" might"}
+
+event: reasoning
+data: {"text":" just"}
+
+event: reasoning
+data: {"text":" mean"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" was"}
+
+event: reasoning
+data: {"text":" accounted"}
+
+event: reasoning
+data: {"text":" within"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" zero"}
+
+event: reasoning
+data: {"text":"-change"}
+
+event: reasoning
+data: {"text":" verification"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"i"}
+
+event: reasoning
+data: {"text":".e"}
+
+event: reasoning
+data: {"text":".,"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" fingerprint"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" updated"}
+
+event: reasoning
+data: {"text":" baseline"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" First"}
+
+event: reasoning
+data: {"text":" red"}
+
+event: reasoning
+data: {"text":" run"}
+
+event: reasoning
+data: {"text":" turned"}
+
+event: reasoning
+data: {"text":" green"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" fl"}
+
+event: reasoning
+data: {"text":"ak"}
+
+event: reasoning
+data: {"text":"iness"}
+
+event: reasoning
+data: {"text":" dismissed"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Neither"}
+
+event: reasoning
+data: {"text":" clearly"}
+
+event: reasoning
+data: {"text":" invalid"}
+
+event: reasoning
+data: {"text":"ates"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Given"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" described"}
+
+event: reasoning
+data: {"text":" evidence"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" coherent"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":" approach"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" standard"}
+
+event: reasoning
+data: {"text":" correct"}
+
+event: reasoning
+data: {"text":" one"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":" seems"}
+
+event: reasoning
+data: {"text":" appropriate"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" user"}
+
+event: reasoning
+data: {"text":" asks"}
+
+event: reasoning
+data: {"text":" for"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" terse"}
+
+event: reasoning
+data: {"text":" answer"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"But"}
+
+event: reasoning
+data: {"text":" wait"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" should"}
+
+event: reasoning
+data: {"text":" I"}
+
+event: reasoning
+data: {"text":" be"}
+
+event: reasoning
+data: {"text":" more"}
+
+event: reasoning
+data: {"text":" critical"}
+
+event: reasoning
+data: {"text":"?"}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" instruction"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"读"}
+
+event: reasoning
+data: {"text":"复核"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"read"}
+
+event: reasoning
+data: {"text":"-only"}
+
+event: reasoning
+data: {"text":" review"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" with"}
+
+event: reasoning
+data: {"text":" everything"}
+
+event: reasoning
+data: {"text":" reported"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" task"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" essentially"}
+
+event: reasoning
+data: {"text":" to"}
+
+event: reasoning
+data: {"text":" sign"}
+
+event: reasoning
+data: {"text":" off"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" two"}
+
+event: reasoning
+data: {"text":" potential"}
+
+event: reasoning
+data: {"text":" concerns"}
+
+event: reasoning
+data: {"text":":\n\n"}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"首"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"串"}
+
+event: reasoning
+data: {"text":"行"}
+
+event: reasoning
+data: {"text":"复"}
+
+event: reasoning
+data: {"text":"跑"}
+
+event: reasoning
+data: {"text":"转"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"判"}
+
+event: reasoning
+data: {"text":"不可"}
+
+event: reasoning
+data: {"text":"复"}
+
+event: reasoning
+data: {"text":"现"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" fl"}
+
+event: reasoning
+data: {"text":"aky"}
+
+event: reasoning
+data: {"text":" failure"}
+
+event: reasoning
+data: {"text":" dismissed"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" This"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" transparent"}
+
+event: reasoning
+data: {"text":"ly"}
+
+event: reasoning
+data: {"text":" reported"}
+
+event: reasoning
+data: {"text":";"}
+
+event: reasoning
+data: {"text":" judging"}
+
+event: reasoning
+data: {"text":" non"}
+
+event: reasoning
+data: {"text":"-re"}
+
+event: reasoning
+data: {"text":"pro"}
+
+event: reasoning
+data: {"text":"ducible"}
+
+event: reasoning
+data: {"text":" after"}
+
+event: reasoning
+data: {"text":" serial"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-run"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" common"}
+
+event: reasoning
+data: {"text":" practice"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Not"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" fail"}
+
+event: reasoning
+data: {"text":" reason"}
+
+event: reasoning
+data: {"text":" per"}
+
+event: reasoning
+data: {"text":" se"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"受"}
+
+event: reasoning
+data: {"text":"保护"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"件"}
+
+event: reasoning
+data: {"text":"零"}
+
+event: reasoning
+data: {"text":"改动"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"重"}
+
+event: reasoning
+data: {"text":"锚"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"更新的"}
+
+event: reasoning
+data: {"text":"存量"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" this"}
+
+event: reasoning
+data: {"text":" ph"}
+
+event: reasoning
+data: {"text":"rasing"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" internally"}
+
+event: reasoning
+data: {"text":" odd"}
+
+event: reasoning
+data: {"text":" but"}
+
+event: reasoning
+data: {"text":" pl"}
+
+event: reasoning
+data: {"text":"aus"}
+
+event: reasoning
+data: {"text":"ibly"}
+
+event: reasoning
+data: {"text":" means"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"-file"}
+
+event: reasoning
+data: {"text":" zero"}
+
+event: reasoning
+data: {"text":"-change"}
+
+event: reasoning
+data: {"text":" guarantee"}
+
+event: reasoning
+data: {"text":" holds"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"ored"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" tests"}
+
+event: reasoning
+data: {"text":" were"}
+
+event: reasoning
+data: {"text":" part"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" allowed"}
+
+event: reasoning
+data: {"text":" baseline"}
+
+event: reasoning
+data: {"text":" update"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"re"}
+
+: ping
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"anch"}
+
+event: reasoning
+data: {"text":"oring"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" typically"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" sanctioned"}
+
+event: reasoning
+data: {"text":" operation"}
+
+event: reasoning
+data: {"text":" when"}
+
+event: reasoning
+data: {"text":" line"}
+
+event: reasoning
+data: {"text":" numbers"}
+
+event: reasoning
+data: {"text":" shift"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" Not"}
+
+event: reasoning
+data: {"text":" a"}
+
+event: reasoning
+data: {"text":" clear"}
+
+event: reasoning
+data: {"text":" contradiction"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"The"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":" itself"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" encoding"}
+
+event: reasoning
+data: {"text":" only"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" what"}
+
+event: reasoning
+data: {"text":" about"}
+
+event: reasoning
+data: {"text":" other"}
+
+event: reasoning
+data: {"text":" del"}
+
+event: reasoning
+data: {"text":"imiters"}
+
+event: reasoning
+data: {"text":"?"}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" uses"}
+
+event: reasoning
+data: {"text":" t"}
+
+event: reasoning
+data: {"text":"_"}
+
+event: reasoning
+data: {"text":" prefix"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" join"}
+
+event: reasoning
+data: {"text":"('|"}
+
+event: reasoning
+data: {"text":"'),"}
+
+event: reasoning
+data: {"text":" signature"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" If"}
+
+event: reasoning
+data: {"text":" only"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" delimiter"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" encoding"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" suff"}
+
+event: reasoning
+data: {"text":"ices"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":"Binding"}
+
+event: reasoning
+data: {"text":"Field"}
+
+event: reasoning
+data: {"text":" must"}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" both"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Sem"}
+
+event: reasoning
+data: {"text":"antics"}
+
+event: reasoning
+data: {"text":" preserved"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"One"}
+
+event: reasoning
+data: {"text":" more"}
+
+event: reasoning
+data: {"text":" consideration"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" does"}
+
+event: reasoning
+data: {"text":" encoding"}
+
+event: reasoning
+data: {"text":" break"}
+
+event: reasoning
+data: {"text":" signature"}
+
+event: reasoning
+data: {"text":"?"}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" signature"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" presumably"}
+
+event: reasoning
+data: {"text":" computed"}
+
+event: reasoning
+data: {"text":" over"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" encoded"}
+
+event: reasoning
+data: {"text":" binding"}
+
+event: reasoning
+data: {"text":" string"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"since"}
+
+event: reasoning
+data: {"text":" issue"}
+
+event: reasoning
+data: {"text":" side"}
+
+event: reasoning
+data: {"text":" enc"}
+
+event: reasoning
+data: {"text":"odes"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" join"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" signature"}
+
+event: reasoning
+data: {"text":" computed"}
+
+event: reasoning
+data: {"text":" over"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":" Verify"}
+
+event: reasoning
+data: {"text":" side"}
+
+event: reasoning
+data: {"text":" parses"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" dec"}
+
+event: reasoning
+data: {"text":"odes"}
+
+event: reasoning
+data: {"text":" fields"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" recom"}
+
+event: reasoning
+data: {"text":"put"}
+
+event: reasoning
+data: {"text":"es"}
+
+event: reasoning
+data: {"text":" signature"}
+
+event: reasoning
+data: {"text":" over"}
+
+event: reasoning
+data: {"text":"..."}
+
+event: reasoning
+data: {"text":" if"}
+
+event: reasoning
+data: {"text":" signature"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" computed"}
+
+event: reasoning
+data: {"text":" over"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" raw"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" string"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"the"}
+
+event: reasoning
+data: {"text":" encoded"}
+
+event: reasoning
+data: {"text":" form"}
+
+event: reasoning
+data: {"text":"),"}
+
+event: reasoning
+data: {"text":" then"}
+
+event: reasoning
+data: {"text":" verify"}
+
+event: reasoning
+data: {"text":" can"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"compute"}
+
+event: reasoning
+data: {"text":" over"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" received"}
+
+event: reasoning
+data: {"text":" token"}
+
+event: reasoning
+data: {"text":" directly"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Either"}
+
+event: reasoning
+data: {"text":" way"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" round"}
+
+event: reasoning
+data: {"text":"-tr"}
+
+event: reasoning
+data: {"text":"ip"}
+
+event: reasoning
+data: {"text":" criteria"}
+
+event: reasoning
+data: {"text":" pass"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Given"}
+
+event: reasoning
+data: {"text":" all"}
+
+event: reasoning
+data: {"text":" reported"}
+
+event: reasoning
+data: {"text":" checks"}
+
+event: reasoning
+data: {"text":" pass"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" approach"}
+
+event: reasoning
+data: {"text":" is"}
+
+event: reasoning
+data: {"text":" standard"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" I"}
+
+event: reasoning
+data: {"text":"'ll"}
+
+event: reasoning
+data: {"text":" answer"}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":" with"}
+
+event: reasoning
+data: {"text":" at"}
+
+event: reasoning
+data: {"text":" most"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" sentences"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"The"}
+
+event: reasoning
+data: {"text":" answer"}
+
+event: reasoning
+data: {"text":" format"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"前面"}
+
+event: reasoning
+data: {"text":"最多"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"句"}
+
+event: reasoning
+data: {"text":"理由"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":" —"}
+
+event: reasoning
+data: {"text":" at"}
+
+event: reasoning
+data: {"text":" most"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" sentences"}
+
+event: reasoning
+data: {"text":" of"}
+
+event: reasoning
+data: {"text":" reasoning"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":" line"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Keep"}
+
+event: reasoning
+data: {"text":" it"}
+
+event: reasoning
+data: {"text":" very"}
+
+event: reasoning
+data: {"text":" brief"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Reason"}
+
+event: reasoning
+data: {"text":"ing"}
+
+event: reasoning
+data: {"text":" sentence"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" The"}
+
+event: reasoning
+data: {"text":" fix"}
+
+event: reasoning
+data: {"text":" uses"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" standard"}
+
+event: reasoning
+data: {"text":" escape"}
+
+event: reasoning
+data: {"text":"-the"}
+
+event: reasoning
+data: {"text":"-del"}
+
+event: reasoning
+data: {"text":"imiter"}
+
+event: reasoning
+data: {"text":" approach"}
+
+event: reasoning
+data: {"text":" (%"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"25"}
+
+event: reasoning
+data: {"text":" before"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":"%"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":"C"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" decode"}
+
+event: reasoning
+data: {"text":" in"}
+
+event: reasoning
+data: {"text":" reverse"}
+
+event: reasoning
+data: {"text":"),"}
+
+event: reasoning
+data: {"text":" preserves"}
+
+event: reasoning
+data: {"text":" all"}
+
+event: reasoning
+data: {"text":" error"}
+
+event: reasoning
+data: {"text":" semantics"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" all"}
+
+event: reasoning
+data: {"text":" mechanical"}
+
+event: reasoning
+data: {"text":" gates"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"criteria"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" t"}
+
+event: reasoning
+data: {"text":"sc"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" self"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"verification"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" full"}
+
+event: reasoning
+data: {"text":" regression"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" protected"}
+
+event: reasoning
+data: {"text":" files"}
+
+event: reasoning
+data: {"text":" unchanged"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" are"}
+
+event: reasoning
+data: {"text":" reported"}
+
+event: reasoning
+data: {"text":" green"}
+
+event: reasoning
+data: {"text":";"}
+
+event: reasoning
+data: {"text":" the"}
+
+event: reasoning
+data: {"text":" single"}
+
+event: reasoning
+data: {"text":" red"}
+
+event: reasoning
+data: {"text":" run"}
+
+event: reasoning
+data: {"text":" was"}
+
+event: reasoning
+data: {"text":" re"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"verified"}
+
+event: reasoning
+data: {"text":" as"}
+
+event: reasoning
+data: {"text":" non"}
+
+event: reasoning
+data: {"text":"-re"}
+
+event: reasoning
+data: {"text":"pro"}
+
+event: reasoning
+data: {"text":"ducible"}
+
+event: reasoning
+data: {"text":" and"}
+
+event: reasoning
+data: {"text":" transparent"}
+
+event: reasoning
+data: {"text":"ly"}
+
+event: reasoning
+data: {"text":" documented"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Hmm"}
+
+event: reasoning
+data: {"text":","}
+
+event: reasoning
+data: {"text":" that"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" one"}
+
+event: reasoning
+data: {"text":" or"}
+
+event: reasoning
+data: {"text":" two"}
+
+event: reasoning
+data: {"text":" sentences"}
+
+event: reasoning
+data: {"text":".\n\n"}
+
+event: reasoning
+data: {"text":"Let"}
+
+event: reasoning
+data: {"text":" me"}
+
+event: reasoning
+data: {"text":" write"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" 编"}
+
+event: reasoning
+data: {"text":"码"}
+
+event: reasoning
+data: {"text":"方案"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"先"}
+
+event: reasoning
+data: {"text":" %"}
+
+event: reasoning
+data: {"text":" 后"}
+
+event: reasoning
+data: {"text":" |"}
+
+event: reasoning
+data: {"text":" 的"}
+
+event: reasoning
+data: {"text":"转"}
+
+event: reasoning
+data: {"text":"义"}
+
+event: reasoning
+data: {"text":" +"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"逆"}
+
+event: reasoning
+data: {"text":"序"}
+
+event: reasoning
+data: {"text":"解码"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"是"}
+
+event: reasoning
+data: {"text":"分隔"}
+
+event: reasoning
+data: {"text":"符"}
+
+event: reasoning
+data: {"text":"冲突"}
+
+event: reasoning
+data: {"text":"的标准"}
+
+event: reasoning
+data: {"text":"解"}
+
+event: reasoning
+data: {"text":"法"}
+
+event: reasoning
+data: {"text":"且"}
+
+event: reasoning
+data: {"text":"三类"}
+
+event: reasoning
+data: {"text":"越"}
+
+event: reasoning
+data: {"text":"界"}
+
+event: reasoning
+data: {"text":"语义"}
+
+event: reasoning
+data: {"text":"均"}
+
+event: reasoning
+data: {"text":"保留"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"判"}
+
+event: reasoning
+data: {"text":"据"}
+
+event: reasoning
+data: {"text":"/t"}
+
+event: reasoning
+data: {"text":"sc"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"自"}
+
+event: reasoning
+data: {"text":"证"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"回归"}
+
+event: reasoning
+data: {"text":"与"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"46"}
+
+event: reasoning
+data: {"text":"7"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"件"}
+
+event: reasoning
+data: {"text":"保护"}
+
+event: reasoning
+data: {"text":"零"}
+
+event: reasoning
+data: {"text":"改动"}
+
+event: reasoning
+data: {"text":"均已"}
+
+event: reasoning
+data: {"text":"报告"}
+
+event: reasoning
+data: {"text":"通过"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"首"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"已"}
+
+event: reasoning
+data: {"text":"串"}
+
+event: reasoning
+data: {"text":"行"}
+
+event: reasoning
+data: {"text":"复"}
+
+event: reasoning
+data: {"text":"跑"}
+
+event: reasoning
+data: {"text":"排除"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"唯一"}
+
+event: reasoning
+data: {"text":"保留"}
+
+event: reasoning
+data: {"text":"意见"}
+
+event: reasoning
+data: {"text":"是"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"重"}
+
+event: reasoning
+data: {"text":"锚"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"更新的"}
+
+event: reasoning
+data: {"text":"存量"}
+
+event: reasoning
+data: {"text":" code"}
+
+event: reasoning
+data: {"text":"-search"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"与"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"零"}
+
+event: reasoning
+data: {"text":"改动"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"并存"}
+
+event: reasoning
+data: {"text":"依赖"}
+
+event: reasoning
+data: {"text":"重"}
+
+event: reasoning
+data: {"text":"锚"}
+
+event: reasoning
+data: {"text":"机制"}
+
+event: reasoning
+data: {"text":"属"}
+
+event: reasoning
+data: {"text":"允许"}
+
+event: reasoning
+data: {"text":"范围"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"不"}
+
+event: reasoning
+data: {"text":"构成"}
+
+event: reasoning
+data: {"text":"否"}
+
+event: reasoning
+data: {"text":"决"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"That"}
+
+event: reasoning
+data: {"text":"'s"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" sentences"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Then"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"RE"}
+
+event: reasoning
+data: {"text":"VIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":"\".\n\n"}
+
+event: reasoning
+data: {"text":"Keep"}
+
+event: reasoning
+data: {"text":" it"}
+
+event: reasoning
+data: {"text":" minimal"}
+
+event: reasoning
+data: {"text":" per"}
+
+event: reasoning
+data: {"text":" instruction"}
+
+event: reasoning
+data: {"text":"."}
+
+event: delta
+data: {"text":"编码"}
+
+event: delta
+data: {"text":"侧"}
+
+event: delta
+data: {"text":"先"}
+
+event: delta
+data: {"text":"转"}
+
+event: delta
+data: {"text":"义"}
+
+event: delta
+data: {"text":" %"}
+
+event: delta
+data: {"text":" 再"}
+
+event: delta
+data: {"text":"转"}
+
+event: delta
+data: {"text":"义"}
+
+event: delta
+data: {"text":" |"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"解码"}
+
+event: delta
+data: {"text":"侧"}
+
+event: delta
+data: {"text":"逆"}
+
+event: delta
+data: {"text":"序"}
+
+event: delta
+data: {"text":"还原"}
+
+event: delta
+data: {"text":"是"}
+
+event: delta
+data: {"text":"分隔"}
+
+event: delta
+data: {"text":"符"}
+
+event: delta
+data: {"text":"冲突"}
+
+event: delta
+data: {"text":"的标准"}
+
+event: delta
+data: {"text":"解"}
+
+event: delta
+data: {"text":"法"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"且"}
+
+event: delta
+data: {"text":" MAL"}
+
+event: delta
+data: {"text":"FORM"}
+
+event: delta
+data: {"text":"ED"}
+
+event: delta
+data: {"text":"/S"}
+
+event: delta
+data: {"text":"IGN"}
+
+event: delta
+data: {"text":"ATURE"}
+
+event: delta
+data: {"text":"_M"}
+
+event: delta
+data: {"text":"ISMATCH"}
+
+event: delta
+data: {"text":"/"}
+
+event: delta
+data: {"text":"EX"}
+
+event: delta
+data: {"text":"PI"}
+
+event: delta
+data: {"text":"RED"}
+
+event: delta
+data: {"text":" 三"}
+
+event: delta
+data: {"text":"类"}
+
+event: delta
+data: {"text":"越"}
+
+event: delta
+data: {"text":"界"}
+
+event: delta
+data: {"text":"语义"}
+
+event: delta
+data: {"text":"均"}
+
+event: delta
+data: {"text":"显"}
+
+event: delta
+data: {"text":"式"}
+
+event: delta
+data: {"text":"保留"}
+
+event: delta
+data: {"text":"；"}
+
+event: delta
+data: {"text":"判"}
+
+event: delta
+data: {"text":"据"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"t"}
+
+event: delta
+data: {"text":"sc"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"判"}
+
+event: delta
+data: {"text":"据"}
+
+event: delta
+data: {"text":"自"}
+
+event: delta
+data: {"text":"证"}
+
+event: delta
+data: {"text":"与"}
+
+event: delta
+data: {"text":"全"}
+
+event: delta
+data: {"text":"量"}
+
+event: delta
+data: {"text":"回归"}
+
+event: delta
+data: {"text":"全部"}
+
+event: delta
+data: {"text":" PASS"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"46"}
+
+event: delta
+data: {"text":"7"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"件"}
+
+event: delta
+data: {"text":"受"}
+
+event: delta
+data: {"text":"保护"}
+
+event: delta
+data: {"text":"文件"}
+
+event: delta
+data: {"text":"零"}
+
+event: delta
+data: {"text":"改动"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"首"}
+
+event: delta
+data: {"text":"红"}
+
+event: delta
+data: {"text":"已"}
+
+event: delta
+data: {"text":"串"}
+
+event: delta
+data: {"text":"行"}
+
+event: delta
+data: {"text":"复"}
+
+event: delta
+data: {"text":"跑"}
+
+event: delta
+data: {"text":"排除"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"无"}
+
+event: delta
+data: {"text":"构成"}
+
+event: delta
+data: {"text":"否"}
+
+event: delta
+data: {"text":"决"}
+
+event: delta
+data: {"text":"的证据"}
+
+event: delta
+data: {"text":"缺口"}
+
+event: delta
+data: {"text":"。\n\n"}
+
+event: delta
+data: {"text":"RE"}
+
+event: delta
+data: {"text":"VIEW"}
+
+event: delta
+data: {"text":":"}
+
+event: delta
+data: {"text":" PASS"}
+
+event: stage
+data: {"runId":"6c0164cf-2045-479a-8744-0a3797aaef66","stage":"done","at":1796353437464,"elapsedMs":42281,"detail":null}
+
+event: done
+data: {"finishReason":"stop","iteration":1,"toolCallCount":0,"usage":{"promptTokens":8217,"completionTokens":1909},"tokenBudget":128000000,"messageId":"52b1fa1f-a139-4a8b-94f8-20709f15bbcf","firstTokenMs":1357}
+

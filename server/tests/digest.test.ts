@@ -18,12 +18,14 @@ describe('digest', () => {
     expect(withVolatile).toBe(without);
   });
 
-  it('volatile 字段只在顶层剔除，嵌套对象内仍计入', () => {
+  it('volatile 字段在任意嵌套深度都不参与摘要（顶层语义不变）', () => {
     const topDropped = argsDigest({ path: 'a.txt', timeoutMs: 1000 });
+    const topWithout = argsDigest({ path: 'a.txt' });
     const nestedKept = argsDigest({ path: 'a.txt', options: { timeoutMs: 1000 } });
     const nestedOther = argsDigest({ path: 'a.txt', options: { timeoutMs: 2000 } });
+    expect(topDropped).toBe(topWithout);
+    expect(nestedKept).toBe(nestedOther);
     expect(topDropped).not.toBe(nestedKept);
-    expect(nestedKept).not.toBe(nestedOther);
   });
 
   it('语义不同的参数得到不同摘要', () => {

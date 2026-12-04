@@ -29,6 +29,7 @@ const CAPABILITY_OPTIONS = [
 ] as const;
 
 function fmtCount(n: number): string {
+  if (!Number.isFinite(n)) return '—';
   return n >= 1000 ? `${Math.round(n / 1000)}K` : new Intl.NumberFormat('zh-CN').format(n);
 }
 
@@ -107,7 +108,7 @@ function ModelCard({
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-tertiary">
           {limits.maxOutputTokens !== null && <Badge tone="muted" icon={Gauge}>输出 {fmtCount(limits.maxOutputTokens)}</Badge>}
           {limits.rateLimitRpm !== null && <Badge tone="muted">频率 {fmtCount(limits.rateLimitRpm)}/min</Badge>}
-          {limits.maxConcurrent !== null && <Badge tone="muted">并发 {limits.maxConcurrent}</Badge>}
+          {limits.maxConcurrent !== null && <Badge tone="muted">并发 {Number.isFinite(limits.maxConcurrent) ? limits.maxConcurrent : '—'}</Badge>}
         </div>
       )}
 

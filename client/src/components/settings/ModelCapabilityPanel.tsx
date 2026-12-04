@@ -32,6 +32,7 @@ const CHANNELS: { value: ChannelMode; label: string }[] = [
 ];
 
 function fmtCount(n: number): string {
+  if (!Number.isFinite(n)) return '—';
   return n >= 1000 ? `${Math.round(n / 1000)}K` : new Intl.NumberFormat('zh-CN').format(n);
 }
 

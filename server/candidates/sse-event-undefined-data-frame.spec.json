@@ -1,0 +1,14 @@
+{
+  "id": "sse-event-undefined-data-frame",
+  "title": "sendSSEEvent 传 undefined 时吐出非法 JSON 帧（data: undefined）",
+  "allowed": [
+    "src/utils/sse.ts"
+  ],
+  "judge": "tests/self-upgrade/sse-event-undefined-data-frame.test.ts",
+  "probe": "sse-event-undefined-data-frame.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "strengthens": "Act",
+  "boundary": "不改 sendSSEEvent 对外签名与 SSE 帧结构（event:/data:/空行）；只要求 data 段始终是合法 JSON（undefined 载荷写 null 或省略该行），不引入新的导出"
+}

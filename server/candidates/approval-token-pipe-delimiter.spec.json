@@ -1,0 +1,14 @@
+{
+  "id": "approval-token-pipe-delimiter",
+  "title": "审批护 Token 绑定字段含竖线被误判为 MALFORMED",
+  "allowed": [
+    "src/utils/hmac.ts"
+  ],
+  "judge": "tests/self-upgrade/approval-token-pipe-delimiter.test.ts",
+  "probe": "approval-token-pipe-delimiter.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "strengthens": "Act",
+  "boundary": "不改 issueApprovalToken/verifyApprovalToken 对外签名与 t_ 前缀 token 结构，不改签名算法与 TTL 语义；只要求绑定字段含 '|' 时 issue→verify 仍判 ok"
+}

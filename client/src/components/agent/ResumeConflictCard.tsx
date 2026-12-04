@@ -54,7 +54,7 @@ export function ResumeConflictCard() {
       <ul className="mt-1 space-y-0.5 font-mono text-[11px] text-text-secondary">
         {conflict.conflicts.map((item) => (
           <li key={`${item.path}-${item.step}`} className="truncate">
-            {item.path} · 期望 {item.expectedSha256.slice(0, 8)} · 实际 {(item.actualSha256 ?? '缺失').slice(0, 8)} · 第 {item.step ?? '—'} 步
+            {item.path} · 期望 {(item.expectedSha256 ?? '缺失').slice(0, 8)} · 实际 {(item.actualSha256 ?? '缺失').slice(0, 8)} · 第 {item.step ?? '—'} 步
           </li>
         ))}
       </ul>

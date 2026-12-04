@@ -13,6 +13,7 @@ import type { ChannelRouter } from '../services/agent/channel-router.service.js'
 import type { RecoveryService } from '../services/recovery.service.js';
 import { generateRecoveryCode, recoveryCodeHash } from '../services/recovery.service.js';
 import { sha256Hex } from '../utils/hash.js';
+import { assertSessionOwned } from '../services/memory/session-access.js';
 import { exportFilename, renderSessionMarkdown } from '../services/export/markdown-export.service.js';
 import {
   CreateSessionSchema,
@@ -115,14 +116,9 @@ export class SessionsController {
     res.json({ recoveryCode, expiresNote: '旧恢复码已立即失效' });
   }
 
-  /** AUDIT-018：会话绑定了设备令牌哈希时，必须同源设备才能访问；历史空哈希（早于设备绑定机制）放行。 */
+  /** AUDIT-018 / D22：会话必须绑定设备令牌且同源设备才能访问；空哈希需恢复码认领。 */
   private assertOwned(session: SessionRow, req: Request): void {
-    if (!session.device_token_hash) return;
-    const deviceHeader = req.header('X-Device-Token');
-    const deviceTokenHash = deviceHeader ? sha256Hex(deviceHeader) : null;
-    if (deviceTokenHash !== session.device_token_hash) {
-      throw new AppError('SESSION_ACCESS_DENIED', '无权访问该会话', 403);
-    }
+    assertSessionOwned(session, req);
   }
 
   detail(req: Request, res: Response): void {
@@ -224,12 +220,14 @@ export class SessionsController {
     const filename = exportFilename(session);
     // RFC 5987 双份文件名：ASCII 回退 + UTF-8 编码，防止中文标题乱码/注入。
     const asciiFallback = filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+    // RFC 5987 ext-value：encodeURIComponent 不转义 ' ( ) * !，其中 ' 是分隔符，必须补转义。
+    const rfc5987 = encodeURIComponent(filename).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
     res
       .status(200)
       .setHeader('Content-Type', 'text/markdown; charset=utf-8')
       .setHeader(
         'Content-Disposition',
-        `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+        `attachment; filename="${asciiFallback}"; filename*=UTF-8''${rfc5987}`,
       )
       .send(doc);
   }

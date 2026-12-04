@@ -78,6 +78,15 @@ export class RsiBridgeService {
     this.rsiDir = path.join(this.dbDir, 'rsi');
   }
 
+  /** C3：查某次 judge run 的跨代四态判决（供单调门两阶段对账）。无记录返回 null。 */
+  verdictForRun(judgeRunId: number): 'improved' | 'not_improved' | 'undecidable' | 'refused' | null {
+    const row = this.deps.db.get<{ verdict: string }>(
+      `SELECT verdict FROM policy_rsi_runs WHERE judge_run_id = ? ORDER BY created_at DESC LIMIT 1`,
+      [judgeRunId],
+    );
+    return (row?.verdict as 'improved' | 'not_improved' | 'undecidable' | 'refused' | null) ?? null;
+  }
+
   /**
    * 主入口：对当前 run 做跨代对比。
    *

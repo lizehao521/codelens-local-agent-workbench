@@ -242,7 +242,7 @@ export function RsiIterationGate(): React.ReactElement {
                     </tbody>
                   </table>
                   <div className="mt-1 text-[11px] text-text-tertiary">
-                    置信度 {rec.result.confidence.toFixed(2)}
+                    置信度 {Number.isFinite(rec.result.confidence) ? rec.result.confidence.toFixed(2) : '—'}
                     {rec.at ? `｜${rec.at.slice(0, 19).replace('T', ' ')}` : ''}
                     {rec.version ? `｜版本 ${rec.version}` : ''}
                   </div>

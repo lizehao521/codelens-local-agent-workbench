@@ -401,7 +401,7 @@ describe('api.ts 映射层（C7 / AC-07）', () => {
     vi.stubGlobal('fetch', fetchSpy);
     const result = await getRsiRules();
     expect(result).toEqual(rules);
-    expect(fetchSpy).toHaveBeenCalledWith('/api/v1/rsi/rules', { cache: 'no-store' });
+    expect(fetchSpy).toHaveBeenCalledWith('/api/v1/rsi/rules', { cache: 'no-store', signal: expect.anything() }); // D7：全站 fetch 统一带超时信号
   });
 
   it('契约 version 升版时仍透传，不静默退回旧兜底（形状校验不锁版本串）', async () => {

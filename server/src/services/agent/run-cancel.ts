@@ -10,7 +10,13 @@
  * 无法区分，于是所有出口都会退化成同一种文案。
  */
 
-export type RunCancelReason = 'abort' | 'shutdown';
+export type RunCancelReason = 'abort' | 'shutdown' | 'superseded';
+
+/** AbortSignal.reason 里可识别的业务原因（registry.abort(reason) 写入）。 */
+function reasonFromSignal(source: AbortSignal, fallback: RunCancelReason): RunCancelReason {
+  const reason = (source as AbortSignal & { reason?: unknown }).reason;
+  return reason === 'superseded' || reason === 'shutdown' || reason === 'abort' ? reason : fallback;
+}
 
 export class RunCancellation {
   private readonly controller = new AbortController();
@@ -37,11 +43,11 @@ export class RunCancellation {
   link(source: AbortSignal | null | undefined, reason: RunCancelReason): this {
     if (!source) return this;
     if (source.aborted) {
-      this.cancel(reason);
+      this.cancel(reasonFromSignal(source, reason));
       return this;
     }
     const handler = (): void => {
-      this.cancel(reason);
+      this.cancel(reasonFromSignal(source, reason));
     };
     source.addEventListener('abort', handler, { once: true });
     this.unlink.push(() => source.removeEventListener('abort', handler));
@@ -65,5 +71,7 @@ export class RunCancellation {
 
 /** 给用户看的取消文案：按 reason 区分，不把用户主动中止说成“错误”。 */
 export function describeCancel(reason: RunCancelReason | null): string {
-  return reason === 'shutdown' ? '服务正在关闭，任务已取消' : '任务已被用户中止';
+  if (reason === 'shutdown') return '服务正在关闭，任务已取消';
+  if (reason === 'superseded') return '任务已被新的请求取代（同一会话同时只允许一个任务）';
+  return '任务已被用户中止';
 }

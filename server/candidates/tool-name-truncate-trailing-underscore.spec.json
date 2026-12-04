@@ -1,0 +1,13 @@
+{
+  "id": "tool-name-truncate-trailing-underscore",
+  "title": "线名截断到 64 字节后末尾留下下划线，破坏「边界修剪」不变式",
+  "allowed": [
+    "src/utils/tool-name.ts"
+  ],
+  "judge": "tests/self-upgrade/tool-name-truncate-trailing-underscore.test.ts",
+  "probe": "tool-name-truncate-trailing-underscore.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改 64 字节上限、不放开字符集、不改点位点号双轨约定"
+}

@@ -5,7 +5,7 @@ import { z } from 'zod';
 export const CreateSessionSchema = z.object({
   provider: z.string().min(1).max(64),
   model: z.string().min(1).max(128),
-  title: z.string().max(200).optional(),
+  title: z.string().trim().min(1).max(200).optional(),
 });
 
 export const RecoverSessionSchema = z.object({
@@ -17,7 +17,7 @@ export const RecoverSessionSchema = z.object({
 
 export const PatchSessionSchema = z
   .object({
-    title: z.string().min(1).max(200).optional(),
+    title: z.string().trim().min(1).max(200).optional(),
     provider: z.string().min(1).max(64).optional(),
     model: z.string().min(1).max(128).optional(),
   })

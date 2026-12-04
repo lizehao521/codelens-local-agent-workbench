@@ -28,10 +28,23 @@ export interface PolicyVersionView {
   current: boolean;
   lessonCount: number;
   diff: ReturnType<typeof diffPolicyVersions>;
+  /** P3：π′ 独立评估细判（无记录则缺省——冷启动/未开启影子评估）。 */
+  heldout?: {
+    verdict: 'accept' | 'reject' | 'undecidable';
+    reason: string;
+    scoreDelta: number | null;
+  };
 }
 
 export class PolicyController {
-  constructor(private readonly policy: UpdateService) {}
+  constructor(
+    private readonly policy: UpdateService,
+    /** P3：细判观测面（HeldoutService.findForVersion）；未注入则响应不带 heldout 字段。 */
+    private readonly heldout?: {
+      findForVersion(version: number): { verdict: 'accept' | 'reject' | 'undecidable'; reason: string; scores: { base: Record<string, number>; candidate: Record<string, number> } | null } | undefined;
+      isDegraded?(): boolean;
+    },
+  ) {}
 
   /**
    * GET /api/v1/policy/versions?limit=20
@@ -69,6 +82,10 @@ export class PolicyController {
       .reverse()
       .map((entry) => {
         const prev = entry.parentVersion !== null ? byVersion.get(entry.parentVersion) : undefined;
+        const held = this.heldout?.findForVersion(entry.version);
+        const scoreDelta = held?.scores
+          ? Object.keys(held.scores.candidate).reduce((a, k) => a + (held.scores!.candidate[k] ?? 0) - (held.scores!.base[k] ?? 0), 0)
+          : null;
         return {
           version: entry.version,
           parentVersion: entry.parentVersion,
@@ -77,10 +94,12 @@ export class PolicyController {
           current: entry.version === currentVersion,
           lessonCount: entry.policy.lessons.length,
           diff: diffPolicyVersions(prev?.policy ?? null, entry.policy),
+          ...(held ? { heldout: { verdict: held.verdict, reason: held.reason, scoreDelta } } : {}),
         };
       });
 
-    res.json({ versions: views, currentVersion, total: parsed.length });
+    const degraded = this.heldout?.isDegraded?.() ?? false;
+    res.json({ versions: views, currentVersion, total: parsed.length, ...(degraded ? { heldoutDegraded: true } : {}) });
   }
 
   /**

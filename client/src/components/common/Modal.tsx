@@ -47,14 +47,21 @@ export function Modal({ open, onClose, title, children, maxWidth = 480, footer }
     return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [open, onClose]);
 
-  // 打开时聚焦面板内首个可聚焦元素
+  // 打开时聚焦面板内首个可聚焦元素；关闭/卸载时把焦点归还打开前的触发元素（WAI-ARIA dialog 模式）。
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!open || !panelRef.current) return;
+    const previous = document.activeElement;
+    restoreFocusRef.current = previous instanceof HTMLElement ? previous : null;
     const timer = setTimeout(() => {
       const nodes = panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
       nodes?.[0]?.focus();
     }, 0);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      const target = restoreFocusRef.current;
+      if (target && target.isConnected) target.focus();
+    };
   }, [open]);
 
   if (!open) return null;

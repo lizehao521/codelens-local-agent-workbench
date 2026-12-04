@@ -34,6 +34,7 @@ import { RsiReflectionController } from './controllers/rsi-reflection.controller
 import { ApprovalService } from './services/agent/approval.service.js';
 import { FallbackBudgetService } from './services/agent/fallback-budget.service.js';
 import { TrialHealthService } from './services/agent/trial-health.service.js';
+import { startDbMaintenance } from './services/maintenance/db-maintenance.service.js';
 import { resolveApprovalSecret } from './utils/approval-secret.js';
 import { setApprovalSecret } from './utils/hmac.js';
 import { RecoveryService } from './services/recovery.service.js';
@@ -49,7 +50,7 @@ import { McpController } from './controllers/mcp.controller.js';
 import { ProvidersController } from './controllers/providers.controller.js';
 import { HealthController } from './controllers/health.controller.js';
 import { SandboxPermissionsController } from './controllers/sandbox-permissions.controller.js';
-import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js';
+import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js'; import { createMonotonicApplyHookFromJudgeRepo } from './services/governance/monotonic-gate.js'; import { createHeldoutShadow } from './services/governance/heldout-executor.js';
 import { CapabilityRegistryService } from './services/capability/capability-registry.service.js';
 import { CapabilitiesController } from './controllers/capabilities.controller.js';
 import { TraceService } from './services/observability/trace.service.js';
@@ -61,7 +62,7 @@ import { SkillsController } from './controllers/skills.controller.js';
 import { CheckpointService } from './services/tx/checkpoint.service.js';
 import { CheckpointsController } from './controllers/checkpoints.controller.js';
 import { ReviewService } from './services/agent/review.service.js';
-import { RunStateService } from './services/agent/run-state.service.js'; import { reapStaleRunningRuns } from './services/agent/stale-run-reaper.js';
+import { RunStateService } from './services/agent/run-state.service.js';
 import { RunResumeService } from './services/agent/run-resume.service.js';
 import { SandboxGrantService } from './services/tools/sandbox-grant.service.js';
 import { SandboxGrantsController } from './controllers/sandbox-grants.controller.js';
@@ -273,15 +274,11 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   const traceService = new TraceService({ db, enabled: observabilityEnabled });
   // 独立复核：不可逆调用同步等结论，可逆调用并行回填；每次调用记录真实 token/耗时。
   const reviewService = new ReviewService(db, { timeoutMs: 15_000 });
-  // 保留策略：每次 run 收尾后按 20 run / 200 MB 淘汰最老的正文（pinned 永不淘汰）。
-  const retention = {
-    maxRuns: config.checkpointMaxRuns,
-    maxBytes: config.checkpointRetentionMb * 1024 * 1024,
-  };
+  // D33：数据保留 + WAL checkpoint + freelist 空间回收（文件库才需要；内存库跳过）。
+  startDbMaintenance(db, dbPath !== ':memory:', config.retentionDays, config.dbMaintenanceIntervalHours);
   // RunState：run 级结构化状态 + 模板化汇报卡（默认仅实质变化时出）。
-  const runStateService = new RunStateService(db, { everyRun: config.runReportEvery }); reapStaleRunningRuns(db);
+  const runStateService = new RunStateService(db, { everyRun: config.runReportEvery });
   // 证据链保留策略在 run 收尾后异步执行；保留配置到 runtime 上供后续 endpoint 调用。
-  void retention;
   // 试用锁定：无 BYOK Key 的请求固定走服务端上游（默认 NVIDIA；TRIAL_BASE_URL 非空则走自建网关）。
   // 自建网关只作为可配置项存在，源码不写死地址；未配置时该上游不参与任何路径。
   const trialLock =
@@ -304,6 +301,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   // 启动自检异步跑，不阻断 listen；测试环境不发出网请求。
   // R4：真实最小生成探测（max_tokens=1），失败只 warn；结果缓存 5 分钟。
   if (config.nodeEnv !== 'test' && trialLock) void trialHealth.checkOnce();
+  const heldout = createHeldoutShadow(db as never, policy, adapter); // P1-6/P2：影子评估（HELDOUT_SHADOW=1 开启，默认关零行为）
 
   const loop = new AgentLoopService({
     sessions,
@@ -325,6 +323,8 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     // 强化内核闭环：π（版本化策略）+ Judge（产 r）+ Update（r → π'）。
     policy,
     judge,
+    // R6/B1/C3：单调门真实注入（observe 默认；enforce=投毒隔离 + 跨代两阶段对账）。
+    monotonicGate: createMonotonicApplyHookFromJudgeRepo(policy, judge.repository, { rsi, heldout }), // P2-3：细判 reject → 回滚 π′
     // RSI 旁路对账（L1 机械桥）：消费同一批 verdicts，生成跨代四态 verdict；
     // 双轨并存，不阻断现有闭环。内存库时 rsi=undefined，loop 跳过。
     rsi,
@@ -361,7 +361,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
       baseUrl: trialLock.baseUrl ?? null,
       health: trialHealth.get(),
     };
-  });
+  }, sessions); // X2：会话归属校验
   const sessionsController = new SessionsController(
     sessions,
     messages,
@@ -405,7 +405,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   const healthController = new HealthController(db, mcpManager, config.sandboxRoot, config.agentDbPath);
   const sandboxPermissionsController = new SandboxPermissionsController(sandboxPermissions);
   const judgeController = new JudgeController(judge, policy);
-  const policyController = new PolicyController(policy);
+  const policyController = new PolicyController(policy, heldout); // P3：细判观测面
   // RSI 自我迭代视图：依赖 db —— 看板读数（overview）要查会话/判决/代际对比。
   const rsiController = new RsiController(db);
   const rsiApplyController = new RsiApplyController(db);
@@ -457,12 +457,12 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     wired: { skills: true, observability: true, checkpoint: true },
   });
   const capabilitiesController = new CapabilitiesController(capabilityRegistry);
-  const tracesController = new TracesController(traceService);
+  const tracesController = new TracesController(traceService, sessions);
   const skillsController = new SkillsController(skillLibrary);
-  const checkpointsController = new CheckpointsController(checkpointService);
+  const checkpointsController = new CheckpointsController(checkpointService, sessions);
   const sandboxGrantsController = new SandboxGrantsController(sandboxGrants);
   const runResumeService = new RunResumeService(runStateService, checkpointService);
-  const runsController = new RunsController(runStateService, checkpointService, runResumeService);
+  const runsController = new RunsController(runStateService, checkpointService, runResumeService, sessions);
 
   let closed = false;
   return {

@@ -1,0 +1,13 @@
+{
+  "id": "web-search-rss-cdata-snippet",
+  "title": "RSS 摘要被 CDATA 包裹时整段吞成空串",
+  "allowed": [
+    "src/tools/builtin/web-search.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/web-search-rss-cdata-snippet.test.ts",
+  "probe": "web-search-rss-cdata-snippet.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改解析接口与 5 条上限，不引入新依赖，不动网络请求"
+}

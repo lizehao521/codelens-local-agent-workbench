@@ -19,6 +19,7 @@ describe('d', () => {
   it('a', () => { expect(1).toBe(1); });
   it('b', () => { expect(1).toBe(1); });
   it('c', () => { expect(1).toBe(1); });
+  it('rejects', () => { expect(1).not.toBe(2); });
   ${extra}
 });
 `;

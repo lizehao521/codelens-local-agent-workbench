@@ -43,6 +43,8 @@ export function RunStageBanner({ onAbort }: { onAbort: () => void }) {
   if (!streaming) return null;
 
   const current: Stage = stage?.stage ?? 'connecting';
+  // 后端阶段枚举可能先行演进（新增值先于前端发版）——未知阶段给兜底文案，不允许静默空白。
+  const label = STAGE_LABEL[current] ?? '处理中…';
   const elapsedSec = acceptedAt ? Math.max(0, Math.floor((now - acceptedAt) / 1000)) : 0;
   const slow = elapsedSec >= SLOW_UPSTREAM_SECONDS && WAITING_STAGES.includes(current);
   const failed = current === 'upstream_error' || current === 'upstream_timeout';
@@ -64,7 +66,7 @@ export function RunStageBanner({ onAbort }: { onAbort: () => void }) {
         aria-live="polite"
         className={cn('min-w-0 truncate text-xs', failed ? 'text-danger' : 'text-text-secondary')}
       >
-        {slow ? `上游响应较慢（${STAGE_LABEL[current]}）` : STAGE_LABEL[current]}
+        {slow ? `上游响应较慢（${label}）` : label}
       </span>
 
       <span

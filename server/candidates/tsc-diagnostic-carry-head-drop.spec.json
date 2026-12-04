@@ -1,0 +1,13 @@
+{
+  "id": "tsc-diagnostic-carry-head-drop",
+  "title": "超长 tsc 诊断行被截掉定位头，计数漏报",
+  "allowed": [
+    "src/tools/builtin/type-check.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/tsc-diagnostic-carry-head-drop.test.ts",
+  "probe": "tsc-diagnostic-carry-head-drop.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不动 tsc 调用与错误码口径，只修截断后仍能识别诊断行"
+}

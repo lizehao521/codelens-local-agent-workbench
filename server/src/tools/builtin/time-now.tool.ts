@@ -29,6 +29,16 @@ export const timeNowTool: ToolDefinition = {
   maxResultChars: 2000,
   enabled: () => true,
   handler: async (args) => {
+    const allowedKeys = new Set(['format', 'timezone', 'offsetDays', 'from']);
+    for (const key of Object.keys(args)) {
+      if (!allowedKeys.has(key)) {
+        return {
+          ok: false,
+          summary: `不支持的参数：${key}`,
+          error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `不支持的参数：${key}` },
+        };
+      }
+    }
     const zone = String(args.timezone ?? 'local').trim();
     if (zone !== 'local' && zone.toUpperCase() !== 'UTC' && zone.toUpperCase() !== 'GMT') {
       return {
@@ -60,7 +70,19 @@ export const timeNowTool: ToolDefinition = {
           error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: 'offsetDays 必须是数字' },
         };
       }
-      date = new Date(date.getTime() + days * 86400000);
+      const shifted = new Date(date.getTime() + days * 86400000);
+      if (Number.isNaN(shifted.getTime())) {
+        return {
+          ok: false,
+          summary: '偏移后超出合法时间范围',
+          error: {
+            code: 'TOOL_INVALID_ARGS',
+            kind: 'invalid_args',
+            message: 'offsetDays 叠加后超出合法时间范围',
+          },
+        };
+      }
+      date = shifted;
     }
 
     const tokens = {

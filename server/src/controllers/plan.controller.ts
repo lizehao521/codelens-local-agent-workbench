@@ -5,8 +5,8 @@ import { z } from 'zod';
 import type { Request, Response } from 'express';
 
 import { AppError } from '../utils/errors.js';
-import { sha256Hex } from '../utils/hash.js';
 import type { SessionRepository, SessionRow } from '../services/memory/session.repository.js';
+import { assertSessionOwned } from '../services/memory/session-access.js';
 import { PlanService, PlanInvalidTransitionError } from '../services/plan/plan.service.js';
 import type { PlanStatus } from '../repositories/plan.repository.js';
 import {
@@ -28,12 +28,9 @@ export class PlanController {
     private readonly plans: PlanService,
   ) {}
 
-  /** 归属校验：会话未绑定设备 token 时放行；否则比对请求头哈希。 */
+  /** 归属校验：空哈希需恢复码认领（D22），其余与 SessionsController 同源。 */
   private assertOwned(session: SessionRow, req: Request): void {
-    if (!session.device_token_hash) return;
-    const token = req.header('X-Device-Token');
-    if (token && sha256Hex(token) === session.device_token_hash) return;
-    throw new AppError('SESSION_ACCESS_DENIED', 'device token mismatch', 403);
+    assertSessionOwned(session, req);
   }
 
   /** 加载并校验会话归属，返回会话行。 */

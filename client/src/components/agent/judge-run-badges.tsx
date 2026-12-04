@@ -11,6 +11,8 @@ import { CircleCheckBig, CircleX, HelpCircle } from 'lucide-react';
 import type { JudgeRunVerdict, JudgeVerdictStatus } from '../../services/api';
 
 export function pct(n: number): string {
+  // 判决统计缺省/异常时可能传 NaN/Infinity——不得把 'NaN%'/'Infinity%' 泄漏到 UI。
+  if (!Number.isFinite(n)) return '—';
   return `${Math.round(n * 100)}%`;
 }
 

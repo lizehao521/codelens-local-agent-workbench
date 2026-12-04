@@ -259,8 +259,8 @@ class Parser {
       return fn.fn(args);
     }
 
-    // Constant?
-    const constant = CONSTANTS[word.toLowerCase()];
+    // Base 10 only: in non-decimal bases e/pi are digits, parsed like "1e" below.
+    const constant = this.base === 10 ? CONSTANTS[word.toLowerCase()] : undefined;
     if (constant !== undefined) return constant;
 
     // Number literal in the requested base

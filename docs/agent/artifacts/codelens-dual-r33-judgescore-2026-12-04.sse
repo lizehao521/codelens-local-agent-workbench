@@ -1,0 +1,1092 @@
+event: stage
+data: {"runId":"a220892c-1b37-4387-aa29-9277d0b28010","stage":"connecting","at":1796392731310,"elapsedMs":0,"detail":null}
+
+event: meta
+data: {"sessionId":"348590a3-35c8-48ff-9420-cda3c7f5da22","messageId":"d04e6bd0-8d5c-45a8-8cd1-d49e00ba07a5","provider":"custom","model":"group/group","channel":"native","degraded":false,"degradedReason":null,"iteration":1,"contextWindow":128000,"tokenBudget":128000000,"estimatedPromptTokens":0,"toolCount":28,"switchedFrom":null,"switchReason":null}
+
+event: stage
+data: {"runId":"a220892c-1b37-4387-aa29-9277d0b28010","stage":"upstream_first_byte","at":1796392732581,"elapsedMs":1271,"detail":null}
+
+event: stage
+data: {"runId":"a220892c-1b37-4387-aa29-9277d0b28010","stage":"reasoning","at":1796392732582,"elapsedMs":1272,"detail":null}
+
+event: reasoning
+data: {"text":"用户"}
+
+event: reasoning
+data: {"text":"要求"}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"读"}
+
+event: reasoning
+data: {"text":"复核"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"不"}
+
+event: reasoning
+data: {"text":"调"}
+
+event: reasoning
+data: {"text":"工具"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"议题"}
+
+event: reasoning
+data: {"text":"是"}
+
+event: reasoning
+data: {"text":" judge"}
+
+event: reasoning
+data: {"text":"-panel"}
+
+event: reasoning
+data: {"text":"-score"}
+
+event: reasoning
+data: {"text":"-n"}
+
+event: reasoning
+data: {"text":"an"}
+
+event: reasoning
+data: {"text":" 已"}
+
+event: reasoning
+data: {"text":"落地"}
+
+event: reasoning
+data: {"text":" v"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"67"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"我"}
+
+event: reasoning
+data: {"text":"需要"}
+
+event: reasoning
+data: {"text":"判断"}
+
+event: reasoning
+data: {"text":"这个"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"方案"}
+
+event: reasoning
+data: {"text":"是否"}
+
+event: reasoning
+data: {"text":"合理"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"内容"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"判决"}
+
+event: reasoning
+data: {"text":"面板"}
+
+event: reasoning
+data: {"text":"得分"}
+
+event: reasoning
+data: {"text":"展示"}
+
+event: reasoning
+data: {"text":"直接"}
+
+event: reasoning
+data: {"text":" ("}
+
+event: reasoning
+data: {"text":"r"}
+
+event: reasoning
+data: {"text":".score"}
+
+event: reasoning
+data: {"text":" *"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"100"}
+
+event: reasoning
+data: {"text":")."}
+
+event: reasoning
+data: {"text":"toFixed"}
+
+event: reasoning
+data: {"text":"("}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":")，"}
+
+event: reasoning
+data: {"text":"score"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"运"}
+
+event: reasoning
+data: {"text":"行"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"缺"}
+
+event: reasoning
+data: {"text":"省"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":" NaN"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"泄"}
+
+event: reasoning
+data: {"text":"漏"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"是"}
+
+event: reasoning
+data: {"text":" Number"}
+
+event: reasoning
+data: {"text":".is"}
+
+event: reasoning
+data: {"text":"Finite"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"缺"}
+
+event: reasoning
+data: {"text":"省"}
+
+event: reasoning
+data: {"text":"显示"}
+
+event: reasoning
+data: {"text":"「"}
+
+event: reasoning
+data: {"text":"—"}
+
+event: reasoning
+data: {"text":"」"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"检查"}
+
+event: reasoning
+data: {"text":"逻辑"}
+
+event: reasoning
+data: {"text":"：\n"}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" Number"}
+
+event: reasoning
+data: {"text":".is"}
+
+event: reasoning
+data: {"text":"Finite"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"能"}
+
+event: reasoning
+data: {"text":"捕获"}
+
+event: reasoning
+data: {"text":" NaN"}
+
+event: reasoning
+data: {"text":" 和"}
+
+event: reasoning
+data: {"text":" Infinity"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"正确"}
+
+event: reasoning
+data: {"text":"覆盖"}
+
+event: reasoning
+data: {"text":"缺"}
+
+event: reasoning
+data: {"text":"省"}
+
+event: reasoning
+data: {"text":"场景"}
+
+event: reasoning
+data: {"text":"。\n"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" 正"}
+
+event: reasoning
+data: {"text":"常"}
+
+event: reasoning
+data: {"text":"得分"}
+
+event: reasoning
+data: {"text":"展示"}
+
+event: reasoning
+data: {"text":"不变"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"符合"}
+
+event: reasoning
+data: {"text":"最小"}
+
+event: reasoning
+data: {"text":"改动"}
+
+event: reasoning
+data: {"text":"原则"}
+
+event: reasoning
+data: {"text":"。\n"}
+
+event: reasoning
+data: {"text":"3"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"确认"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"渲染"}
+
+event: reasoning
+data: {"text":"文本"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":" NaN"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"。\n"}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"验"}
+
+event: reasoning
+data: {"text":"证"}
+
+event: reasoning
+data: {"text":"完整"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"判"}
+
+event: reasoning
+data: {"text":"据"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"43"}
+
+event: reasoning
+data: {"text":" 文"}
+
+event: reasoning
+data: {"text":"件"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"260"}
+
+event: reasoning
+data: {"text":" 用"}
+
+event: reasoning
+data: {"text":"例"}
+
+event: reasoning
+data: {"text":"过"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"build"}
+
+event: reasoning
+data: {"text":" 通过"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"这与"}
+
+event: reasoning
+data: {"text":"之前"}
+
+event: reasoning
+data: {"text":"类似"}
+
+event: reasoning
+data: {"text":"议题"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"如"}
+
+event: reasoning
+data: {"text":" tool"}
+
+event: reasoning
+data: {"text":"-name"}
+
+event: reasoning
+data: {"text":"-tr"}
+
+event: reasoning
+data: {"text":"uncate"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"json"}
+
+event: reasoning
+data: {"text":"-re"}
+
+event: reasoning
+data: {"text":"pair"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"的"}
+
+event: reasoning
+data: {"text":"复核"}
+
+event: reasoning
+data: {"text":"模式"}
+
+event: reasoning
+data: {"text":"一致"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"方案"}
+
+event: reasoning
+data: {"text":"合理"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"Number"}
+
+event: reasoning
+data: {"text":".is"}
+
+event: reasoning
+data: {"text":"Finite"}
+
+event: reasoning
+data: {"text":"(N"}
+
+event: reasoning
+data: {"text":"aN"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" ==="}
+
+event: reasoning
+data: {"text":" false"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"Number"}
+
+event: reasoning
+data: {"text":".is"}
+
+event: reasoning
+data: {"text":"Finite"}
+
+event: reasoning
+data: {"text":"(undefined"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" ==="}
+
+event: reasoning
+data: {"text":" false"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"undefined"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"传入"}
+
+event: reasoning
+data: {"text":" Number"}
+
+event: reasoning
+data: {"text":".is"}
+
+event: reasoning
+data: {"text":"Finite"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"不会"}
+
+event: reasoning
+data: {"text":"先"}
+
+event: reasoning
+data: {"text":"转"}
+
+event: reasoning
+data: {"text":"数字"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"直接"}
+
+event: reasoning
+data: {"text":" false"}
+
+event: reasoning
+data: {"text":"），"}
+
+event: reasoning
+data: {"text":"score"}
+
+event: reasoning
+data: {"text":" 为"}
+
+event: reasoning
+data: {"text":" null"}
+
+event: reasoning
+data: {"text":" 时"}
+
+event: reasoning
+data: {"text":" Number"}
+
+event: reasoning
+data: {"text":".is"}
+
+event: reasoning
+data: {"text":"Finite"}
+
+event: reasoning
+data: {"text":"(null"}
+
+event: reasoning
+data: {"text":")"}
+
+event: reasoning
+data: {"text":" ==="}
+
+event: reasoning
+data: {"text":" false"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"所以"}
+
+event: reasoning
+data: {"text":"缺"}
+
+event: reasoning
+data: {"text":"省"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"异常"}
+
+event: reasoning
+data: {"text":"都会"}
+
+event: reasoning
+data: {"text":"显示"}
+
+event: reasoning
+data: {"text":"「"}
+
+event: reasoning
+data: {"text":"—"}
+
+event: reasoning
+data: {"text":"」。"}
+
+event: reasoning
+data: {"text":"正常"}
+
+event: reasoning
+data: {"text":"数字"}
+
+event: reasoning
+data: {"text":"如"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"85"}
+
+event: reasoning
+data: {"text":" →"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"85"}
+
+event: reasoning
+data: {"text":" 不"}
+
+event: reasoning
+data: {"text":"变"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"发现问题"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"回答"}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"前面"}
+
+event: reasoning
+data: {"text":"最多"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"句"}
+
+event: reasoning
+data: {"text":"理由"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: delta
+data: {"text":"修复"}
+
+event: delta
+data: {"text":"方案"}
+
+event: delta
+data: {"text":"正确"}
+
+event: delta
+data: {"text":"："}
+
+event: delta
+data: {"text":"Number"}
+
+event: delta
+data: {"text":".is"}
+
+event: delta
+data: {"text":"Finite"}
+
+event: delta
+data: {"text":" 对"}
+
+event: delta
+data: {"text":" undefined"}
+
+event: delta
+data: {"text":"/null"}
+
+event: delta
+data: {"text":"/"}
+
+event: delta
+data: {"text":"NaN"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"均"}
+
+event: delta
+data: {"text":"返回"}
+
+event: delta
+data: {"text":" false"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"守"}
+
+event: delta
+data: {"text":"卫"}
+
+event: delta
+data: {"text":"能"}
+
+event: delta
+data: {"text":"覆盖"}
+
+event: delta
+data: {"text":"旧"}
+
+event: delta
+data: {"text":"数据"}
+
+event: delta
+data: {"text":"缺"}
+
+event: delta
+data: {"text":"省"}
+
+event: delta
+data: {"text":"与"}
+
+event: delta
+data: {"text":"异常"}
+
+event: delta
+data: {"text":"行的"}
+
+event: delta
+data: {"text":"全部"}
+
+event: delta
+data: {"text":"泄漏"}
+
+event: delta
+data: {"text":"路径"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"且"}
+
+event: delta
+data: {"text":"不影响"}
+
+event: delta
+data: {"text":"正常"}
+
+event: delta
+data: {"text":"数值"}
+
+event: delta
+data: {"text":"展示"}
+
+event: delta
+data: {"text":"。"}
+
+event: delta
+data: {"text":"验证"}
+
+event: delta
+data: {"text":"链"}
+
+event: delta
+data: {"text":"完整"}
+
+event: delta
+data: {"text":"（"}
+
+event: delta
+data: {"text":"基"}
+
+event: delta
+data: {"text":"线"}
+
+event: delta
+data: {"text":"红"}
+
+event: delta
+data: {"text":"确认"}
+
+event: delta
+data: {"text":"渲染"}
+
+event: delta
+data: {"text":"文本"}
+
+event: delta
+data: {"text":"含"}
+
+event: delta
+data: {"text":" NaN"}
+
+event: delta
+data: {"text":" →"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"修复"}
+
+event: delta
+data: {"text":"后"}
+
+event: delta
+data: {"text":"判"}
+
+event: delta
+data: {"text":"据"}
+
+event: delta
+data: {"text":"绿"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"client"}
+
+event: delta
+data: {"text":" 全"}
+
+event: delta
+data: {"text":"量"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"260"}
+
+event: delta
+data: {"text":" 用"}
+
+event: delta
+data: {"text":"例"}
+
+event: delta
+data: {"text":"过"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"build"}
+
+event: delta
+data: {"text":" 通过"}
+
+event: delta
+data: {"text":"），"}
+
+event: delta
+data: {"text":"与"}
+
+event: delta
+data: {"text":" v"}
+
+event: delta
+data: {"text":"2"}
+
+event: delta
+data: {"text":"."}
+
+event: delta
+data: {"text":"67"}
+
+event: delta
+data: {"text":"."}
+
+event: delta
+data: {"text":"0"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"落"}
+
+event: delta
+data: {"text":"地"}
+
+event: delta
+data: {"text":"描述"}
+
+event: delta
+data: {"text":"一致"}
+
+event: delta
+data: {"text":"。\n\n"}
+
+event: delta
+data: {"text":"RE"}
+
+event: delta
+data: {"text":"VIEW"}
+
+event: delta
+data: {"text":": PASS"}
+
+event: stage
+data: {"runId":"a220892c-1b37-4387-aa29-9277d0b28010","stage":"done","at":1796392739341,"elapsedMs":8031,"detail":null}
+
+event: done
+data: {"finishReason":"stop","iteration":1,"toolCallCount":0,"usage":{"promptTokens":8158,"completionTokens":364},"tokenBudget":128000000,"messageId":"da7de6ff-d11a-4781-9e3e-e8bc8ddb41fc","firstTokenMs":1269}
+

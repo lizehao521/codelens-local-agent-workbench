@@ -23,6 +23,8 @@ export interface FakeStep {
   hang?: boolean;
   /** R3: accept the request but never even send response headers（模拟上游长尾无响应）。 */
   stall?: boolean;
+  /** D7: 延迟该步响应（ms），用于「上游返回前删除会话」等竞态测试。 */
+  delayMs?: number;
   /** 测试用量覆盖：默认 tool 轮 120/30、文本轮 160/12。 */
   usage?: { prompt_tokens: number; completion_tokens: number; total_tokens?: number };
 }
@@ -182,6 +184,16 @@ export class FakeLlm {
       // R3 长尾场景：请求已收到，但连响应头都不回——调用方应靠早事件而不是静默等待。
       return;
     }
+    if (step.delayMs && step.delayMs > 0) {
+      setTimeout(() => this.writeStream(res, step), step.delayMs);
+      return;
+    }
+    this.writeStream(res, step);
+  }
+
+  private writeStream(res: http.ServerResponse, step: FakeStep): void {
+    // 延迟期间客户端可能已断开（D7 删除会话/中止流）；此时写入会触发 socket 错误。
+    if (res.destroyed || res.writableEnded) return;
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache',

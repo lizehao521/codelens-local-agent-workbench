@@ -14,7 +14,8 @@ import { RotateCcw, GitBranch } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { cn } from '../../lib/cn';
 import { useAsyncData } from '../../hooks/useAsyncData';
-import { getPolicyVersions, rollbackPolicy, type PolicyVersionView } from '../../services/api';
+import { getPolicyVersions, rollbackPolicy, isRollbackJudgment, type PolicyVersionView } from '../../services/api';
+import { heldoutPresentation, formatScoreDelta } from '../../lib/policy-heldout';
 import { useUiStore } from '../../stores/uiStore';
 
 function fmtTime(ms: number): string {
@@ -33,13 +34,17 @@ export function PolicyVersionsModal({ open, onClose }: { open: boolean; onClose:
 
   const confirmRollback = async (version: number) => {
     setBusy(true);
+    // 回滚前当前版号：用于区分「追加了新版本」与「幂等回滚未产生新版本」。
+    // 不能用 result.currentVersion === result.rolledBackTo 判断——追加时新版本号必然不等于目标版号，
+    // 旧判断会把正常回滚误报成「内容与当前版一致，未产生新版本」。
+    const beforeVersion = data?.currentVersion;
     try {
       const result = await rollbackPolicy(version);
+      const appended = typeof beforeVersion === 'number' && result.currentVersion !== beforeVersion;
       pushToast({
-        message:
-          result.currentVersion === result.rolledBackTo
-            ? `已回滚到 v${version}`
-            : `已回滚到 v${version}（内容与当前版一致，未产生新版本）`,
+        message: appended
+          ? `已回滚到 v${version}（追加为 v${result.currentVersion}）`
+          : `已回滚到 v${version}（内容与当前版一致，未产生新版本）`,
         variant: 'success',
       });
       setPending(null);
@@ -57,6 +62,11 @@ export function PolicyVersionsModal({ open, onClose }: { open: boolean; onClose:
         <p className="text-[11px] text-text-tertiary">
           历史 append-only：回滚 = 追加一个内容等于目标版的新版本，可再回滚回来。经验的产生只能由 Judge 判决驱动，不提供手工写入。
         </p>
+        {data?.heldoutDegraded && (
+          <p className="rounded-sm bg-bg-tertiary px-2 py-1 text-[11px] text-warning">
+            ⚠ π′ 细判评估器近期待定率偏高，已降级为纯观测（不再回滚）——请检查探针上游/评估器（A.4）。
+          </p>
+        )}
         {loading && <p className="py-6 text-center text-xs text-text-tertiary">加载中…</p>}
         {error && <p className="py-6 text-center text-xs text-danger">{error}</p>}
         {data && (data.versions ?? []).length === 0 && (
@@ -150,11 +160,23 @@ function VersionRow({
         </div>
       </div>
 
+      {isRollbackJudgment(item.sourceJudgment) && (
+        <span className="mr-1 rounded-sm bg-bg-tertiary px-1 text-[10px] text-text-secondary">回滚</span>
+      )}
       {item.sourceJudgment && (
         <p className="mt-1 truncate text-[10px] text-text-tertiary" title={item.sourceJudgment}>
           来源：{item.sourceJudgment}
         </p>
       )}
+      {item.heldout && (() => {
+        const view = heldoutPresentation(item.heldout.verdict);
+        return (
+          <p className="mt-1 truncate text-[10px]" title={item.heldout.reason}>
+            <span className={`rounded-sm bg-bg-tertiary px-1 ${view.className}`}>{view.label}</span>
+            <span className="ml-1 text-text-tertiary">分差 {formatScoreDelta(item.heldout.scoreDelta)} · {item.heldout.reason}</span>
+          </p>
+        );
+      })()}
 
       <div className="mt-1 flex flex-col gap-0.5 text-[10px]">
         {!hasDiff && <span className="text-text-tertiary">内容无变化（同内容重写 / 幂等回滚）</span>}

@@ -11,7 +11,7 @@
  *   3. 都没有（或文件损坏）→ 生成 32 字节随机 hex，0600 落盘。
  */
 
-import { randomBytes } from 'node:crypto';
+import { hkdfSync, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -28,11 +28,30 @@ export interface ResolvedApprovalSecret {
 
 const MIN_LENGTH = 32;
 const FILE_NAME = 'approval-secret.key';
+/** env 弱密钥的确定性扩展参数：同一 env 值恒派生同一密钥，跨重启验签仍一致。 */
+const ENV_KDF_SALT = 'codelens.approval-secret.env.v1';
+const ENV_KDF_INFO = 'approval-secret-min-length';
+
+/**
+ * 把长度不达标的 env 密钥确定性扩展为 32 字节 hex（64 字符）。
+ * 与落盘路径共用 MIN_LENGTH 口径：短密钥不直接当密钥用，避免审批 HMAC 可被离线爆破。
+ */
+function expandShortEnvSecret(shortSecret: string): string {
+  const derived = hkdfSync(
+    'sha256',
+    Buffer.from(shortSecret, 'utf8'),
+    Buffer.from(ENV_KDF_SALT, 'utf8'),
+    Buffer.from(ENV_KDF_INFO, 'utf8'),
+    MIN_LENGTH,
+  );
+  return Buffer.from(derived).toString('hex');
+}
 
 export function resolveApprovalSecret(envSecret: string, dataDir: string): ResolvedApprovalSecret {
   const fromEnv = (envSecret ?? '').trim();
   if (fromEnv.length > 0) {
-    return { value: fromEnv, source: 'env', path: null, created: false };
+    const value = fromEnv.length >= MIN_LENGTH ? fromEnv : expandShortEnvSecret(fromEnv);
+    return { value, source: 'env', path: null, created: false };
   }
 
   const file = path.join(dataDir, FILE_NAME);

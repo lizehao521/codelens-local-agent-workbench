@@ -54,6 +54,14 @@ const PROBE_FILE = 'health-probe';
 function doProbe(sandboxRoot: string): boolean {
   if (!sandboxRoot) return false;
   try {
+    // 根必须**已经存在**且是目录：探针要证明的是「既有的工作区挂载可写」，
+    // 而不是「这一带磁盘允许创建目录」。缺了这道校验，对不存在的根往下
+    // mkdirSync(probeDir, { recursive: true }) 会把整条路径建出来，随后的
+    // writeFileSync 必然成功，于是「根不存在」被误报成「可写」，
+    // 还在磁盘上留下一串凭空创建的目录（连祖先目录都会被凭空造出来）。
+    // 根不是目录（文件、损坏的挂载点）同样不算可写。
+    if (!existsSync(sandboxRoot)) return false;
+    if (!statSync(sandboxRoot).isDirectory()) return false;
     const probeDir = path.join(sandboxRoot, PROBE_DIR);
     if (!existsSync(probeDir)) mkdirSync(probeDir, { recursive: true });
     else if (!statSync(probeDir).isDirectory()) return false;

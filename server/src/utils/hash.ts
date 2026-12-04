@@ -24,6 +24,11 @@ export function newUuid(): string {
 export function safeEqualHex(a: string, b: string): boolean {
   const left = Buffer.from(a, 'utf8');
   const right = Buffer.from(b, 'utf8');
+  // Fail-closed: an empty token must never be treated as a match, even empty-vs-empty.
+  if (left.length === 0 || right.length === 0) {
+    timingSafeEqual(left, left);
+    return false;
+  }
   if (left.length !== right.length) {
     timingSafeEqual(left, left);
     return false;

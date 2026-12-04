@@ -22,7 +22,7 @@ export function ToastContainer() {
       aria-live="polite"
     >
       {toasts.map((toast) => {
-        const { icon: Icon, className } = VARIANT_CONFIG[toast.variant];
+        const { icon: Icon, className } = VARIANT_CONFIG[toast.variant] ?? VARIANT_CONFIG.info;
         return (
           <div
             key={toast.id}

@@ -40,9 +40,45 @@ export function parseBingRss(xml: string, limit = 5): SearchResult[] {
 function pick(raw: string, tag: string): string {
   const m = raw.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
   if (!m) return '';
-  // 先解实体再去标签：RSS 里的摘要常写成 `&lt;b&gt;关键词&lt;/b&gt;`，
-  // 顺序反了会把实体解码出来的标签当正文留下来（实测踩过）。
-  return decodeEntities(m[1]!).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return normalizeText(m[1]!).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * 把 `<![CDATA[ ... ]]>` 段单独摘出来处理：段内是**字面文本**，
+ * 若整段丢给「去标签」的正则，`<[^>]+>` 会把 `<![CDATA[正文]]>` 当成一个标签
+ * 整段删掉，摘要直接变空串（实测踩过）。这里逐段保留其正文，只去包裹。
+ */
+function normalizeText(input: string): string {
+  const cdata = /<!\[CDATA\[([\s\S]*?)\]\]>/g;
+  let out = '';
+  let last = 0;
+  for (let m = cdata.exec(input); m; m = cdata.exec(input)) {
+    out += stripPlain(input.slice(last, m.index));
+    out += stripCdata(m[1]!);
+    last = m.index + m[0].length;
+  }
+  return out + stripPlain(input.slice(last));
+}
+
+/**
+ * 非 CDATA 段：先解实体再去标签。RSS 里的摘要常写成 `&lt;b&gt;关键词&lt;/b&gt;`，
+ * 顺序反了会把实体解码出来的标签当正文留下来（实测踩过）。
+ * 同时清掉不配对的 CDATA 包裹符，避免残缺片段漏进摘要。
+ */
+function stripPlain(s: string): string {
+  return decodeEntities(s)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/<!\[CDATA\[/g, ' ')
+    .replace(/\]\]>/g, ' ');
+}
+
+/**
+ * CDATA 段：顺序与普通段相反 —— 先剥字面标签再解实体。
+ * 段内的 `<b>` 是正文里的真实标签，该去掉；而 `&lt;b&gt;` 是字面量，
+ * 反过来做就会被误删成空串。
+ */
+function stripCdata(s: string): string {
+  return decodeEntities(s.replace(/<[^>]+>/g, ' '));
 }
 
 function decodeEntities(s: string): string {
@@ -99,7 +135,10 @@ export const webSearchTool: ToolDefinition = {
     const url = `https://www.bing.com/search?q=${encodeURIComponent(query)}&format=rss&mkt=en-US&setlang=en&cc=US`;
 
     try {
-      const res = await undiciFetch(url, {
+      // 运行时再取 fetch：Node 内置的 globalThis.fetch 就是 undici 实现、同样吃 dispatcher，
+      // 走动态引用能让宿主/测试替换 fetch 时被观测到（静态绑定的 undiciFetch 会绕过它）。
+      const fetchImpl = ((globalThis as { fetch?: typeof undiciFetch }).fetch ?? undiciFetch);
+      const res = await fetchImpl(url, {
         dispatcher: dispatcher(),
         headers: { 'User-Agent': 'Mozilla/5.0 (compatible; CodeLens-Agent/1.0)', Accept: 'application/rss+xml,text/xml' },
         signal: AbortSignal.timeout(20_000),

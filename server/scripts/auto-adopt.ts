@@ -28,6 +28,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkDomain } from '../src/services/rsi/change-domain.js';
 import { appendExemplar, appendRejection } from './lib/agent-feedback.js';
+import { argsConsistencyCheck, probeCallsTarget } from './lib/probe-target.js';
+export { argsConsistencyCheck, probeCallsTarget };
 
 const SERVER = fileURLToPath(new URL('..', import.meta.url));
 const ROOT = path.resolve(SERVER, '..');
@@ -148,10 +150,11 @@ export function probeFixHint(pc: { reason: string; kind?: string }): string {
   }
 }
 
-export function probeCheck(probeFile: string, mode?: AdoptMode): { ok: boolean; reason: string; kind?: string } {
+
+export function probeCheck(probeFile: string, mode?: AdoptMode, targetSrc?: string): { ok: boolean; reason: string; kind?: string } {
   const src = readFileSync(probeFile, 'utf8');
-  if (!/handler\s*!?\s*\(/.test(src)) {
-    return { ok: false, reason: '探针里没有真的调用 handler（不许写一个假的 reachedBehavior）' };
+  if (!/handler\s*!?\s*\(/.test(src) && !probeCallsTarget(src, targetSrc)) {
+    return { ok: false, reason: '探针里没有真的调用 handler（既无 handler(，也未调用靶子导出的函数）；不许写一个假的 reachedBehavior' };
   }
   if (!src.includes('PROBE_RESULT=')) {
     return { ok: false, reason: '探针没有按约定输出 PROBE_RESULT' };
@@ -214,114 +217,7 @@ export function probeCheck(probeFile: string, mode?: AdoptMode): { ok: boolean; 
 }
 
 /**
- * A2.6 探针/判据参数一致性。
- *
- * 探针闸（A2.5）只证明「出题人会合法调用某个工具」，但没证明它调用的
- * **就是判据测的那件事**：理论上可以拿一组简单参数让探针跑通，判据却在测
- * 另一条路径。判据与探针必须共享同一套调用口径，探针才算有效证据。
- *
- * 比对「工具变量名 + 第一个参数对象的键集合」，不比值：
- * 判据测超时会用 timeoutMs:1000，探针用 5000 是合理的，值不同不该被拒。
- * 但键集合不同（比如判据全用 args、探针把整条命令行塞进 command）说明
- * 两边不是同一种调用方式，必须拒收。
- */
-interface CallSite {
-  tool: string;
-  keys: string[];
-}
 
-/** 从 `X.handler!(...)` 的起始位置扫出第一个对象字面量（平衡括号，跳过字符串）。 */
-function firstArgObject(src: string, from: number): string | null {
-  const open = src.indexOf('{', from);
-  if (open < 0) return null;
-  let depth = 0;
-  let quote = '';
-  for (let i = open; i < src.length; i++) {
-    const ch = src[i];
-    if (quote) {
-      if (ch === '\\') {
-        i++;
-        continue;
-      }
-      if (ch === quote) quote = '';
-      continue;
-    }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      quote = ch;
-      continue;
-    }
-    if (ch === '{') depth++;
-    else if (ch === '}') {
-      depth--;
-      if (depth === 0) return src.slice(open + 1, i);
-    }
-  }
-  return null;
-}
-
-function callSites(src: string): CallSite[] {
-  const out: CallSite[] = [];
-  for (const m of src.matchAll(/([A-Za-z_$][\w$]*)!?\.handler\s*!?\s*\(/g)) {
-    const from = (m.index ?? 0) + m[0]!.length;
-    const body = firstArgObject(src, from);
-    if (body === null) continue;
-    const keys = [...body.matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*:/g)]
-      .map((x) => x[1] ?? '')
-      .filter(Boolean);
-    out.push({ tool: m[1] ?? '', keys: [...new Set(keys)].sort() });
-  }
-  return out;
-}
-
-export function argsConsistencyCheck(candidateSrc: string, probeSrc: string): { ok: boolean; reason: string } {
-  const c = callSites(candidateSrc);
-  const p = callSites(probeSrc);
-  if (c.length === 0) {
-    return { ok: false, reason: '判据里没有可比对的字面量参数 —— 请把传给 handler 的参数写成对象字面量' };
-  }
-  if (p.length === 0) {
-    return { ok: false, reason: '探针里没有可比对的字面量参数' };
-  }
-  const sig = (x: CallSite): string => `${x.tool}(${x.keys.join(',')})`;
-  const cSigs = new Set(c.map(sig));
-  const matched = p.find((x) => cSigs.has(sig(x)));
-  if (matched) return { ok: true, reason: `A2.6 参数口径一致（${sig(matched)}）` };
-
-  // 部分一致：同一工具、共享 ≥2 个键、但两边**各有独有键** → 测的是同一工具的不同分支。
-  //
-  // 为什么需要这条：有些缺陷本身就是「某条分支被错误拒绝」（例如 inputSchema 不声明
-  // recursive，于是 delete + recursive 必然被拒）。这类题的探针**不可能**合法走那条分支，
-  // 只能走同工具的其它分支（create）来证明「出题人知道入参形状」。
-  // 要求完全一致会把这类真缺陷全部拒掉（实测踩在 fs-write-delete-recursive-missing-schema 上）。
-  //
-  // 为什么不会放过「编造参数」：探针里多出来的键若不在 inputSchema 里，
-  // A2 编译闸的 excess property check 会直接报错，走不到这里。
-  // 而「漏必需参数」的情况（探针键集合是判据的子集）**不满足双向独有**，仍然被拒。
-  const partial = p.find((px) =>
-    c.some((cx) => {
-      if (px.tool !== cx.tool) return false;
-      const shared = px.keys.filter((k) => cx.keys.includes(k)).length;
-      const probeOnly = px.keys.some((k) => !cx.keys.includes(k));
-      const judgeOnly = cx.keys.some((k) => !px.keys.includes(k));
-      return shared >= 2 && probeOnly && judgeOnly;
-    }),
-  );
-  if (partial) {
-    const cx = c.find((x) => x.tool === partial.tool && x.keys.filter((k) => partial.keys.includes(k)).length >= 2);
-    const shared = cx ? cx.keys.filter((k) => partial.keys.includes(k)) : [];
-    return {
-      ok: true,
-      reason: `A2.6 参数口径部分一致（同一工具 ${partial.tool}，共享 ${shared.join(',')}；探针与判据各测不同分支）`,
-    };
-  }
-
-  return {
-    ok: false,
-    reason: `探针与判据的调用口径不一致：判据 ${c.map(sig).join(' / ')}；探针 ${p.map(sig).join(' / ')}`,
-  };
-}
-
-/**
  * 逐条取判据的通过/失败（vitest --reporter=json）。
  *
  * 为什么需要逐条：`judgeBaselineVerdict` 只看整体（有红且有几条绿就算真红）。
@@ -622,8 +518,10 @@ function main(): void {
       continue;
     }
 
-    // A2.5 探针：出题人先证明自己会合法调用靶子
-    const pc = probeCheck(probeFile, spec.mode);
+    // A2.5 探针：出题人先证明自己会合法调用靶子。targetSrc 必须是**靶子**源码（allowed），
+    // 不是判据候选——判据只 import 靶子、不含 export，用它判「探针是否调用靶子导出」会恒 false。
+    const targetSrc = (spec.allowed ?? []).map((f) => readFileSync(path.join(SERVER, f), 'utf8')).join('\n');
+    const pc = probeCheck(probeFile, spec.mode, targetSrc);
     if (!pc.ok) {
       console.log(`  ✗ A2.5 ${pc.reason}`);
       appendRejection({
@@ -638,7 +536,7 @@ function main(): void {
     console.log(`  · ${pc.reason}`);
 
     // A2.6 探针必须与判据测的是同一套调用口径
-    const ac = argsConsistencyCheck(candidateSource(candidateFile), readFileSync(probeFile, 'utf8'));
+    const ac = argsConsistencyCheck(candidateSource(candidateFile), readFileSync(probeFile, 'utf8'), targetSrc);
     if (!ac.ok) {
       console.log(`  ✗ A2.6 ${ac.reason}`);
       continue;
@@ -688,6 +586,7 @@ function main(): void {
     const j = JSON.parse(readFileSync(TASKS, 'utf8')) as { tasks: Record<string, unknown>[] };
     j.tasks.push({
       ...spec,
+      strengthens: (spec as { strengthens?: string }).strengthens ?? 'Act',
       status: 'pending',
       adoptedAt: new Date().toISOString(),
       adoptedBy: 'auto-adopt',

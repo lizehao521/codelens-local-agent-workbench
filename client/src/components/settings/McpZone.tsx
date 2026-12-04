@@ -146,7 +146,7 @@ export function McpZone() {
 
       <ul className="space-y-2">
         {servers.map((server) => {
-          const meta = STATUS_META[server.status];
+          const meta = STATUS_META[server.status] ?? { label: server.status, className: 'text-text-tertiary' };
           const busy = busyId === server.id;
           return (
             <li key={server.id} className="rounded-md border border-border-subtle bg-bg-primary p-2.5">

@@ -10,9 +10,12 @@
 
 import { Router } from 'express';
 import type { PluginsController } from '../controllers/plugins.controller.js';
+import { managementGuard } from '../middlewares/management-guard.js';
 
 export function createPluginsRoutes(deps: { plugins: PluginsController }): Router {
   const router = Router();
+  // 管理面：插件安装/导入会注入前端脚本与配置（D27）。
+  router.use(managementGuard());
   router.get('/', (req, res) => deps.plugins.list(req, res));
   router.post('/', (req, res) => deps.plugins.create(req, res));
   router.post('/import', (req, res) => deps.plugins.importJson(req, res));

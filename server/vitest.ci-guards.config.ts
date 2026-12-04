@@ -49,6 +49,26 @@ export default defineConfig({
       'candidates/a15-budget-guard.guard.candidate.ts',
       // A-16 输出续写维修判据（用户授权改 src 三处：schema 容器上限/预算自适应不降档/agent-loop 截断续写）
       'candidates/a16-output-continuation.guard.candidate.ts',
+      // A-17 空正文续写判据（reasoning 烧光致正文空时走纯放大重跑、不落空锚点）
+      'candidates/a17-empty-text-continuation.guard.candidate.ts',
+      // A-121 单调接受护栏落地判据（最高授权 promote：src 正式模块 + CI；纯函数可选 gate）
+      'candidates/a121-monotonic-accept.guard.candidate.ts',
+      // A-13 架构分层骨架落地判据（最高授权 promote：orchestration + resource-memory 双模块 + CI）
+      'candidates/a13-architecture.guard.candidate.ts',
+      // A-52 native 工具能力链判据（cached/supported/unsupported 分支口径 + 降级措辞反向护栏）
+      'candidates/a52-native-tools-capability.guard.candidate.ts',
+      // A-53 收敛误杀判据（分段续读算进展：签名纳入 argsDigest）
+      'candidates/a53-convergence-arg-progress.guard.candidate.ts',
+      // A-121/A-13 真实调用点接线判据（单调门 + DAG/资源装配层）
+      'candidates/a121-a13-wiring.guard.candidate.ts',
+      // C3 跨代两阶段对账（π' 先采纳、跨代判决 not_improved/refused → 回滚）
+      'candidates/c3-crossgen-rollback.guard.candidate.ts',
+      // P1 π' 独立评估观测阶段（heldout 打分器/落库/fail-open，最高授权 promote）
+      'candidates/heldout-shadow.guard.candidate.ts',
+      // P2 π' 独立评估拦截阶段（钉住版本探针执行器 + heldout reject → 回滚）
+      'candidates/heldout-p2-intercept.guard.candidate.ts',
+      // G1/G2/G3：A.4 窗口率降级 + 有 key 探针口映射 + 探针轮换
+      'candidates/heldout-g1-g3.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

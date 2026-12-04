@@ -30,18 +30,20 @@ interface WarningToastItemProps {
 }
 
 function WarningToastItem({ warning, onDismiss }: WarningToastItemProps) {
-  const [, setIsHovered] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const { icon: _Icon } = VARIANT_CONFIG[warning.variant];
 
   useEffect(() => {
+    // 悬停暂停：指针在 toast 上时不推进自动消失计时（离开后重新计 5s）。
+    if (isHovered) return;
     const timer = setTimeout(() => {
       setIsVisible(false);
       setTimeout(() => onDismiss(warning.id), 300);
     }, 5000);
 
     return () => clearTimeout(timer);
-  }, [warning.id, onDismiss]);
+  }, [warning.id, onDismiss, isHovered]);
 
   if (!isVisible) return null;
 

@@ -25,22 +25,29 @@ export function ToolCallDiff({ items }: { items: NonNullable<EffectPreview['diff
               <span className="text-danger">-{item.removed}</span>
             </div>
             <pre className="mt-0.5 max-h-56 overflow-auto whitespace-pre-wrap break-all rounded bg-bg-tertiary p-1.5 font-mono text-[11px] leading-4">
-              {item.preview.split('\n').map((line, index) => (
-                <div
-                  key={index}
-                  className={
-                    line.startsWith('+')
-                      ? 'text-success'
-                      : line.startsWith('-')
-                        ? 'text-danger'
-                        : line.startsWith('@@')
+              {item.preview.split('\n').map((line, index) => {
+                // 文件头 +++/--- 不是增删行——先判头部，避免把整文件误读成新增/删除。
+                const isFileHeader = line.startsWith('+++') || line.startsWith('---');
+                const isHunkHeader = line.startsWith('@@');
+                return (
+                  <div
+                    key={index}
+                    className={
+                      isFileHeader
+                        ? 'text-text-tertiary'
+                        : isHunkHeader
                           ? 'text-accent'
-                          : 'text-text-secondary'
-                  }
-                >
-                  {line || ' '}
-                </div>
-              ))}
+                          : line.startsWith('+')
+                            ? 'text-success'
+                            : line.startsWith('-')
+                              ? 'text-danger'
+                              : 'text-text-secondary'
+                    }
+                  >
+                    {line || ' '}
+                  </div>
+                );
+              })}
             </pre>
           </div>
         ))}

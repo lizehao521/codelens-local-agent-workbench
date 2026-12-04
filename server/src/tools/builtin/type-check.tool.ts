@@ -67,7 +67,10 @@ export class DiagnosticCollector {
     // 最后一段可能被切在行中间，留给下一块。
     this.carry = lines.pop() ?? '';
     // 防御：单个「行」异常长（无换行的大型垃圾输出）时不让 carry 无限增长。
-    if (this.carry.length > 8192) this.carry = this.carry.slice(-8192);
+    // 必须保留**行首**而不是行尾：tsc 诊断的定位头 `file(line,col): error TSxxxx:`
+    // 在行首，切掉行首会让 DIAG_RE 的 `^(.+?)\(` 整行失配、total 少报为 0
+    // （旧实现 `slice(-8192)` 正是这个错）。只丢行中段，定位头与计数都还在。
+    if (this.carry.length > 8192) this.carry = this.carry.slice(0, 8192);
     for (const line of lines) this.consume(line);
   }
 
@@ -141,6 +144,19 @@ export const typeCheckTool: ToolDefinition = {
   maxResultChars: 4000,
   enabled: () => true,
   handler: async (args, ctx): Promise<ToolOutcome> => {
+    // ⓪ 形状校验：schema 声明 additionalProperties:false，未知参数（如把 fs.check 的
+    //    path/file 顺手传进来）必须当场拒绝，否则会带着错参数跑一次完整 tsc 并报「干净」。
+    const allowedKeys = new Set(['root', 'timeoutMs', 'maxErrors']);
+    for (const key of Object.keys(args)) {
+      if (!allowedKeys.has(key)) {
+        return {
+          ok: false,
+          summary: `不支持的参数：${key}`,
+          error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `不支持的参数：${key}` },
+        };
+      }
+    }
+
     const timeoutMs = Math.min(Math.max(Number(args.timeoutMs ?? 120000), 5000), 300000);
     const maxErrors = Math.min(Math.max(Number(args.maxErrors ?? 20), 1), 50);
 

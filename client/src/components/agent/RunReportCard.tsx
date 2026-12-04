@@ -23,6 +23,8 @@ const OUTCOME_COPY: Record<RunOutcome, { label: string; tone: string }> = {
 };
 
 function fmt(n: number): string {
+  // token 统计异常（NaN/Infinity/负数）时不得把非数字字面泄漏到 UI（与 lib fmtTokens 口径一致）。
+  if (!Number.isFinite(n) || n < 0) return '0';
   return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 }
 

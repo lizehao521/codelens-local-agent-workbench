@@ -108,8 +108,14 @@ export const fsListTool: ToolDefinition = {
             type: s.isDirectory() ? 'dir' : s.isFile() ? 'file' : 'other',
             sizeBytes: s.isFile() ? s.size : null,
           });
-          if (s.isDirectory() && args.recursive === true && depth < 6) {
-            queue.push({ dir: abs, prefix: name, depth: depth + 1 });
+          if (s.isDirectory() && args.recursive === true) {
+            if (depth < 6) {
+              queue.push({ dir: abs, prefix: name, depth: depth + 1 });
+            } else {
+              // 达到递归深度硬上限，更深目录无法展开：必须显式标记结果不完整，
+              // 否则深层条目被静默丢弃，调用方会误以为列表完整（complete=true）。
+              complete = false;
+            }
           }
         } catch {
           entries.push({ name, type: 'other', sizeBytes: null });

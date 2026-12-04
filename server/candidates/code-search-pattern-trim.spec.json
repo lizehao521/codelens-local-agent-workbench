@@ -1,0 +1,13 @@
+{
+  "id": "code-search-pattern-trim",
+  "title": "code.search 检索前 trim 掉 pattern 空白",
+  "allowed": [
+    "src/tools/builtin/code-search.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/code-search-pattern-trim.test.ts",
+  "probe": "code-search-pattern-trim.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不动 regex/glob/maxResults 语义与遍历逻辑"
+}

@@ -39,7 +39,8 @@ export class ApiError extends Error {
   }
 }
 
-const SECRET_KEY_RE = /(api[_-]?key|token|secret|password|authorization)/i;
+// D6：与服务端 C1 清单对齐（补 credential/passwd/private_key）。
+const SECRET_KEY_RE = /(api[_-]?key|token|secret|password|passwd|authorization|credential|private[_-]?key)/i;
 
 /**
  * 递归打码疑似密钥字段：字段名匹配 apiKey/token/secret/password/authorization 时值置为脱敏占位。
@@ -48,7 +49,7 @@ const SECRET_KEY_RE = /(api[_-]?key|token|secret|password|authorization)/i;
 export function redactSecrets<T>(value: T): T {
   if (typeof value === 'string') {
     return value.replace(
-      /(api[_-]?key|secret|token|password|authorization)\s*[:=]\s*\S+/gi,
+      /(api[_-]?key|secret|token|password|passwd|authorization|credential|private[_-]?key)\s*[:=]\s*\S+/gi,
       '$1: ***REDACTED***',
     ) as unknown as T;
   }
@@ -87,19 +88,23 @@ export async function parseErrorResponse(res: Response): Promise<ApiError> {
   }
 }
 
-export async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}${path}`);
+/** D5：fetch 无超时会让 UI 在挂起请求上永久等待；统一 60s 上限（导出类慢请求可按需外提）。 */
+export const REQUEST_TIMEOUT_MS = 60_000;
+
+export async function get<T>(path: string, opts?: { timeoutMs?: number }): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, { signal: AbortSignal.timeout(opts?.timeoutMs ?? REQUEST_TIMEOUT_MS) });
   if (!res.ok) throw await parseErrorResponse(res);
   return (await res.json()) as T;
 }
 
-export async function send<T>(path: string, body?: unknown, method = 'POST', deviceToken?: string | null): Promise<T> {
+export async function send<T>(path: string, body?: unknown, method = 'POST', deviceToken?: string | null, opts?: { timeoutMs?: number }): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (deviceToken) headers['X-Device-Token'] = deviceToken;
   const res = await fetch(`${BASE}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(opts?.timeoutMs ?? REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) throw await parseErrorResponse(res);
   return (await res.json()) as T;

@@ -1,0 +1,13 @@
+{
+  "id": "text-diff-large-identical-false",
+  "title": "大文本自我对比报成全新改写（相同内容也不算一致）",
+  "allowed": [
+    "src/tools/builtin/text-diff.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/text-diff-large-identical-false.test.ts",
+  "probe": "text-diff-large-identical-false.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改 LCS 复杂度与大输入降级策略，只要求相同输入判一致"
+}

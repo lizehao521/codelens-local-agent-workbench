@@ -228,10 +228,11 @@ export class ToolExecutor {
     const requiredPasses = approvalMode === 'two_step' ? TWO_STEP_PASSES : 1;
     // R6 审批语义：`soft` 表示「可逆，默认放行 + 事后审结果」，不再前置打断；
     // 只有不可逆的 hard/two_step 才走前置审批（审后果预览）。
-    const mustChallenge =
-      (approvalMode === 'hard' || approvalMode === 'two_step') &&
-      (approvalMode === 'two_step' ||
-        !this.deps.approvals.hasSessionGrant(sessionId, toolCall.tool_name, item.digest));
+    // D28：MCP 的 readOnly 声明只是建议 —— 首次调用仍要人审（会话级 sentinel '*'）。
+    const firstUse = definition.requiresFirstUseApproval === true &&
+      !this.deps.approvals.hasSessionGrant(sessionId, toolCall.tool_name, '*');
+    const mustChallenge = firstUse || ((approvalMode === 'hard' || approvalMode === 'two_step') &&
+      (approvalMode === 'two_step' || !this.deps.approvals.hasSessionGrant(sessionId, toolCall.tool_name, item.digest)));
     // E：可逆写入的第二次起沿用本 run 内同目录同操作的上一次授权。
     // 不可逆 / 敏感路径 / 越界目录在 keyFor 里直接返回 null（红线，永不去重）。
     const dedupEligible =
@@ -311,6 +312,8 @@ export class ToolExecutor {
           // Not the last confirmation yet: go back and ask again. Executing here
           // would make the second step decorative.
           if (pass < requiredPasses) continue;
+          // D28：首次人审通过后，本会话后续调用按 soft 放行。
+          this.deps.approvals.addSessionGrant?.(sessionId, toolCall.tool_name, '*');
           // 首次授权成功后登记，供本 run 后续同类可逆写入沿用。
           // revised_direct 携带的是「改过参数」的新授权，不当作同操作登记。
           if (
@@ -657,7 +660,7 @@ export class ToolExecutor {
     // 结构化 payload 与全量序列化，因此可以按语义取字段，而不是只能对一串 JSON
     // 做字符前缀裁剪。审计链（sha256 / bytes / artifact）仍以全量 serialized 为准。
     const observation = renderToolObservation({
-      toolName: toolCall.tool_name,
+      toolName: toolCall.tool_name, source: definition.source,
       summary: outcome.summary,
       data: outcome.data,
       serialized,

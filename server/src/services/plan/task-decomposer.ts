@@ -6,6 +6,7 @@
  * （客观签名 + 目标文件 + 验收判据 + 禁读码铁律），外层调度器用
  * unitToPrompt 序列化后逐个回丢给 CodeLens 执行（单文件 + 首动作 fs.write）。
  */
+import { assertDAG } from '../governance/orchestration-gate.js';
 
 export type UnitStatus = 'pending' | 'ready' | 'running' | 'done' | 'failed' | 'skipped';
 export type AcceptanceKind = 'tsc' | 'vitest' | 'ratchet' | 'diff-check' | 'signature' | 'file-exists';
@@ -73,35 +74,22 @@ function inInclude(path: string, include: string[]): boolean {
   });
 }
 
-/** Kahn 拓扑排序，返回按依赖优先（被依赖者在前）的稳定序列；有环抛错。 */
+/**
+ * Kahn 拓扑排序，返回按依赖优先（被依赖者在前）的稳定序列；有环抛错。
+ *
+ * A-13 接线（D-52）：排序内核委托给 governance/orchestration.topoSortDAG —— 
+ * 同一份 Kahn + 重复边去重 + 环检测逻辑，编排层不再自持第二份实现。
+ * depsOf(k) 是「k 依赖谁」，topoSortDAG 吃的是 [u,v] 表示 u→v，故边方向为 [dep, k]。
+ * 保持既有对外契约：环时抛 DecomposeError（不改变测试断言）。
+ */
 function topoOrder(nodes: string[], depsOf: (k: string) => string[]): string[] {
-  const indeg = new Map<string, number>();
-  const out = new Map<string, string[]>();
-  for (const k of nodes) {
-    indeg.set(k, 0);
-    out.set(k, []);
+  const edges: [string, string][] = [];
+  for (const k of nodes) for (const dep of depsOf(k)) if (nodes.includes(dep)) edges.push([dep, k]);
+  try {
+    return assertDAG(nodes, edges);
+  } catch {
+    throw new DecomposeError('cycle detected');
   }
-  for (const k of nodes) {
-    for (const dep of depsOf(k)) {
-      if (!indeg.has(dep)) continue;
-      indeg.set(k, (indeg.get(k) ?? 0) + 1);
-      out.get(dep)!.push(k);
-    }
-  }
-  // 初始入度为 0 的节点按给定顺序入队，保证确定性。
-  const queue = nodes.filter((k) => indeg.get(k) === 0);
-  const order: string[] = [];
-  while (queue.length) {
-    const k = queue.shift()!;
-    order.push(k);
-    for (const next of out.get(k) ?? []) {
-      const d = (indeg.get(next) ?? 0) - 1;
-      indeg.set(next, d);
-      if (d === 0) queue.push(next);
-    }
-  }
-  if (order.length !== nodes.length) throw new DecomposeError('cycle detected');
-  return order;
 }
 
 /**

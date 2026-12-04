@@ -1,0 +1,2918 @@
+event: stage
+data: {"runId":"df93b164-f86c-4339-9a67-9cb6e3647efa","stage":"connecting","at":1796387685011,"elapsedMs":0,"detail":null}
+
+event: meta
+data: {"sessionId":"96d4ad7e-2838-4939-a0bf-fb02d94ba57c","messageId":"3cc9b896-bc3c-4fa7-be16-2aa28864aa54","provider":"custom","model":"group/group","channel":"native","degraded":false,"degradedReason":null,"iteration":1,"contextWindow":128000,"tokenBudget":128000000,"estimatedPromptTokens":0,"toolCount":28,"switchedFrom":null,"switchReason":null}
+
+event: stage
+data: {"runId":"df93b164-f86c-4339-9a67-9cb6e3647efa","stage":"upstream_first_byte","at":1796387686912,"elapsedMs":1901,"detail":null}
+
+event: stage
+data: {"runId":"df93b164-f86c-4339-9a67-9cb6e3647efa","stage":"reasoning","at":1796387686913,"elapsedMs":1902,"detail":null}
+
+event: reasoning
+data: {"text":"用户"}
+
+event: reasoning
+data: {"text":"要求"}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"读"}
+
+event: reasoning
+data: {"text":"复核"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"不"}
+
+event: reasoning
+data: {"text":"调"}
+
+event: reasoning
+data: {"text":"工具"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"这是一个"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"栈"}
+
+event: reasoning
+data: {"text":"前端"}
+
+event: reasoning
+data: {"text":"题"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"的"}
+
+event: reasoning
+data: {"text":"审查"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"议题"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"modal"}
+
+event: reasoning
+data: {"text":"-focus"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"restore"}
+
+event: reasoning
+data: {"text":" 已"}
+
+event: reasoning
+data: {"text":"落地"}
+
+event: reasoning
+data: {"text":" v"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"58"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"缺陷"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"Modal"}
+
+event: reasoning
+data: {"text":" 关"}
+
+event: reasoning
+data: {"text":"闭"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"落到"}
+
+event: reasoning
+data: {"text":" body"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"违反"}
+
+event: reasoning
+data: {"text":" W"}
+
+event: reasoning
+data: {"text":"AI"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"AR"}
+
+event: reasoning
+data: {"text":"IA"}
+
+event: reasoning
+data: {"text":" dialog"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"模"}
+
+event: reasoning
+data: {"text":"式"}
+
+event: reasoning
+data: {"text":"「"}
+
+event: reasoning
+data: {"text":"关闭"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"」。"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"Modal"}
+
+event: reasoning
+data: {"text":".ts"}
+
+event: reasoning
+data: {"text":"x"}
+
+event: reasoning
+data: {"text":" 的"}
+
+event: reasoning
+data: {"text":" focus"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"记"}
+
+event: reasoning
+data: {"text":"录"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"前"}
+
+event: reasoning
+data: {"text":" document"}
+
+event: reasoning
+data: {"text":".active"}
+
+event: reasoning
+data: {"text":"Element"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"cleanup"}
+
+event: reasoning
+data: {"text":" 时"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"is"}
+
+event: reasoning
+data: {"text":"Connected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"；"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"聚焦"}
+
+event: reasoning
+data: {"text":"首个"}
+
+event: reasoning
+data: {"text":"可"}
+
+event: reasoning
+data: {"text":"聚焦"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"行为"}
+
+event: reasoning
+data: {"text":"不变"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"验证"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"确认"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"前置"}
+
+event: reasoning
+data: {"text":"断"}
+
+event: reasoning
+data: {"text":"言"}
+
+event: reasoning
+data: {"text":"证明"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"确实"}
+
+event: reasoning
+data: {"text":"进入"}
+
+event: reasoning
+data: {"text":"面板"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":" 绿"}
+
+event: reasoning
+data: {"text":"；"}
+
+event: reasoning
+data: {"text":"client"}
+
+event: reasoning
+data: {"text":" 全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"34"}
+
+event: reasoning
+data: {"text":" 文"}
+
+event: reasoning
+data: {"text":"件"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"24"}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":" 用"}
+
+event: reasoning
+data: {"text":"例"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"过"}
+
+event: reasoning
+data: {"text":"；"}
+
+event: reasoning
+data: {"text":"client"}
+
+event: reasoning
+data: {"text":" build"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"3"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"08"}
+
+event: reasoning
+data: {"text":"s"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"人工"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"链"}
+
+event: reasoning
+data: {"text":"路"}
+
+event: reasoning
+data: {"text":"托管"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"RS"}
+
+event: reasoning
+data: {"text":"I"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"沙"}
+
+event: reasoning
+data: {"text":"箱"}
+
+event: reasoning
+data: {"text":"缺口"}
+
+event: reasoning
+data: {"text":"同"}
+
+event: reasoning
+data: {"text":" R"}
+
+event: reasoning
+data: {"text":"22"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"已"}
+
+event: reasoning
+data: {"text":"标注"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"要求"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"回答"}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":" 或"}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" FAIL"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"前面"}
+
+event: reasoning
+data: {"text":"最多"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"句"}
+
+event: reasoning
+data: {"text":"理由"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"我"}
+
+event: reasoning
+data: {"text":"需要"}
+
+event: reasoning
+data: {"text":"评估"}
+
+event: reasoning
+data: {"text":"这个"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"描述"}
+
+event: reasoning
+data: {"text":"是否符合"}
+
+event: reasoning
+data: {"text":" W"}
+
+event: reasoning
+data: {"text":"AI"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"AR"}
+
+event: reasoning
+data: {"text":"IA"}
+
+event: reasoning
+data: {"text":" dialog"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"模"}
+
+event: reasoning
+data: {"text":"式的"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"管理"}
+
+event: reasoning
+data: {"text":"要求"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"让我"}
+
+event: reasoning
+data: {"text":"仔细"}
+
+event: reasoning
+data: {"text":"思考"}
+
+event: reasoning
+data: {"text":"：\n\n"}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"缺"}
+
+event: reasoning
+data: {"text":"陷"}
+
+event: reasoning
+data: {"text":"确认"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"Modal"}
+
+event: reasoning
+data: {"text":" 关"}
+
+event: reasoning
+data: {"text":"闭"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"落到"}
+
+event: reasoning
+data: {"text":" body"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"这是"}
+
+event: reasoning
+data: {"text":"真实的"}
+
+event: reasoning
+data: {"text":" W"}
+
+event: reasoning
+data: {"text":"AI"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"AR"}
+
+event: reasoning
+data: {"text":"IA"}
+
+event: reasoning
+data: {"text":" dialog"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"模"}
+
+event: reasoning
+data: {"text":"式"}
+
+event: reasoning
+data: {"text":"缺陷"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"关闭"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"应"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"✓"}
+
+event: reasoning
+data: {"text":"\n\n"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"方案"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"focus"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"记"}
+
+event: reasoning
+data: {"text":"录"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"前"}
+
+event: reasoning
+data: {"text":" document"}
+
+event: reasoning
+data: {"text":".active"}
+
+event: reasoning
+data: {"text":"Element"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"cleanup"}
+
+event: reasoning
+data: {"text":" 时"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"带"}
+
+event: reasoning
+data: {"text":" isConnected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"）。"}
+
+event: reasoning
+data: {"text":"这是"}
+
+event: reasoning
+data: {"text":"标准"}
+
+event: reasoning
+data: {"text":"做法"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"is"}
+
+event: reasoning
+data: {"text":"Connected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"合理"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"如果"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"已被"}
+
+event: reasoning
+data: {"text":"卸"}
+
+event: reasoning
+data: {"text":"载"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"如"}
+
+event: reasoning
+data: {"text":"列表"}
+
+event: reasoning
+data: {"text":"项"}
+
+event: reasoning
+data: {"text":"被"}
+
+event: reasoning
+data: {"text":"删除"}
+
+event: reasoning
+data: {"text":"），"}
+
+event: reasoning
+data: {"text":"则"}
+
+event: reasoning
+data: {"text":"不能"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"此时"}
+
+event: reasoning
+data: {"text":" W"}
+
+event: reasoning
+data: {"text":"AI"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"AR"}
+
+event: reasoning
+data: {"text":"IA"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"建"}
+
+event: reasoning
+data: {"text":"议"}
+
+event: reasoning
+data: {"text":"把"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"放到"}
+
+event: reasoning
+data: {"text":" body"}
+
+event: reasoning
+data: {"text":" 或"}
+
+event: reasoning
+data: {"text":"其他"}
+
+event: reasoning
+data: {"text":"合适"}
+
+event: reasoning
+data: {"text":"位置"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"实际上"}
+
+event: reasoning
+data: {"text":" A"}
+
+event: reasoning
+data: {"text":"RIA"}
+
+event: reasoning
+data: {"text":" AP"}
+
+event: reasoning
+data: {"text":"G"}
+
+event: reasoning
+data: {"text":" 说"}
+
+event: reasoning
+data: {"text":"如果"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"不再"}
+
+event: reasoning
+data: {"text":"存在"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"应"}
+
+event: reasoning
+data: {"text":"移"}
+
+event: reasoning
+data: {"text":"到"}
+
+event: reasoning
+data: {"text":" body"}
+
+event: reasoning
+data: {"text":" 或"}
+
+event: reasoning
+data: {"text":"不再"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"其他"}
+
+event: reasoning
+data: {"text":"动作"}
+
+event: reasoning
+data: {"text":"的地方"}
+
+event: reasoning
+data: {"text":"）。"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"聚焦"}
+
+event: reasoning
+data: {"text":"首个"}
+
+event: reasoning
+data: {"text":"可"}
+
+event: reasoning
+data: {"text":"聚焦"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"不变"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"✓"}
+
+event: reasoning
+data: {"text":"\n\n"}
+
+event: reasoning
+data: {"text":"3"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"验"}
+
+event: reasoning
+data: {"text":"证"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"前置"}
+
+event: reasoning
+data: {"text":"断"}
+
+event: reasoning
+data: {"text":"言"}
+
+event: reasoning
+data: {"text":"证明"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"进入"}
+
+event: reasoning
+data: {"text":"面板"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"这是"}
+
+event: reasoning
+data: {"text":"好的"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"避免"}
+
+event: reasoning
+data: {"text":"伪"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"；"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"24"}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":" 用"}
+
+event: reasoning
+data: {"text":"例"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"过"}
+
+event: reasoning
+data: {"text":"；"}
+
+event: reasoning
+data: {"text":"build"}
+
+event: reasoning
+data: {"text":" 通过"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"✓"}
+
+event: reasoning
+data: {"text":"\n\n"}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"人工"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"链"}
+
+event: reasoning
+data: {"text":"路"}
+
+event: reasoning
+data: {"text":"托管"}
+
+event: reasoning
+data: {"text":"已"}
+
+event: reasoning
+data: {"text":"标注"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"RS"}
+
+event: reasoning
+data: {"text":"I"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"沙"}
+
+event: reasoning
+data: {"text":"箱"}
+
+event: reasoning
+data: {"text":"缺口"}
+
+event: reasoning
+data: {"text":"同"}
+
+event: reasoning
+data: {"text":" R"}
+
+event: reasoning
+data: {"text":"22"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"这个"}
+
+event: reasoning
+data: {"text":"是"}
+
+event: reasoning
+data: {"text":"流程"}
+
+event: reasoning
+data: {"text":"合规"}
+
+event: reasoning
+data: {"text":"标注"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"有什么"}
+
+event: reasoning
+data: {"text":"隐患"}
+
+event: reasoning
+data: {"text":"吗"}
+
+event: reasoning
+data: {"text":"？\n\n"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":" \""}
+
+event: reasoning
+data: {"text":"cleanup"}
+
+event: reasoning
+data: {"text":" 时"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"cleanup"}
+
+event: reasoning
+data: {"text":" 在"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"重新"}
+
+event: reasoning
+data: {"text":"运行"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"也会"}
+
+event: reasoning
+data: {"text":"执行"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"依赖"}
+
+event: reasoning
+data: {"text":"变化"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"），"}
+
+event: reasoning
+data: {"text":"如果"}
+
+event: reasoning
+data: {"text":" Modal"}
+
+event: reasoning
+data: {"text":" 内"}
+
+event: reasoning
+data: {"text":"部"}
+
+event: reasoning
+data: {"text":"状态"}
+
+event: reasoning
+data: {"text":"导致"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" 重"}
+
+event: reasoning
+data: {"text":"跑"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"可能在"}
+
+event: reasoning
+data: {"text":" Modal"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"仍"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"？"}
+
+event: reasoning
+data: {"text":"但这"}
+
+event: reasoning
+data: {"text":"取决于"}
+
+event: reasoning
+data: {"text":"实现"}
+
+event: reasoning
+data: {"text":"细节"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"通常"}
+
+event: reasoning
+data: {"text":"这种"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"依赖"}
+
+event: reasoning
+data: {"text":" open"}
+
+event: reasoning
+data: {"text":"/m"}
+
+event: reasoning
+data: {"text":"ount"}
+
+event: reasoning
+data: {"text":"ed"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"卸"}
+
+event: reasoning
+data: {"text":"载"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":" cleanup"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"描述"}
+
+event: reasoning
+data: {"text":"里"}
+
+event: reasoning
+data: {"text":"说"}
+
+event: reasoning
+data: {"text":" focus"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"记"}
+
+event: reasoning
+data: {"text":"录"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"前"}
+
+event: reasoning
+data: {"text":" active"}
+
+event: reasoning
+data: {"text":"Element"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"如果"}
+
+event: reasoning
+data: {"text":" effect"}
+
+event: reasoning
+data: {"text":" 在"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"期间"}
+
+event: reasoning
+data: {"text":"重"}
+
+event: reasoning
+data: {"text":"跑"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"可能"}
+
+event: reasoning
+data: {"text":"记录"}
+
+event: reasoning
+data: {"text":"错误"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"但"}
+
+event: reasoning
+data: {"text":"这是"}
+
+event: reasoning
+data: {"text":"推测"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"证据"}
+
+event: reasoning
+data: {"text":"表明"}
+
+event: reasoning
+data: {"text":"有问题"}
+
+event: reasoning
+data: {"text":"；"}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":" 绿"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":" isConnected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"前"}
+
+event: reasoning
+data: {"text":"检查"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"仍在"}
+
+event: reasoning
+data: {"text":"文档"}
+
+event: reasoning
+data: {"text":"中"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"正确"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"确认"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"前置"}
+
+event: reasoning
+data: {"text":"断"}
+
+event: reasoning
+data: {"text":"言"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"证明"}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":"不是"}
+
+event: reasoning
+data: {"text":"伪"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"伪"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"✓"}
+
+event: reasoning
+data: {"text":"\n\n"}
+
+event: reasoning
+data: {"text":"作为"}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"读"}
+
+event: reasoning
+data: {"text":"复核"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"工具"}
+
+event: reasoning
+data: {"text":"可用"}
+
+event: reasoning
+data: {"text":"的情况下"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"我"}
+
+event: reasoning
+data: {"text":"基于"}
+
+event: reasoning
+data: {"text":"描述"}
+
+event: reasoning
+data: {"text":"判断"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"描述"}
+
+event: reasoning
+data: {"text":"完整"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"缺陷"}
+
+event: reasoning
+data: {"text":"真实"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"符合"}
+
+event: reasoning
+data: {"text":"标准"}
+
+event: reasoning
+data: {"text":"模式"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"验证"}
+
+event: reasoning
+data: {"text":"充分"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"→"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"build"}
+
+event: reasoning
+data: {"text":"）、"}
+
+event: reasoning
+data: {"text":"流程"}
+
+event: reasoning
+data: {"text":"标注"}
+
+event: reasoning
+data: {"text":"齐全"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"明显"}
+
+event: reasoning
+data: {"text":"遗漏"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"提到"}
+
+event: reasoning
+data: {"text":" Escape"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"键"}
+
+event: reasoning
+data: {"text":"关闭"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"focus"}
+
+event: reasoning
+data: {"text":" trap"}
+
+event: reasoning
+data: {"text":" 不"}
+
+event: reasoning
+data: {"text":"在"}
+
+event: reasoning
+data: {"text":"议题"}
+
+event: reasoning
+data: {"text":"范围内"}
+
+event: reasoning
+data: {"text":"）、"}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"提到"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"失败"}
+
+event: reasoning
+data: {"text":"时的"}
+
+event: reasoning
+data: {"text":" fallback"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"is"}
+
+event: reasoning
+data: {"text":"Connected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"做什么"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"按"}
+
+event: reasoning
+data: {"text":" A"}
+
+event: reasoning
+data: {"text":"RIA"}
+
+event: reasoning
+data: {"text":" AP"}
+
+event: reasoning
+data: {"text":"G"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"如果"}
+
+event: reasoning
+data: {"text":"触发"}
+
+event: reasoning
+data: {"text":"元素"}
+
+event: reasoning
+data: {"text":"不存在"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"应"}
+
+event: reasoning
+data: {"text":"留在"}
+
+event: reasoning
+data: {"text":" body"}
+
+event: reasoning
+data: {"text":" 或"}
+
+event: reasoning
+data: {"text":"移"}
+
+event: reasoning
+data: {"text":"到"}
+
+event: reasoning
+data: {"text":"其他"}
+
+event: reasoning
+data: {"text":"位置"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"隐"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"了这个"}
+
+event: reasoning
+data: {"text":"处理"}
+
+event: reasoning
+data: {"text":"）"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"一个"}
+
+event: reasoning
+data: {"text":"可能的"}
+
+event: reasoning
+data: {"text":"疑"}
+
+event: reasoning
+data: {"text":"点"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"是"}
+
+event: reasoning
+data: {"text":"\""}
+
+event: reasoning
+data: {"text":"目标"}
+
+event: reasoning
+data: {"text":"断"}
+
+event: reasoning
+data: {"text":"言"}
+
+event: reasoning
+data: {"text":" active"}
+
+event: reasoning
+data: {"text":"Element"}
+
+event: reasoning
+data: {"text":"==="}
+
+event: reasoning
+data: {"text":"trigger"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"失"}
+
+event: reasoning
+data: {"text":"败"}
+
+event: reasoning
+data: {"text":"\"，"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":"/"}
+
+event: reasoning
+data: {"text":"1"}
+
+event: reasoning
+data: {"text":" 绿"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"34"}
+
+event: reasoning
+data: {"text":" 文"}
+
+event: reasoning
+data: {"text":"件"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"24"}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":" 用"}
+
+event: reasoning
+data: {"text":"例"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"过"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"说明"}
+
+event: reasoning
+data: {"text":"没有"}
+
+event: reasoning
+data: {"text":"破坏"}
+
+event: reasoning
+data: {"text":"其他"}
+
+event: reasoning
+data: {"text":"测试"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"build"}
+
+event: reasoning
+data: {"text":" 通过"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"这些"}
+
+event: reasoning
+data: {"text":"验证"}
+
+event: reasoning
+data: {"text":"链"}
+
+event: reasoning
+data: {"text":"完整"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"另一个"}
+
+event: reasoning
+data: {"text":"疑"}
+
+event: reasoning
+data: {"text":"点"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"版本"}
+
+event: reasoning
+data: {"text":"号"}
+
+event: reasoning
+data: {"text":" v"}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"58"}
+
+event: reasoning
+data: {"text":"."}
+
+event: reasoning
+data: {"text":"0"}
+
+event: reasoning
+data: {"text":"——"}
+
+event: reasoning
+data: {"text":"议题"}
+
+event: reasoning
+data: {"text":"说"}
+
+event: reasoning
+data: {"text":"已"}
+
+event: reasoning
+data: {"text":"落地"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"无需"}
+
+event: reasoning
+data: {"text":"验证"}
+
+event: reasoning
+data: {"text":"版本"}
+
+event: reasoning
+data: {"text":"号"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"结论"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"PASS"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"理由"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"最多"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"句"}
+
+event: reasoning
+data: {"text":"）："}
+
+event: reasoning
+data: {"text":"缺陷"}
+
+event: reasoning
+data: {"text":"与"}
+
+event: reasoning
+data: {"text":" W"}
+
+event: reasoning
+data: {"text":"AI"}
+
+event: reasoning
+data: {"text":"-"}
+
+event: reasoning
+data: {"text":"AR"}
+
+event: reasoning
+data: {"text":"IA"}
+
+event: reasoning
+data: {"text":" dialog"}
+
+event: reasoning
+data: {"text":" 关"}
+
+event: reasoning
+data: {"text":"闭"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"焦点"}
+
+event: reasoning
+data: {"text":"要求"}
+
+event: reasoning
+data: {"text":"相符"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"采用"}
+
+event: reasoning
+data: {"text":"记录"}
+
+event: reasoning
+data: {"text":" active"}
+
+event: reasoning
+data: {"text":"Element"}
+
+event: reasoning
+data: {"text":" +"}
+
+event: reasoning
+data: {"text":" isConnected"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"守"}
+
+event: reasoning
+data: {"text":"卫"}
+
+event: reasoning
+data: {"text":"归还"}
+
+event: reasoning
+data: {"text":"的标准"}
+
+event: reasoning
+data: {"text":"模式"}
+
+event: reasoning
+data: {"text":"且"}
+
+event: reasoning
+data: {"text":"不"}
+
+event: reasoning
+data: {"text":"改变"}
+
+event: reasoning
+data: {"text":"打开"}
+
+event: reasoning
+data: {"text":"时"}
+
+event: reasoning
+data: {"text":"聚焦"}
+
+event: reasoning
+data: {"text":"行为"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"验证"}
+
+event: reasoning
+data: {"text":"链"}
+
+event: reasoning
+data: {"text":"完整"}
+
+event: reasoning
+data: {"text":"（"}
+
+event: reasoning
+data: {"text":"基"}
+
+event: reasoning
+data: {"text":"线"}
+
+event: reasoning
+data: {"text":"红"}
+
+event: reasoning
+data: {"text":"含"}
+
+event: reasoning
+data: {"text":"前置"}
+
+event: reasoning
+data: {"text":"断"}
+
+event: reasoning
+data: {"text":"言"}
+
+event: reasoning
+data: {"text":"排除"}
+
+event: reasoning
+data: {"text":"伪"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"修复"}
+
+event: reasoning
+data: {"text":"后"}
+
+event: reasoning
+data: {"text":"单"}
+
+event: reasoning
+data: {"text":"测"}
+
+event: reasoning
+data: {"text":"绿"}
+
+event: reasoning
+data: {"text":"、"}
+
+event: reasoning
+data: {"text":"全"}
+
+event: reasoning
+data: {"text":"量"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"24"}
+
+event: reasoning
+data: {"text":"4"}
+
+event: reasoning
+data: {"text":" 用"}
+
+event: reasoning
+data: {"text":"例"}
+
+event: reasoning
+data: {"text":"与"}
+
+event: reasoning
+data: {"text":" build"}
+
+event: reasoning
+data: {"text":" 通过"}
+
+event: reasoning
+data: {"text":"），"}
+
+event: reasoning
+data: {"text":"无"}
+
+event: reasoning
+data: {"text":"新增"}
+
+event: reasoning
+data: {"text":"风险"}
+
+event: reasoning
+data: {"text":"。\n\n"}
+
+event: reasoning
+data: {"text":"注意"}
+
+event: reasoning
+data: {"text":"版"}
+
+event: reasoning
+data: {"text":"式"}
+
+event: reasoning
+data: {"text":"要求"}
+
+event: reasoning
+data: {"text":"："}
+
+event: reasoning
+data: {"text":"只"}
+
+event: reasoning
+data: {"text":"回答"}
+
+event: reasoning
+data: {"text":" REVIEW"}
+
+event: reasoning
+data: {"text":":"}
+
+event: reasoning
+data: {"text":" PASS"}
+
+event: reasoning
+data: {"text":"，"}
+
+event: reasoning
+data: {"text":"前面"}
+
+event: reasoning
+data: {"text":"最多"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"2"}
+
+event: reasoning
+data: {"text":" "}
+
+event: reasoning
+data: {"text":"句"}
+
+event: reasoning
+data: {"text":"理由"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: reasoning
+data: {"text":"不"}
+
+event: reasoning
+data: {"text":"展开"}
+
+event: reasoning
+data: {"text":"推理"}
+
+event: reasoning
+data: {"text":"。"}
+
+event: delta
+data: {"text":"修复"}
+
+event: delta
+data: {"text":"采用"}
+
+event: delta
+data: {"text":"「"}
+
+event: delta
+data: {"text":"打开"}
+
+event: delta
+data: {"text":"前"}
+
+event: delta
+data: {"text":"记录"}
+
+event: delta
+data: {"text":" active"}
+
+: ping
+
+event: delta
+data: {"text":"Element"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"cleanup"}
+
+event: delta
+data: {"text":" 时"}
+
+event: delta
+data: {"text":" isConnected"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"守"}
+
+event: delta
+data: {"text":"卫"}
+
+event: delta
+data: {"text":"归还"}
+
+event: delta
+data: {"text":"」"}
+
+event: delta
+data: {"text":"的标准"}
+
+event: delta
+data: {"text":" A"}
+
+event: delta
+data: {"text":"RIA"}
+
+event: delta
+data: {"text":" dialog"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"模"}
+
+event: delta
+data: {"text":"式"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"且"}
+
+event: delta
+data: {"text":"不"}
+
+event: delta
+data: {"text":"改变"}
+
+event: delta
+data: {"text":"打开"}
+
+event: delta
+data: {"text":"时"}
+
+event: delta
+data: {"text":"聚焦"}
+
+event: delta
+data: {"text":"行为"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"缺陷"}
+
+event: delta
+data: {"text":"定义"}
+
+event: delta
+data: {"text":"与"}
+
+event: delta
+data: {"text":"回归"}
+
+event: delta
+data: {"text":"风险"}
+
+event: delta
+data: {"text":"明确"}
+
+event: delta
+data: {"text":"。"}
+
+event: delta
+data: {"text":"验证"}
+
+event: delta
+data: {"text":"链"}
+
+event: delta
+data: {"text":"完整"}
+
+event: delta
+data: {"text":"："}
+
+event: delta
+data: {"text":"基"}
+
+event: delta
+data: {"text":"线"}
+
+event: delta
+data: {"text":"红"}
+
+event: delta
+data: {"text":"含"}
+
+event: delta
+data: {"text":"前置"}
+
+event: delta
+data: {"text":"断"}
+
+event: delta
+data: {"text":"言"}
+
+event: delta
+data: {"text":"排除"}
+
+event: delta
+data: {"text":"伪"}
+
+event: delta
+data: {"text":"绿"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"修复"}
+
+event: delta
+data: {"text":"后"}
+
+event: delta
+data: {"text":"单"}
+
+event: delta
+data: {"text":"测"}
+
+event: delta
+data: {"text":"绿"}
+
+event: delta
+data: {"text":"、"}
+
+event: delta
+data: {"text":"全"}
+
+event: delta
+data: {"text":"量"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"34"}
+
+event: delta
+data: {"text":" 文"}
+
+event: delta
+data: {"text":"件"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"24"}
+
+event: delta
+data: {"text":"4"}
+
+event: delta
+data: {"text":" 用"}
+
+event: delta
+data: {"text":"例"}
+
+event: delta
+data: {"text":"与"}
+
+event: delta
+data: {"text":" build"}
+
+event: delta
+data: {"text":" "}
+
+event: delta
+data: {"text":"均"}
+
+event: delta
+data: {"text":"通过"}
+
+event: delta
+data: {"text":"，"}
+
+event: delta
+data: {"text":"托管"}
+
+event: delta
+data: {"text":"缺口"}
+
+event: delta
+data: {"text":"已"}
+
+event: delta
+data: {"text":"标注"}
+
+event: delta
+data: {"text":"。\n\n"}
+
+event: delta
+data: {"text":"RE"}
+
+event: delta
+data: {"text":"VIEW"}
+
+event: delta
+data: {"text":": PASS"}
+
+event: stage
+data: {"runId":"df93b164-f86c-4339-9a67-9cb6e3647efa","stage":"done","at":1796387701245,"elapsedMs":16234,"detail":null}
+
+event: done
+data: {"finishReason":"stop","iteration":1,"toolCallCount":0,"usage":{"promptTokens":8163,"completionTokens":978},"tokenBudget":128000000,"messageId":"2635129e-b7c2-4a3e-8c96-2bd6af8d4a38","firstTokenMs":1901}
+

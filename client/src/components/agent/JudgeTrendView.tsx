@@ -99,7 +99,7 @@ function TrendBody({ stats }: { stats: JudgeStats }) {
           tone={passRate !== null && passRate >= 0.8 ? 'success' : passRate !== null && passRate < 0.5 ? 'danger' : undefined}
           hint={`pass ${totals.pass} / fail ${totals.fail} / 不确定 ${totals.inconclusive}`}
         />
-        <Stat label="平均分" value={totals.avgScore === null ? '—' : totals.avgScore.toFixed(2)} hint="仅规则与深判的有效 score" />
+        <Stat label="平均分" value={typeof totals.avgScore === 'number' && Number.isFinite(totals.avgScore) ? totals.avgScore.toFixed(2) : '—'} hint="仅规则与深判的有效 score" />
         <Stat
           label="Token 消耗"
           value={compactNumber(totals.promptTokens + totals.completionTokens)}

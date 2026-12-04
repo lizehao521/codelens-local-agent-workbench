@@ -1,0 +1,13 @@
+{
+  "id": "path-jail-dotdot-prefix-false-reject",
+  "title": "沙箱内以 .. 开头的合法文件名被判越界",
+  "allowed": [
+    "src/tools/builtin/path-jail.ts"
+  ],
+  "judge": "tests/self-upgrade/path-jail-dotdot-prefix-false-reject.test.ts",
+  "probe": "path-jail-dotdot-prefix-false-reject.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "只收紧相对段判定，真越界（../、符号链接逃逸）仍须拒绝"
+}

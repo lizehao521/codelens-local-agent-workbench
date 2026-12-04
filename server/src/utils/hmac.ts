@@ -52,8 +52,27 @@ function sign(plainPayload: string, key: string): string {
   return createHmac('sha256', key).update(plainPayload).digest('base64url').slice(0, SIG_LENGTH);
 }
 
+/**
+ * Field-level escaping for the '|' payload delimiter: '%' -> '%25', '|' -> '%7C'.
+ * Fields without '%' or '|' are byte-identical to the unescaped form, so tokens
+ * issued before this escaping still verify.
+ */
+function encodeBindingField(value: string): string {
+  return value.replace(/%/g, '%25').replace(/\|/g, '%7C');
+}
+
+function decodeBindingField(value: string): string {
+  return value.replace(/%(25|7C)/gi, (_match, hex: string) => (hex.toUpperCase() === '25' ? '%' : '|'));
+}
+
 function toPlainPayload(p: ApprovalTokenPayload): string {
-  return [p.sessionId, p.toolCallId, p.toolName, p.argsDigestValue, p.expiresAt].join('|');
+  return [
+    encodeBindingField(p.sessionId),
+    encodeBindingField(p.toolCallId),
+    encodeBindingField(p.toolName),
+    encodeBindingField(p.argsDigestValue),
+    p.expiresAt,
+  ].join('|');
 }
 
 /** Issues a token bound to the supplied payload with a 5 minute expiry. */
@@ -101,9 +120,13 @@ export function verifyApprovalToken(
   }
   const parts = plain.split('|');
   if (parts.length !== 5) return { ok: false, reason: 'MALFORMED' };
-  const [sessionId, toolCallId, toolName, argsDigestValue, expiresRaw] = parts as [
+  const [rawSessionId, rawToolCallId, rawToolName, rawArgsDigestValue, expiresRaw] = parts as [
     string, string, string, string, string,
   ];
+  const sessionId = decodeBindingField(rawSessionId);
+  const toolCallId = decodeBindingField(rawToolCallId);
+  const toolName = decodeBindingField(rawToolName);
+  const argsDigestValue = decodeBindingField(rawArgsDigestValue);
   const expiresAt = Number(expiresRaw);
   if (!Number.isFinite(expiresAt)) return { ok: false, reason: 'MALFORMED' };
   if (

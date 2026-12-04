@@ -1,0 +1,13 @@
+{
+  "id": "sandbox-probe-creates-missing-root",
+  "title": "沙箱探针在根不存在时凭空建目录并报「可写」",
+  "allowed": [
+    "src/utils/sandbox-probe.ts"
+  ],
+  "judge": "tests/self-upgrade/sandbox-probe-creates-missing-root.test.ts",
+  "probe": "sandbox-probe-creates-missing-root.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改「真实写入才算可写」的语义，不动 TTL 缓存与 .codelens 探针文件位置"
+}

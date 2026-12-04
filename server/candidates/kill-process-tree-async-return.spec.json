@@ -1,0 +1,13 @@
+{
+  "id": "kill-process-tree-async-return",
+  "title": "杀进程树只异步拉起 taskkill 就返回，进程其实还活着",
+  "allowed": [
+    "src/tools/builtin/process-tree.ts"
+  ],
+  "judge": "tests/self-upgrade/kill-process-tree-async-return.test.ts",
+  "probe": "kill-process-tree-async-return.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改 POSIX 进程组语义，也不把清理失败升级成抛错盖住真实错误"
+}

@@ -7,7 +7,11 @@
  * 把明确的破坏性信号压了下去。冲突输入下应选择更保守的一侧（destructive 优先），
  * 否则一个自相矛盾的 annotations 就能拿到 none 门槛。
  *
- * 本判据只钉冲突裁决方向，不改变任何"单一 hint"的既有语义（见后三条回归保护）。
+ * 本判据钉冲突裁决方向，并锁住单一 hint 的现行语义（见后三条回归保护）。
+ *
+ * 2026-12-04 合并 trae-bot：D28 把 readOnlyHint=true 从 low/none 改为
+ * low/soft + requiresFirstUseApproval —— annotations 是提示不是授权，声明只读
+ * 的 server 仍可能删数据，首次使用必须人审。本判据同步更新该条回归保护。
  */
 import { describe, expect, it } from 'vitest';
 import { gradeMcpRisk, adaptMcpTool } from '../src/services/mcp/mcp-tool-adapter.js';
@@ -23,10 +27,16 @@ describe('E1：MCP annotations 冲突信号必须 fail-closed', () => {
     expect(v.approvalMode).toBe('hard');
   });
 
-  it('回归保护：readOnly=true 单独 → low/none（既有语义不变）', () => {
+  it('回归保护（D28）：readOnly=true 单独 → low/soft + 首次使用仍需人审', () => {
     const v = gradeMcpRisk({ readOnlyHint: true, destructiveHint: false });
     expect(v.risk).toBe('low');
-    expect(v.approvalMode).toBe('none');
+    expect(v.approvalMode).toBe('soft');
+    // D28：annotations 是提示不是授权，声明只读的 server 仍可能删数据
+    const def = adaptMcpTool('srv', {
+      name: 'search', inputSchema: schema,
+      annotations: { readOnlyHint: true, destructiveHint: false },
+    }, stubManager)!;
+    expect(def.requiresFirstUseApproval).toBe(true);
   });
 
   it('回归保护：destructive=true 单独 → high/hard', () => {

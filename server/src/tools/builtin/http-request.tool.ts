@@ -36,6 +36,12 @@ function maskHeaders(headers: Record<string, unknown>): Record<string, string> {
   return out;
 }
 
+/** 把连接钉死在 SSRF 校验过的 IP 上（防 TOCTOU 重绑）。Node ≥20 以 all:true 查解析、要求回
+ *  地址数组，只回字符串会让请求 ERR_INVALID_IP_ADDRESS 并被兜底说成网络错误；两种形状都满足。 */
+const pinLookup = (address: string, family: 4 | 6) =>
+  (_h: string, o: { all?: boolean } | undefined, cb: (...a: unknown[]) => void): void =>
+    o?.all === true ? cb(null, [{ address, family }], family) : cb(null, address, family);
+
 function singleRequest(
   verdict: UrlVerdictOk,
   method: string,
@@ -85,10 +91,8 @@ function singleRequest(
         path: `${url.pathname}${url.search}`,
         method,
         headers: { ...headers, host: url.host },
-        // Pin the connection to the address validated by the SSRF guard.
-        lookup: (_hostname, _options, callback) => {
-          callback(null, address, url.hostname.includes(':') ? 6 : 4);
-        },
+        // Pin the connection to the address validated by the SSRF guard（详见 pinLookup）。
+        lookup: pinLookup(address, url.hostname.includes(':') ? 6 : 4) as unknown as http.RequestOptions['lookup'],
       },
       (res) => {
         res.on('data', (chunk: Buffer) => {
@@ -147,43 +151,39 @@ export const httpRequestTool: ToolDefinition = {
   handler: async (args, ctx) => {
     const method = args.method === undefined ? 'GET' : String(args.method).toUpperCase();
     if (!METHODS.includes(method as (typeof METHODS)[number])) {
-      return {
-        ok: false,
-        summary: `method 必须是 ${METHODS.join('/')}`,
-        error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `method 必须是 ${METHODS.join('/')}` },
-      };
+      const message = `method 必须是 ${METHODS.join('/')}`;
+      return { ok: false, summary: message, error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message } };
     }
     const timeoutMs = args.timeoutMs === undefined ? 10000 : Number(args.timeoutMs);
     if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30000) {
-      return {
-        ok: false,
-        summary: 'timeoutMs 必须是 1-30000 的整数',
-        error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: 'timeoutMs 必须是 1-30000 的整数' },
-      };
+      const message = 'timeoutMs 必须是 1-30000 的整数';
+      return { ok: false, summary: message, error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message } };
     }
     const rawHeaders = args.headers === undefined ? {} : args.headers;
     if (typeof rawHeaders !== 'object' || rawHeaders === null || Array.isArray(rawHeaders)) {
-      return {
-        ok: false,
-        summary: 'headers 必须是对象',
-        error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: 'headers 必须是对象' },
-      };
+      const message = 'headers 必须是对象';
+      return { ok: false, summary: message, error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message } };
     }
     for (const [key, value] of Object.entries(rawHeaders as Record<string, unknown>)) {
       if (typeof value !== 'string' && typeof value !== 'number') {
-        return {
-          ok: false,
-          summary: `请求头 ${key} 的值必须是字符串`,
-          error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `请求头 ${key} 的值必须是字符串` },
-        };
+        const message = `请求头 ${key} 的值必须是字符串`;
+        return { ok: false, summary: message, error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message } };
+      }
+      // 非法头名/头值（头名含空格、头值含 CR/LF 等控制字符）会让 Node 在 transport.request() 里
+      // 同步抛错；该异常原本落进下面的兜底 catch，被归成 kind:'network' + retryable:true，模型于是
+      // 无限重试一个永远失败的输入。这里先校验并归为 invalid_args（不可重试、不耗重试预算）。
+      // 校验只看字节，合法头仍逐字直传。
+      try {
+        http.validateHeaderName(key);
+        http.validateHeaderValue(key, String(value));
+      } catch {
+        const message = `请求头 ${JSON.stringify(key)} 的名称或值非法：不得含空格、CR/LF 等控制字符`;
+        return { ok: false, summary: message, error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message, retryable: false } };
       }
     }
-    // Outbound headers go out VERBATIM. `maskHeaders` used to sit here, which
-    // rewrote Authorization / api-key / token / secret / password / cookie to
-    // '***' on the wire — every authenticated request the tool made came back
-    // 401, and nothing in the agent could tell why (the upstream error looks
-    // like a bad key, not like "we erased your header"). Masking is a display
-    // concern for echoes, never for the request we send.
+    // Outbound headers go out VERBATIM — masking is an echo concern only; running
+    // maskHeaders here rewrote Authorization/api-key/token/secret/password/cookie to
+    // '***' on the wire, so every authenticated call came back 401 for no visible reason.
     const headers: Record<string, string> = {};
     for (const [key, value] of Object.entries(rawHeaders as Record<string, unknown>)) {
       headers[key] = String(value);
@@ -191,17 +191,9 @@ export const httpRequestTool: ToolDefinition = {
     const body = args.body === undefined ? null : String(args.body);
 
     const target = await validateTarget(String(args.url ?? ''));
+    const denied = target.message ?? '目标被安全策略拒绝';
     if (!isVerdictOk(target)) {
-      return {
-        ok: false,
-        summary: target.message ?? '目标被安全策略拒绝',
-        error: {
-          code: 'TOOL_SECURITY_DENIED',
-          kind: 'security',
-          message: target.message ?? '目标被安全策略拒绝',
-          retryable: false,
-        },
-      };
+      return { ok: false, summary: denied, error: { code: 'TOOL_SECURITY_DENIED', kind: 'security', message: denied, retryable: false } };
     }
     // Explicit type: the loop reassigns verdict per redirect hop, and control-flow
     // narrowing does not survive that back edge.
@@ -225,11 +217,23 @@ export const httpRequestTool: ToolDefinition = {
             ok: false,
             summary: `目标在 ${timeoutMs}ms 内未响应`,
             error: {
-              code: 'TOOL_TIMEOUT',
-              kind: 'timeout',
+              code: 'TOOL_TIMEOUT', kind: 'timeout',
               message: `目标服务在 ${timeoutMs}ms 内未返回响应`,
-              suggestion: '该目标近期不稳定，可重试或改用备选接口',
-              retryable: true,
+              suggestion: '该目标近期不稳定，可重试或改用备选接口', retryable: true,
+            },
+          };
+        }
+        // 兜底：Node 仍以 ERR_INVALID_HTTP_TOKEN / ERR_HTTP_INVALID_HEADER_VALUE /
+        // ERR_INVALID_CHAR 拒收某个头（如重定向跳上新加的头）时，这是调用方输入错误
+        // 而非连接抖动，绝不能标成可重试。
+        const errCode = String((err as { code?: unknown }).code ?? '');
+        if (/^ERR_(INVALID_HTTP_TOKEN|HTTP_INVALID_HEADER_VALUE|INVALID_CHAR)$/.test(errCode)) {
+          return {
+            ok: false,
+            summary: `请求头非法：${message}`,
+            error: {
+              code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `请求头非法：${message}`,
+              suggestion: '移除或改写请求头名称/值中的空格、制表符与 CR/LF 等控制字符', retryable: false,
             },
           };
         }
@@ -250,28 +254,17 @@ export const httpRequestTool: ToolDefinition = {
       if (!isRedirect) break;
       if (hops >= MAX_REDIRECTS) {
         return {
-          ok: false,
-          summary: `重定向超过 ${MAX_REDIRECTS} 跳`,
-          error: {
-            code: 'TOOL_UPSTREAM',
-            kind: 'upstream',
-            message: `重定向链超过 ${MAX_REDIRECTS} 跳上限`,
-            retryable: false,
-          },
+          ok: false, summary: `重定向超过 ${MAX_REDIRECTS} 跳`,
+          error: { code: 'TOOL_UPSTREAM', kind: 'upstream', message: `重定向链超过 ${MAX_REDIRECTS} 跳上限`, retryable: false },
         };
       }
       hops += 1;
       const nextVerdict = await validateRedirect(location, verdict.url);
       if (!isVerdictOk(nextVerdict)) {
+        const deniedRedirect = nextVerdict.message ?? '重定向目标被安全策略拒绝';
         return {
-          ok: false,
-          summary: nextVerdict.message ?? '重定向目标被安全策略拒绝',
-          error: {
-            code: 'TOOL_SECURITY_DENIED',
-            kind: 'security',
-            message: nextVerdict.message ?? '重定向目标被安全策略拒绝',
-            retryable: false,
-          },
+          ok: false, summary: deniedRedirect,
+          error: { code: 'TOOL_SECURITY_DENIED', kind: 'security', message: deniedRedirect, retryable: false },
         };
       }
       // 303 (and 301/302 for POST) switch to GET and drop the body per RFC 9110.

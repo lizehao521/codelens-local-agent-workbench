@@ -10,7 +10,29 @@
  * 启动时异步执行一次并缓存 5 分钟（`checkOnce` 默认命中缓存），失败只 warn、不阻塞启动。
  */
 
+import { EnvHttpProxyAgent, fetch as undiciFetch } from 'undici';
+
 export type TrialProbeStatus = 'unknown' | 'ok' | 'auth_failed' | 'unreachable';
+
+/**
+ * 沙箱/企业网络下走 HTTPS_PROXY：Node 内置 fetch 不读代理变量，
+ * 而 adapter 的发流请求已显式用 EnvHttpProxyAgent；探针若不跟随，
+ * 会出现「真实对话可用、设置页却报上游不可达」的假红。
+ */
+const PROXY_ENV = [
+  process.env.HTTPS_PROXY,
+  process.env.https_proxy,
+  process.env.HTTP_PROXY,
+  process.env.http_proxy,
+].find((v) => typeof v === 'string' && v.trim() !== '');
+const PROXY_AGENT = PROXY_ENV ? new EnvHttpProxyAgent() : null;
+const DEFAULT_FETCH: typeof fetch = PROXY_AGENT
+  ? ((url, init) =>
+      undiciFetch(url as string, {
+        ...(init ?? {}),
+        dispatcher: PROXY_AGENT,
+      } as unknown as Parameters<typeof undiciFetch>[1]) as unknown as Promise<Response>)
+  : globalThis.fetch;
 
 export interface TrialProbeTokens {
   promptTokens: number;
@@ -117,7 +139,7 @@ export class TrialHealthService {
 
     const base = this.cfg.baseUrl.replace(/\/+$/, '');
     const host = upstreamHost(base);
-    const fetchFn = this.cfg.fetchFn ?? globalThis.fetch;
+    const fetchFn = this.cfg.fetchFn ?? DEFAULT_FETCH;
     const startedAt = Date.now();
 
     try {

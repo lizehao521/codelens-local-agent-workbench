@@ -45,10 +45,11 @@ export class AbortRegistry {
   }
 
   /** Aborts the task if one is running; returns whether anything was aborted. */
-  abort(sessionId: string): boolean {
+  abort(sessionId: string, reason: 'abort' | 'superseded' = 'abort'): boolean {
     const controller = this.entries.get(sessionId)?.controller;
     if (!controller || controller.signal.aborted) return false;
-    controller.abort();
+    // D19：把「被新请求取代」写进 signal.reason，供 RunCancellation 还原真实归因。
+    controller.abort(reason);
     return true;
   }
 
@@ -58,10 +59,14 @@ export class AbortRegistry {
    * ABORT_WAIT_TIMEOUT_MS; on timeout the caller proceeds (the old loop is on
    * its way out and will stop at its next termination check).
    */
-  async abortAndWait(sessionId: string, timeoutMs: number = ABORT_WAIT_TIMEOUT_MS): Promise<boolean> {
+  async abortAndWait(
+    sessionId: string,
+    timeoutMs: number = ABORT_WAIT_TIMEOUT_MS,
+    reason: 'abort' | 'superseded' = 'abort',
+  ): Promise<boolean> {
     const entry = this.entries.get(sessionId);
     if (!entry) return false;
-    const aborted = this.abort(sessionId);
+    const aborted = this.abort(sessionId, reason);
     let timer: NodeJS.Timeout | undefined;
     await Promise.race([
       entry.done,

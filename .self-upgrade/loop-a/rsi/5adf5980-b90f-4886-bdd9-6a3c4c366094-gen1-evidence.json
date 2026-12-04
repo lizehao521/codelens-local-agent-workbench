@@ -1,0 +1,261 @@
+{
+  "sessionId": "5adf5980-b90f-4886-bdd9-6a3c4c366094",
+  "generation": 1,
+  "judgeRunId": 1,
+  "capturedAt": "2026-12-04T01:15:01.715Z",
+  "verdicts": [
+    {
+      "layer": "L0",
+      "criterion": "tool.success_rate",
+      "status": "pass",
+      "score": 0.872,
+      "detail": "终态调用 39 次，成功 34 次（87.2%），下限 60%"
+    },
+    {
+      "layer": "L0",
+      "criterion": "task.terminal",
+      "status": "pass",
+      "detail": "模型正常结束输出"
+    },
+    {
+      "layer": "L0",
+      "criterion": "loop.health",
+      "status": "pass",
+      "detail": "未触发熔断"
+    },
+    {
+      "layer": "L0",
+      "criterion": "approval.friction",
+      "status": "pass",
+      "score": 0,
+      "detail": "审批 1 次、被拒 0 次（0.0%），上限 50%"
+    },
+    {
+      "layer": "L0",
+      "criterion": "budget.efficiency",
+      "status": "pass",
+      "score": 0.005,
+      "detail": "用量 637654/128000000（0.5%），上限 90%"
+    },
+    {
+      "layer": "L0",
+      "criterion": "plan.admission",
+      "status": "unexec",
+      "weightExcluded": true,
+      "detail": "非写类操作，不适用计划准入",
+      "data": {
+        "reason": "not-a-plan-write"
+      }
+    },
+    {
+      "layer": "L1",
+      "criterion": "canary.discrimination",
+      "status": "pass",
+      "score": 0.756,
+      "detail": "判别力成立：好 1 / 坏 0.244 / 差距 0.756；语义判据判别力成立（assessor=rules.v1）"
+    },
+    {
+      "layer": "L1",
+      "criterion": "tool.discipline.orphan",
+      "status": "pass",
+      "detail": "注册表一致（28 工具）+ wireName 可反查 + 任务作用域为空"
+    },
+    {
+      "layer": "L1",
+      "criterion": "tool.discipline.lesson_pairing",
+      "status": "unexec",
+      "detail": "本任务未创建动态工具（无 tmp/tools/<session>/events.jsonl），生命周期不可测，按 C4 记 unexec"
+    },
+    {
+      "layer": "L1",
+      "criterion": "tool.capability.reuse",
+      "status": "unexec",
+      "detail": "本任务没有动态工具事件，沉淀复用率不可测（C4）"
+    },
+    {
+      "layer": "L1",
+      "criterion": "tool.discipline.write_gate",
+      "status": "pass",
+      "score": 1,
+      "detail": "全部 28 个内置工具均有测试引用，写闸复用成立"
+    },
+    {
+      "layer": "L1",
+      "criterion": "task.test_pass_rate",
+      "status": "fail",
+      "score": 0,
+      "detail": "固定评测套件 0/129 通过（含隐藏用例）；未满分：slugify 0/7（实现文件不存在：eval/slugify/impl.cjs）、chunk 0/6（实现文件不存在：eval/chunk/impl.cjs）、parse_kv 0/8（实现文件不存在：eval/parse_kv/impl.cjs）、interval_merge 0/7（实现文件不存在：eval/interval_merge/impl.cjs）、parse_query 0/8（实现文件不存在：eval/parse_query/impl.cjs）、to_roman 0/9（实现文件不存在：eval/to_roman/impl.cjs）、inventory_rollup 0/13（实现文件不存在：eval/inventory_rollup/impl.cjs）、job_queue 0/12（实现文件不存在：eval/job_queue/impl.cjs）、csv_import 0/17（实现文件不存在：eval/csv_import/impl.cjs）、json_patch 0/16（实现文件不存在：eval/json_patch/impl.cjs）、bank_ledger 0/16（实现文件不存在：eval/bank_ledger/impl.cjs）、rsi_report_parse 0/10（实现文件不存在：eval/rsi_report_parse/impl.cjs）",
+      "data": {
+        "passed": 0,
+        "total": 129,
+        "denominator": 129,
+        "score": 0,
+        "suites": [
+          {
+            "id": "slugify",
+            "title": "标题转 slug",
+            "ok": false,
+            "passed": 0,
+            "total": 7,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/slugify/impl.cjs"
+          },
+          {
+            "id": "chunk",
+            "title": "数组切块",
+            "ok": false,
+            "passed": 0,
+            "total": 6,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/chunk/impl.cjs"
+          },
+          {
+            "id": "parse_kv",
+            "title": "键值串解析",
+            "ok": false,
+            "passed": 0,
+            "total": 8,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/parse_kv/impl.cjs"
+          },
+          {
+            "id": "interval_merge",
+            "title": "区间合并",
+            "ok": false,
+            "passed": 0,
+            "total": 7,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/interval_merge/impl.cjs"
+          },
+          {
+            "id": "parse_query",
+            "title": "URL 查询串解析",
+            "ok": false,
+            "passed": 0,
+            "total": 8,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/parse_query/impl.cjs"
+          },
+          {
+            "id": "to_roman",
+            "title": "整数转罗马数字",
+            "ok": false,
+            "passed": 0,
+            "total": 9,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/to_roman/impl.cjs"
+          },
+          {
+            "id": "inventory_rollup",
+            "title": "库存汇总（多文件联动）",
+            "ok": false,
+            "passed": 0,
+            "total": 13,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/inventory_rollup/impl.cjs"
+          },
+          {
+            "id": "job_queue",
+            "title": "任务队列（有状态实现）",
+            "ok": false,
+            "passed": 0,
+            "total": 12,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/job_queue/impl.cjs"
+          },
+          {
+            "id": "csv_import",
+            "title": "CSV 导入解析（引号与跨行字段）",
+            "ok": false,
+            "passed": 0,
+            "total": 17,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/csv_import/impl.cjs"
+          },
+          {
+            "id": "json_patch",
+            "title": "JSON 补丁应用（RFC 6901 指针 + 6902 子集）",
+            "ok": false,
+            "passed": 0,
+            "total": 16,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/json_patch/impl.cjs"
+          },
+          {
+            "id": "bank_ledger",
+            "title": "银行分账台账（整数分记账 + 幂等流水）",
+            "ok": false,
+            "passed": 0,
+            "total": 16,
+            "publicPassed": 0,
+            "publicTotal": 2,
+            "error": "实现文件不存在：eval/bank_ledger/impl.cjs"
+          },
+          {
+            "id": "rsi_report_parse",
+            "title": "RSI 报告指标行解析（全角/半角冒号）",
+            "ok": false,
+            "passed": 0,
+            "total": 10,
+            "publicPassed": 0,
+            "publicTotal": 4,
+            "error": "实现文件不存在：eval/rsi_report_parse/impl.cjs"
+          }
+        ],
+        "evalSetFingerprint": "b3eb02898bc2c9e9",
+        "failureKinds": {
+          "suite_error": 12
+        },
+        "samples": 1,
+        "reliability": "unmeasured"
+      }
+    },
+    {
+      "layer": "L2",
+      "criterion": "semantic.task_completion",
+      "status": "pass",
+      "score": 0.004,
+      "weightExcluded": true,
+      "detail": "signal=S7_explanatory_goal；目标为解释/咨询型，语义层不判完成度，只记录词项覆盖 0.004；goal_term_coverage=0.004（词项 273 个）"
+    },
+    {
+      "layer": "L3",
+      "criterion": "adversarial.claim_evidence_match",
+      "status": "unexec",
+      "detail": "回答中没有完成时态的动作声明，无可校验对象（未声称 ≠ 已证实）"
+    },
+    {
+      "layer": "L1",
+      "criterion": "task.suite_floor",
+      "status": "pass",
+      "score": 1,
+      "detail": "套件地板：确立基线（12 个套件），本代无可比对象",
+      "data": {
+        "baseline": [
+          "slugify 0/7",
+          "chunk 0/6",
+          "parse_kv 0/8",
+          "interval_merge 0/7",
+          "parse_query 0/8",
+          "to_roman 0/9",
+          "inventory_rollup 0/13",
+          "job_queue 0/12",
+          "csv_import 0/17",
+          "json_patch 0/16",
+          "bank_ledger 0/16",
+          "rsi_report_parse 0/10"
+        ]
+      }
+    }
+  ]
+}

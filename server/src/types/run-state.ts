@@ -39,6 +39,11 @@ export interface RunToolRecord {
   effectReversible: boolean | null;
   resultSummary: string | null;
   errorCode: string | null;
+  /**
+   * A-53：工具参数指纹（稳定序列化后 hash）。收敛判据用它区分「同一文件的分段续读」
+   * 与「原地重复同一调用」——前者是进展，后者才是空转。旧数据可缺省。
+   */
+  argsDigest?: string;
 }
 
 export interface RunApprovalRecord {

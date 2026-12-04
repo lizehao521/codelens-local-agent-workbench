@@ -143,10 +143,12 @@ describe('code.search · 沙箱边界与入参（反向为主）', () => {
     expect(r.error?.kind).toBe('invalid_args');
   });
 
-  it('pattern 为空串 → invalid_args（空模式会命中每一行）', async () => {
+  it('pattern 为纯空白 → 按字面检索空格（保留缩进语义，不 trim）', async () => {
+    // 2026-12-04 语义更新（attribution=human）：code.search 保留 pattern 首尾空白——
+    // 缩进检索（如 '    return'）是核心场景，纯空白是合法的字面模式；
+    // 原「空白 → invalid_args」语义随单文件/缩进检索特性演进废弃。
     const r = await codeSearchTool.handler({ pattern: '   ' }, ctx);
-    expect(r.ok).toBe(false);
-    expect(r.error?.kind).toBe('invalid_args');
+    expect(r.ok).toBe(true);
   });
 
   it('maxResults 越界（0 / 501 / 非整数）→ invalid_args', async () => {
@@ -169,10 +171,12 @@ describe('code.search · 沙箱边界与入参（反向为主）', () => {
     expect(r.error?.kind).toBe('not_found');
   });
 
-  it('根是文件不是目录 → invalid_args', async () => {
+  it('根是文件 → 在该文件内搜索（单文件根为已发布特性）', async () => {
+    // 2026-12-04 语义更新（attribution=human）：path 允许指向单个文件（实现 144 行
+    // 单文件分支与 observation 渲染配套）；原「文件根 → invalid_args」语义废弃。
     const r = await codeSearchTool.handler({ pattern: 'alpha', path: 'alpha.ts' }, ctx);
-    expect(r.ok).toBe(false);
-    expect(r.error?.kind).toBe('invalid_args');
+    expect(r.ok).toBe(true);
+    expect(hitLines(r)).toEqual(['alpha.ts:1']);
   });
 });
 

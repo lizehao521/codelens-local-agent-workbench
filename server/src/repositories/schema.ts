@@ -301,7 +301,7 @@ CREATE TABLE IF NOT EXISTS policy_rsi_runs (
   created_at        INTEGER NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_policy_rsi_runs_session ON policy_rsi_runs(session_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_policy_rsi_runs_session ON policy_rsi_runs(session_id, created_at DESC); CREATE INDEX IF NOT EXISTS idx_policy_rsi_runs_judge ON policy_rsi_runs(judge_run_id); -- E14：verdictForRun 热路径
 CREATE INDEX IF NOT EXISTS idx_policy_rsi_runs_generation ON policy_rsi_runs(session_id, generation DESC);
 CREATE INDEX IF NOT EXISTS idx_policy_rsi_runs_judge ON policy_rsi_runs(judge_run_id);
 
@@ -453,7 +453,7 @@ ${FULLSTACK_ADAPT_SCHEMA_DDL}
 ${POST_SYNC_VERIFY_SCHEMA_DDL}
 ${CODE_REVIEW_SCHEMA_DDL}`;
 
-export const SCHEMA_VERSION = 5;
+// D26：版本以 schema_migrations 表的最大值为准；不再暴露一个永远落后的常量。
 
 /**
  * 增量迁移（幂等）。`SCHEMA_SQL` 只管「从零建表」，已有库的列变更必须走这里 ——

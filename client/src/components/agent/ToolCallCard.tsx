@@ -80,7 +80,12 @@ export function ToolCallCard({ callId, baseAt, onRetryStep, onRerunFrom, approva
 
   if (!call) return null;
 
-  const statusMeta = STATUS_META[call.status];
+  // 后端状态枚举可能先行演进——未知状态给兜底 meta，不允许 undefined.icon 崩卡。
+  const statusMeta = STATUS_META[call.status] ?? {
+    label: String(call.status),
+    icon: CircleSlash,
+    className: 'text-text-secondary',
+  };
   const StatusIcon = statusMeta.icon;
   const Icon = categoryIcon(call.category, call.name);
   const isPending = call.status === 'pending';

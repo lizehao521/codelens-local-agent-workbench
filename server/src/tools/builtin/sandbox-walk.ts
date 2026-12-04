@@ -6,8 +6,27 @@ import path from 'node:path';
 /** Directories that must be skipped during traversal. */
 export const SKIP_DIRS = ['node_modules', 'dist', 'coverage', '.git'] as const;
 
-/** Maximum traversal depth. */
+/** Maximum traversal depth (软上限：超过后仍继续展开，见 HARD_DEPTH_LIMIT). */
 export const MAX_DEPTH = 8;
+
+/**
+ * 绝对遍历深度上限。默认深度只是软限制：比 MAX_DEPTH 更深的匹配文件依然会被列出，
+ * 直到触达本上限。触达时置位 depthTruncated，调用方可通过 wasDepthTruncated()
+ * 得知「结果可能不完整」，不会静默丢弃。
+ */
+export const HARD_DEPTH_LIMIT = 64;
+
+let depthTruncated = false;
+
+/** 上一次（或当前）遍历是否因深度上限被截断（显式信号，替代静默丢弃）。 */
+export function wasDepthTruncated(): boolean {
+  return depthTruncated;
+}
+
+/** 清空深度截断标志，供调用方在开始新一轮遍历前重置。 */
+export function resetDepthTruncation(): void {
+  depthTruncated = false;
+}
 
 /** Maximum file size for code.search (1 MiB). */
 export const MAX_FILE_SIZE = 1024 * 1024;
@@ -58,7 +77,13 @@ export async function* walkFiles(
     skipDirs?: readonly string[];
   } = {}
 ): AsyncGenerator<string> {
-  const { maxDepth = MAX_DEPTH, glob, skipDirs = SKIP_DIRS } = options;
+  const { glob, skipDirs = SKIP_DIRS } = options;
+
+  // MAX_DEPTH 只作为文档化的「期望深度」，不再是硬截断点：
+  // 未显式指定 maxDepth 时按 HARD_DEPTH_LIMIT 继续展开，保证比 MAX_DEPTH 更深的
+  // 文件不会被静默丢弃；一旦真的触达上限，置位 depthTruncated 给出显式信号。
+  const depthLimit = options.maxDepth !== undefined ? options.maxDepth : HARD_DEPTH_LIMIT;
+  depthTruncated = false;
 
   // Windows 的 tmpdir 常是 8.3 短路径（ADMINI~1），而 path-jail 的 realpath 返回长路径
   // （Administrator）。两者直接做 path.relative 会算出 ../../../../../Administrator/...。
@@ -67,7 +92,11 @@ export async function* walkFiles(
   const realSandbox = await realpath(sandboxRoot).catch(() => path.resolve(sandboxRoot));
 
   async function* walk(currentDir: string, depth: number): AsyncGenerator<string> {
-    if (depth > maxDepth) return;
+    if (depth > depthLimit) {
+      // 触达绝对深度上限：不再展开，但必须留下显式信号（禁止静默丢弃）。
+      depthTruncated = true;
+      return;
+    }
     
     let entries;
     try {

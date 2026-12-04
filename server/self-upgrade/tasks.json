@@ -1425,6 +1425,761 @@
       "gap": "glob 的 `**/` 不匹配深度 0：根层文件被漏掉",
       "observable": "判据断言：does not over-match: * does not cross path separators；matches a root-level .ts file with **/*.ts",
       "metaSource": "legacy-backfill-2026-12-03: title + judge it titles; mode inferred"
+    },
+    {
+      "id": "calc-radix-constant-shadowing",
+      "title": "非十进制下与常量同名的合法数字位被当成常量",
+      "allowed": [
+        "src/tools/builtin/expression-parser.ts"
+      ],
+      "judge": "tests/self-upgrade/calc-radix-constant-shadowing.test.ts",
+      "probe": "calc-radix-constant-shadowing.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "releasedIn": "2.39.0",
+      "boundary": "不改十进制下 pi/e/tau 常量语义，不加新参数与新导出",
+      "strengthens": "Act",
+      "gap": "base 指定 16/36 进制时，单个字母位 e/pi 先命中常量表，导致 e 返回 2.718 而不是 14；同一进制里 1e 却按数字位算，前后矛盾",
+      "observable": "calc.evaluate expression=\"e\" base=16 应得 14；expression=\"pi\" base=36 应得 918，现分别得 2.718… 与 π",
+      "evidence": [
+        "expression-parser.ts:263-264 常量表 CONSTANTS 查在数字解析之前，e/pi 被直接当常量返回",
+        "expression-parser.ts:283-289 多位数 1e 走 digitValue 按 base 累加，所以同一进制下 e 与 1e 的 e 语义相反"
+      ],
+      "adoptedAt": "2026-12-03T12:55:12.652Z",
+      "adoptedBy": "human-batch-2026-12-03",
+      "attribution": "human",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "id": "text-diff-large-identical-false",
+      "title": "大文本自我对比报成全新改写（相同内容也不算一致）",
+      "allowed": [
+        "src/tools/builtin/text-diff.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/text-diff-large-identical-false.test.ts",
+      "probe": "text-diff-large-identical-false.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.40.0",
+      "boundary": "不改 LCS 复杂度与大输入降级策略，只要求相同输入判一致",
+      "adoptedAt": "2026-12-03T14:20:42.594Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "对两份完全相同的大文本做 text.diff，因规模守卫提前返回全删+全增，identical=false 且报出成千行新增删除；修好后相同内容恒判一致",
+      "observable": "left 与 right 同为 3000 行相同文本 → 期望 additions=0、deletions=0、identical=true，现报 3000/3000 与 false",
+      "evidence": [
+        "text-diff.tool.ts:14-19 n*m>4_000_000 时直接返回 left 全 del + right 全 add，不做任何相等性检查",
+        "text-diff.tool.ts:137 identical 只由 additions/deletions 是否为 0 推出，故上述回退必然报 false"
+      ]
+    },
+    {
+      "id": "full-test-guard-miss-dash-run",
+      "title": "全量测试闸只认裸 run，vitest --run 可绕过",
+      "allowed": [
+        "src/tools/builtin/full-test-policy.ts"
+      ],
+      "judge": "tests/self-upgrade/full-test-guard-miss-dash-run.test.ts",
+      "probe": "full-test-guard-miss-dash-run.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改单文件测试放行规则，不动 agent.verify/test.run 行为",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-03T15:40:49.639Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "vitest 用 --run 等价于 run，会跑全量并撞超时，但闸判为允许；npm run test:xxx 同样漏拦",
+      "observable": "fullTestVerdict('node',['node_modules/vitest/vitest.mjs','--run']) 现为 null，应判拒绝",
+      "evidence": [
+        "full-test-policy.ts:9 只匹配 a === 'run'，`--run` 不计入 runAt，随后 :12 因 runAt<0 直接放行",
+        "full-test-policy.ts:7 npm 脚本名只认 'test'/'run test'，`run test:ci` 整脚本全量跑也放行"
+      ],
+      "releasedIn": "2.41.0",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "id": "path-jail-dotdot-prefix-false-reject",
+      "title": "沙箱内以 .. 开头的合法文件名被判越界",
+      "allowed": [
+        "src/tools/builtin/path-jail.ts"
+      ],
+      "judge": "tests/self-upgrade/path-jail-dotdot-prefix-false-reject.test.ts",
+      "probe": "path-jail-dotdot-prefix-false-reject.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "只收紧相对段判定，真越界（../、符号链接逃逸）仍须拒绝",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-03T15:41:49.323Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "沙箱内名字以两个点开头的文件/目录（如 ..notes.md）被当成父目录逃逸而硬拒，读写列表全部不可用，应正常放行",
+      "observable": "沙箱内存在文件 '..notes.md'：resolveInSandbox 与 fs.read 应成功，现返回 ok=false / PATH_OUTSIDE_SANDBOX",
+      "evidence": [
+        "path-jail.ts:74-75 用 relative.startsWith('..') 判越界，'..notes.md' 的 relative 正是 '..notes.md'，被误判 PATH_OUTSIDE_SANDBOX",
+        "path-jail.ts:55 词法层只拒 === '..' 整段，故该名字能过词法校验，必定死在第 75 行"
+      ],
+      "releasedIn": "2.42.0",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "id": "hash-safe-equal-empty",
+      "title": "safeEqualHex 把两个空令牌判为相等",
+      "allowed": [
+        "src/utils/hash.ts"
+      ],
+      "judge": "tests/self-upgrade/hash-safe-equal-empty.test.ts",
+      "probe": "hash-safe-equal-empty.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "只改空串与长度不等的判等分支，不动正常等长摘要的比较结果",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-03T16:17:20.075Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "摘要/令牌比较时两侧皆空会返回 true，空对空被当成匹配；应 fail-closed 永不相等",
+      "observable": "safeEqualHex('','') 现返回 true，应返回 false（空令牌永不相等）",
+      "evidence": [
+        "src/utils/hash.ts:27 两侧皆空长度相等，绕过 false 分支直达 timingSafeEqual",
+        "src/utils/hash.ts:31 safeEqualHex('','') 现返回 true，空串被当作匹配令牌"
+      ],
+      "releasedIn": "2.43.0",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "id": "time-now-large-offset-invalid-date",
+      "title": "time.now 偏移溢出返回 NaN 时间戳却报成功",
+      "allowed": [
+        "src/tools/builtin/time-now.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/time-now-large-offset-invalid-date.test.ts",
+      "probe": "time-now-large-offset-invalid-date.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改 offsetDays 的 -36500..36500 上限，不动时区与 format 渲染",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-03T16:41:46.180Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "from 接近 JS Date 上限时叠加 offsetDays 会溢出成 Invalid Date，工具仍返回 ok:true 与 NaN 时间戳，调用方拿到坏时间",
+      "observable": "from=+275760-09-13、offsetDays=1 时不得返回 ok:true 且 epochMs=NaN，应报 invalid_args 或夹取合法时间",
+      "evidence": [
+        "time-now.tool.ts:63 date.getTime()+days*86400000 直接相加，跨越 Date 上下限即变 NaN",
+        "time-now.tool.ts:86-89 溢出后仍走成功分支，iso='Invalid Date'、epochMs=NaN 原样返回"
+      ],
+      "releasedIn": "2.44.0",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "id": "fs-list-recursive-depth-silent-truncate",
+      "title": "fs.list 递归深度硬上限静默截断仍报 complete=true",
+      "allowed": [
+        "src/tools/builtin/fs-list.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/fs-list-recursive-depth-silent-truncate.test.ts",
+      "probe": "fs-list-recursive-depth-silent-truncate.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不动软链处理与 maxEntries 语义",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-03T17:47:50.367Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "递归列出超过 6 层的目录时，深层条目被静默丢弃，complete 仍报 true，调用方以为列表完整。",
+      "observable": "7 层深目录 recursive=true：第7层文件缺失时 complete 不得为 true",
+      "evidence": [
+        "fs-list.tool.ts:111 递归仅 depth<6 才入队，更深目录不再展开",
+        "fs-list.tool.ts:78-81 complete 只在 maxEntries 达上限时置 false，深度截断无任何信号"
+      ],
+      "releasedIn": "2.45.0",
+      "completedAt": "2026-12-03"
+    },
+    {
+      "id": "approval-token-pipe-delimiter",
+      "title": "审批护 Token 绑定字段含竖线被误判为 MALFORMED",
+      "allowed": [
+        "src/utils/hmac.ts"
+      ],
+      "judge": "tests/self-upgrade/approval-token-pipe-delimiter.test.ts",
+      "probe": "approval-token-pipe-delimiter.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "strengthens": "Act",
+      "boundary": "不改 issueApprovalToken/verifyApprovalToken 对外签名与 t_ 前缀 token 结构，不改签名算法与 TTL 语义；只要求绑定字段含 '|' 时 issue→verify 仍判 ok",
+      "adoptedAt": "2026-12-04T01:57:01.960Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "token 载荷用 '|' 拼接、校验按 5 段切开：任何绑定字段（toolCallId/toolName）自带竖线时，签发自洽的合法令牌也被判 MALFORMED，真实调用拿不到审批",
+      "observable": "toolCallId 含 '|' 时 issue 后用同一 payload verify：期望 ok=true，现返回 reason=MALFORMED",
+      "evidence": [
+        "src/utils/hmac.ts:56 toPlainPayload 用 '|' 直接 join，字段内的竖线不转义",
+        "src/utils/hmac.ts:103 parts.length !== 5 就判 MALFORMED，含竖线的合法令牌落进这条"
+      ],
+      "releasedIn": "2.46.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "sse-event-undefined-data-frame",
+      "title": "sendSSEEvent 传 undefined 时吐出非法 JSON 帧（data: undefined）",
+      "allowed": [
+        "src/utils/sse.ts"
+      ],
+      "judge": "tests/self-upgrade/sse-event-undefined-data-frame.test.ts",
+      "probe": "sse-event-undefined-data-frame.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "strengthens": "Act",
+      "boundary": "不改 sendSSEEvent 对外签名与 SSE 帧结构（event:/data:/空行）；只要求 data 段始终是合法 JSON（undefined 载荷写 null 或省略该行），不引入新的导出",
+      "adoptedAt": "2026-12-04T05:04:58.559Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "SSE 帧的 data 段由 JSON.stringify 直接拼进模板串；payload 为 undefined（可选字段全缺的事件）时写出 `data: undefined`，客户端 JSON.parse 失败整条事件被丢。应改为省略 data 行或输出 null。",
+      "observable": "sendSSEEvent(res,'x',undefined) 写出的帧里 data 段必须是合法 JSON（null 或不写该行），不得出现字面 undefined",
+      "evidence": [
+        "sse.ts:22 帧体 `data: ${JSON.stringify(data)}`：JSON.stringify(undefined) 返回 undefined，拼出字面 `data: undefined`",
+        "sse.ts:21 仅挡 res.writableEnded，对 data 本身能否序列化没有任何判断，非法帧被原样写出"
+      ],
+      "releasedIn": "2.47.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "approval-secret-env-min-length",
+      "title": "env 注入的审批主密钥不做长度校验，1 字符即被当成合法密钥",
+      "allowed": [
+        "src/utils/approval-secret.ts"
+      ],
+      "judge": "tests/self-upgrade/approval-secret-env-min-length.test.ts",
+      "probe": "approval-secret-env-min-length.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改 env 优先级顺序、不碰落盘路径与文件权限逻辑",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T05:51:46.043Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "落盘密钥要求 ≥32 字节，env 密钥却只要非空就照用；弱密钥会让审批 HMAC 可被离线爆破，且两条来源口径不一致",
+      "observable": "resolveApprovalSecret('abc', tmp) 返回的 value 长度必须 ≥32（或明确拒绝），不得原样返回 3 字符密钥",
+      "evidence": [
+        "src/utils/approval-secret.ts:34 `if (fromEnv.length > 0)` 直接把任意长度的 env 值当密钥返回，source='env'",
+        "src/utils/approval-secret.ts:42 同为密钥来源的文件路径却强制 `value.length >= MIN_LENGTH`(32)，同函数内两把尺子"
+      ],
+      "releasedIn": "2.48.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "digest-nested-volatile-not-normalized",
+      "title": "嵌套参数里的易变字段未归一，同一调用被判成不同签名",
+      "allowed": [
+        "src/utils/digest.ts"
+      ],
+      "judge": "tests/self-upgrade/digest-nested-volatile-not-normalized.test.ts",
+      "probe": "digest-nested-volatile-not-normalized.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改顶层 volatile 语义、不改 callSignature 的拼接格式与导出签名",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T07:06:04.924Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "timeoutMs/maxBytes 等易变字段只在顶层被剔除；嵌在一层对象里时签名就不同，同一逻辑调用的重复不再被识别成循环，重放可能与审批绑定作者不同理解的口径。",
+      "observable": "argsDigest({o:{timeoutMs:1}}) 必须等于 argsDigest({o:{timeoutMs:2}})，且与只差嵌套 maxBytes 的同样相等",
+      "evidence": [
+        "digest.ts:18 `.filter(([key]) => !(topLevel && VOLATILE_KEYS.has(key)))` 递归时 topLevel=false，嵌套易变键永不被剔除",
+        "digest.ts:14 数组/对象递归一律传 false，于是 {opts:{timeoutMs:1}} 与 {opts:{timeoutMs:2}} 得到两个不同 digest"
+      ],
+      "releasedIn": "2.49.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "web-search-rss-cdata-snippet",
+      "title": "RSS 摘要被 CDATA 包裹时整段吞成空串",
+      "allowed": [
+        "src/tools/builtin/web-search.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/web-search-rss-cdata-snippet.test.ts",
+      "probe": "web-search-rss-cdata-snippet.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改解析接口与 5 条上限，不引入新依赖，不动网络请求",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T07:58:39.835Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "检索结果的 description 若用 CDATA 包裹，摘要会被整段删成空串，模型只剩标题和链接，无法判断相关性。",
+      "observable": "parseBingRss 输入 CDATA 摘要的 item：snippet 必须含原文，不能是空串",
+      "evidence": [
+        "web-search.tool.ts:45 `<[^>]+>` 把整个 `<![CDATA[文本]]>` 当一个标签删掉，摘要变空串",
+        "web-search.tool.ts:26 parseBingRss 已导出，输入带 CDATA 的 item 时 snippet 为空、title/link 正常"
+      ],
+      "releasedIn": "2.50.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "json-repair-truncated-trailing-comma",
+      "title": "截断的 JSON 带尾随逗号时修复串不起来，回执仍是失败",
+      "allowed": [
+        "src/utils/json-repair.ts"
+      ],
+      "judge": "tests/self-upgrade/json-repair-truncated-trailing-comma.test.ts",
+      "probe": "json-repair-truncated-trailing-comma.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "strengthens": "Act",
+      "boundary": "不改 repairJson 对外签名与 fail-closed 语义（真正无法还原的输入仍 ok=false）；只要求「截断且末尾是逗号」的可还原输入修复成功并产出 value",
+      "adoptedAt": "2026-12-04T08:20:17.580Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "LLM 输出被截断成 `{\"a\":1,` 时，尾随逗号与补括号两次修复互不生效，repairJson 仍判失败，模型被要求原样重试",
+      "observable": "repairJson('{\"a\": 1,') 必须 ok=true 且 value 为 {a:1}，不能返回 ok=false",
+      "evidence": [
+        "json-repair.ts:56 先删尾随逗号，json-repair.ts:62 才补括号，补上的 `}` 不会再触发一次删逗号",
+        "json-repair.ts:165 只在逗号后面紧跟 `}` / `]` 时才删，逗号位于末尾时 j 越界直接保留"
+      ],
+      "releasedIn": "2.51.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "tool-name-truncate-trailing-underscore",
+      "title": "线名截断到 64 字节后末尾留下下划线，破坏「边界修剪」不变式",
+      "allowed": [
+        "src/utils/tool-name.ts"
+      ],
+      "judge": "tests/self-upgrade/tool-name-truncate-trailing-underscore.test.ts",
+      "probe": "tool-name-truncate-trailing-underscore.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改 64 字节上限、不放开字符集、不改点位点号双轨约定",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T08:34:55.310Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "sanitizeToolName 先修剪边界再截断，长规范的线名会以 '_' 结尾；uniquifyWireNames 再拼后缀就出现 '__'，与「下划线连续折叠」的约定自相矛盾，模型侧线名形态不可预期。",
+      "observable": "sanitizeToolName 对超长多段规范名，结果末字符必须是字母或数字；uniquifyWireNames 输出不得含 '__'",
+      "evidence": [
+        "tool-name.ts:30 先 trim 后 slice(0,64)，截断落在分隔符上时末尾 '_' 不再被修剪（注释第 22-23 行承诺边界必被修剪）",
+        "tool-name.ts:72 冲突时用 base.slice(..)+'_2'，base 已带尾 '_' → 线名出现 '__'，与 line 27 的 _ {2,} 折叠规则相反"
+      ],
+      "releasedIn": "2.52.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "sandbox-probe-creates-missing-root",
+      "title": "沙箱探针在根不存在时凭空建目录并报「可写」",
+      "allowed": [
+        "src/utils/sandbox-probe.ts"
+      ],
+      "judge": "tests/self-upgrade/sandbox-probe-creates-missing-root.test.ts",
+      "probe": "sandbox-probe-creates-missing-root.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改「真实写入才算可写」的语义，不动 TTL 缓存与 .codelens 探针文件位置",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T08:59:23.033Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "探测一个不存在的沙箱根时，探针自己把整条路径 mkdir 出来再写文件，于是返回「可写」，还在磁盘上留下凭空创建的目录",
+      "observable": "probeSandboxWritable(指向不存在的目录, ttlMs=0) 必须返回 false，且该目录不得被创建出来",
+      "evidence": [
+        "sandbox-probe.ts:58 `mkdirSync(probeDir, { recursive: true })` 对不存在的根会把整条路径建出来，随后 writeFileSync 必然成功，doProbe 返回 true",
+        "sandbox-probe.ts:87-92 probeSandboxWritable 只拦空串，不校验 sandboxRoot 是否存在/是目录，错误结论还会进 5 秒缓存"
+      ],
+      "releasedIn": "2.53.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "http-invalid-header-kind",
+      "title": "非法请求头被当成可重试网络错误",
+      "allowed": [
+        "src/tools/builtin/http-request.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/http-invalid-header-kind.test.ts",
+      "probe": "http-invalid-header-kind.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改 SSRF 校验与重定向逻辑，不改出站头逐字直传的语义，不新增字段",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T09:17:13.470Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "请求头含非法字符时 Node 同步抛错，现在被归成 network + retryable，模型会无限重试一个永远失败的输入",
+      "observable": "headers 传非法头名（如 \"bad header\":\"1\"）：ok=false 且 kind 不得为 network，也不得标 retryable=true",
+      "evidence": [
+        "http-request.tool.ts:188-190 头名/头值只做 String() 直传，不校验空格、CR/LF 等非法字符",
+        "http-request.tool.ts:236-244 非 TIMEOUT/ABORTED 的异常一律落为 kind:network、retryable:true"
+      ],
+      "releasedIn": "2.54.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "kill-process-tree-async-return",
+      "title": "杀进程树只异步拉起 taskkill 就返回，进程其实还活着",
+      "allowed": [
+        "src/tools/builtin/process-tree.ts"
+      ],
+      "judge": "tests/self-upgrade/kill-process-tree-async-return.test.ts",
+      "probe": "kill-process-tree-async-return.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不改 POSIX 进程组语义，也不把清理失败升级成抛错盖住真实错误",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T09:54:40.542Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "超时/中止分支调用 killProcessTree 后函数立刻返回，Windows 上目标进程仍在跑，端口不复用、工作区删不掉；返回时应已同步终止",
+      "observable": "killProcessTree(pid) 返回后立刻 process.kill(pid,0) 必须抛 ESRCH；现状此刻仍存活",
+      "evidence": [
+        "process-tree.ts:22-26 spawn('taskkill',…) 只挂了一个 error 回调，从不等待，函数随后就 return",
+        "process-tree.ts:34 处直接 return，调用点拿不到「进程已停」的信号，却按已清理继续执行"
+      ],
+      "releasedIn": "2.55.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "tsc-diagnostic-carry-head-drop",
+      "title": "超长 tsc 诊断行被截掉定位头，计数漏报",
+      "allowed": [
+        "src/tools/builtin/type-check.tool.ts"
+      ],
+      "judge": "tests/self-upgrade/tsc-diagnostic-carry-head-drop.test.ts",
+      "probe": "tsc-diagnostic-carry-head-drop.probe.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 3,
+      "status": "done",
+      "boundary": "不动 tsc 调用与错误码口径，只修截断后仍能识别诊断行",
+      "strengthens": "Act",
+      "adoptedAt": "2026-12-04T11:40:12.381Z",
+      "adoptedBy": "auto-adopt",
+      "gap": "单行 tsc 诊断超过 8192 字符时只保留尾部，文件名:行:列被切掉，正则不匹配，total 少报为 0，模型以为类型干净",
+      "observable": "parseTscOutput 传入一条 8192 字符以上的单行 TS 诊断，total 必须为 1 且给出 file 与 line",
+      "evidence": [
+        "type-check.tool.ts:70 `carry = carry.slice(-8192)` 保留尾部、丢掉行首的 `src/a.ts(1,1):`",
+        "type-check.tool.ts:82 DIAG_RE 用 `^(.+?)\\(` 锚定行首，头被切后整行失配，total 不再递增（违背第 55 行「计数全量」承诺）"
+      ],
+      "releasedIn": "2.56.0",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "policy-rollback-toast-semantics",
+      "title": "回滚 toast 语义：追加新版本时不得宣称未产生新版本",
+      "allowed": [
+        "client/src/components/agent/PolicyVersionsModal.tsx"
+      ],
+      "judge": "client/tests/policy-rollback-toast.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.57.0",
+      "boundary": "不改回滚 API 契约与二次确认交互；只要求 toast 准确区分追加与幂等",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "modal-focus-restore",
+      "title": "Modal 关闭后焦点归还触发元素（WAI-ARIA dialog）",
+      "allowed": [
+        "client/src/components/common/Modal.tsx"
+      ],
+      "judge": "client/tests/modal-focus-restore.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.58.0",
+      "boundary": "不改 Modal 对外 props 与 Esc/焦点圈禁行为；只补关闭后焦点归还",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "pct-nan-infinity-guard",
+      "title": "pct 非有限数不得泄漏 NaN%/Infinity%",
+      "allowed": [
+        "client/src/components/agent/judge-run-badges.tsx"
+      ],
+      "judge": "client/tests/judge-pct-nan.test.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.59.0",
+      "boundary": "不改 pct 对有限比例的格式化口径；只补非有限数占位",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "run-stage-unknown-fallback",
+      "title": "未知运行阶段不得静默渲染空白文案",
+      "allowed": [
+        "client/src/components/agent/RunStageBanner.tsx"
+      ],
+      "judge": "client/tests/run-stage-banner-unknown.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.60.0",
+      "boundary": "不改已知阶段文案与计时/中止交互；只补未知阶段兜底",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "warning-toast-hover-pause",
+      "title": "WarningToast 悬停暂停自动消失（注释承诺兑现）",
+      "allowed": [
+        "client/src/components/common/WarningToast.tsx"
+      ],
+      "judge": "client/tests/warning-toast-hover-pause.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.61.0",
+      "boundary": "不改 5s 时长与关闭语义；只兑现悬停暂停",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "tool-approval-labels-fallback",
+      "title": "审批栏未知风险/模式枚举不得静默空白（安全提示不可丢）",
+      "allowed": [
+        "client/src/components/agent/ToolApprovalBar.tsx"
+      ],
+      "judge": "client/tests/tool-approval-labels-fallback.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.62.0",
+      "boundary": "不改已知枚举标签与审批交互；只补未知枚举兜底",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "session-sidebar-filter-null",
+      "title": "会话搜索过滤对缺省 title/model 不得崩溃",
+      "allowed": [
+        "client/src/components/layout/SessionSidebar.tsx"
+      ],
+      "judge": "client/tests/session-sidebar-filter-null.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.63.0",
+      "boundary": "不改搜索匹配语义与列表交互；只补脏数据兜底",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "run-report-card-fmt-nan",
+      "title": "运行汇报卡 token 格式化不得泄漏 NaN/Infinity",
+      "allowed": [
+        "client/src/components/agent/RunReportCard.tsx"
+      ],
+      "judge": "client/tests/run-report-card-fmt-nan.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.64.0",
+      "boundary": "不改正常 k 缩写与汇报卡结构；只补非有限数守卫",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "tool-call-diff-header-tone",
+      "title": "diff 文件头 +++/--- 不得着色成增删行",
+      "allowed": [
+        "client/src/components/agent/ToolCallDiff.tsx"
+      ],
+      "judge": "client/tests/tool-call-diff-header-tone.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.65.0",
+      "boundary": "不改 diff 内容与截断策略；只修着色判定顺序",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "tool-call-card-unknown-status",
+      "title": "工具卡未知 status 不得崩溃（需状态兜底）",
+      "allowed": [
+        "client/src/components/agent/ToolCallCard.tsx"
+      ],
+      "judge": "client/tests/tool-call-card-clip-suffix.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.66.0",
+      "boundary": "不改七态正常映射与折叠纪律；只补未知状态兜底",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "judge-panel-score-nan",
+      "title": "判决面板 score 缺省不得渲染 NaN 得分",
+      "allowed": [
+        "client/src/components/agent/JudgePanelModal.tsx"
+      ],
+      "judge": "client/tests/judge-panel-score-nan.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.67.0",
+      "boundary": "不改正常得分展示与面板结构；只补非有限数守卫",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "model-capability-limit-nan-guard",
+      "title": "模型能力面板调用限制 NaN/Infinity 不得泄漏",
+      "allowed": [
+        "client/src/components/settings/ModelCapabilityPanel.tsx"
+      ],
+      "judge": "client/tests/model-capability-nan-guard.test.ts",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.68.0",
+      "boundary": "不改正常数字格式化与 null/undefined 未标注分支；只补非有限数守卫",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "rsi-iteration-gate-confidence-nan",
+      "title": "迭代闸门置信度 NaN/undefined 不得泄漏或崩溃",
+      "allowed": [
+        "client/src/components/agent/RsiIterationGate.tsx"
+      ],
+      "judge": "client/tests/rsi-iteration-gate-confidence-nan.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.69.0",
+      "boundary": "不改正常 confidence 显示路径；只补非有限数守卫",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "model-market-fmtcount-nan-guard",
+      "title": "模型市场 fmtCount 与并发行 NaN/Infinity 不得泄漏",
+      "allowed": [
+        "client/src/components/settings/ModelMarket.tsx"
+      ],
+      "judge": "client/tests/model-market-fmtcount-nan-guard.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.70.0",
+      "boundary": "不改正常数字格式化路径；只补非有限数守卫（fmtCount + maxConcurrent 直插两处）",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "judge-trend-avgscore-nan",
+      "title": "判据趋势平均分 NaN 不得泄漏",
+      "allowed": [
+        "client/src/components/agent/JudgeTrendView.tsx"
+      ],
+      "judge": "client/tests/judge-trend-avgscore-nan.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.71.0",
+      "boundary": "不改正常 avgScore 显示路径；只补有限数守卫",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "resume-conflict-expected-sha-guard",
+      "title": "续跑冲突卡 expectedSha256 缺失不得崩溃",
+      "allowed": [
+        "client/src/components/agent/ResumeConflictCard.tsx"
+      ],
+      "judge": "client/tests/resume-conflict-expected-sha-guard.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.72.0",
+      "boundary": "不改正常哈希显示路径；只补 expectedSha256 缺失兜底（与 actualSha256 对称）",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "topbar-theme-meta-unknown-guard",
+      "title": "顶栏未知主题枚举查表不得崩溃",
+      "allowed": [
+        "client/src/components/layout/TopBar.tsx"
+      ],
+      "judge": "client/tests/topbar-theme-meta-unknown-guard.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.73.0",
+      "boundary": "不改已知主题图标/标签；未知 theme 回落 THEME_META.system",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "mcpserver-status-meta-unknown-guard",
+      "title": "MCP 列表未知 server.status 查表不得崩溃",
+      "allowed": [
+        "client/src/components/settings/McpZone.tsx"
+      ],
+      "judge": "client/tests/mcpserver-status-meta-unknown-guard.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.74.0",
+      "boundary": "不改已知 status 标签/色；未知 status 回落中性色 + 原串",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
+    },
+    {
+      "id": "toast-variant-config-unknown-guard",
+      "title": "Toast 未知 variant 解构不得崩溃",
+      "allowed": [
+        "client/src/components/common/Toast.tsx"
+      ],
+      "judge": "client/tests/toast-variant-config-unknown-guard.test.tsx",
+      "mode": "red-baseline",
+      "maxAttempts": 1,
+      "strengthens": "Act",
+      "status": "done",
+      "releasedIn": "2.75.0",
+      "boundary": "不改已知 variant 图标/色；未知 variant 回落 info",
+      "adoptedBy": "human-frontend-custody-2026-12-04",
+      "attribution": "human",
+      "completedAt": "2026-12-04"
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "id": "hash-safe-equal-empty",
+  "title": "safeEqualHex 把两个空令牌判为相等",
+  "allowed": [
+    "src/utils/hash.ts"
+  ],
+  "judge": "tests/self-upgrade/hash-safe-equal-empty.test.ts",
+  "probe": "hash-safe-equal-empty.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "只改空串与长度不等的判等分支，不动正常等长摘要的比较结果"
+}

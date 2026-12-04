@@ -49,7 +49,10 @@ export function SessionSidebar({ onNavigate, className }: SessionSidebarProps) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return sorted;
-    return sorted.filter((s) => s.title.toLowerCase().includes(q) || s.model.toLowerCase().includes(q));
+    // 后端脏数据/旧数据可能缺省 title/model——逐条兜底为字符串，避免一条脏数据崩掉整个侧栏。
+    return sorted.filter(
+      (s) => String(s.title ?? '').toLowerCase().includes(q) || String(s.model ?? '').toLowerCase().includes(q),
+    );
   }, [sorted, query]);
 
   const handleCreate = async (): Promise<void> => {

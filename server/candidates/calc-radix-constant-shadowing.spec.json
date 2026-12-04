@@ -1,0 +1,13 @@
+{
+  "id": "calc-radix-constant-shadowing",
+  "title": "非十进制下与常量同名的合法数字位被当成常量",
+  "allowed": [
+    "src/tools/builtin/expression-parser.ts"
+  ],
+  "judge": "tests/self-upgrade/calc-radix-constant-shadowing.test.ts",
+  "probe": "calc-radix-constant-shadowing.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改十进制下 pi/e/tau 常量语义，不加新参数与新导出"
+}

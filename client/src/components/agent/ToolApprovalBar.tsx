@@ -55,6 +55,9 @@ export function ToolApprovalBar({ approval, onSettled }: ToolApprovalBarProps) {
   const expired = remainMs <= 0;
   const locked = approval.receipt?.disabled === true;
   const mismatchCount = approval.mismatchCount;
+  // 后端 risk/mode 枚举可能先行演进——未知值必须给兜底标签，风险提示不允许静默空白。
+  const riskLabel: string = RISK_LABEL[approval.risk] ?? '未知风险';
+  const modeLabel: string = MODE_LABEL[approval.approvalMode] ?? '未知确认模式';
 
   // AUDIT-005 客户端：两步确认进度与瞬时锁定
   const isTwoStep = approval.approvalMode === 'two_step';
@@ -142,14 +145,14 @@ export function ToolApprovalBar({ approval, onSettled }: ToolApprovalBarProps) {
       {/* 头部：模式 + 风险 + 倒计时 */}
       <div className="flex items-center gap-2">
         <ShieldCheck size={14} className="shrink-0 text-warning" />
-        <span className="text-xs font-medium text-text-primary">{MODE_LABEL[approval.approvalMode]}</span>
+        <span className="text-xs font-medium text-text-primary">{modeLabel}</span>
         <span
           className={cn(
             'rounded px-1.5 py-0.5 text-xs',
             approval.risk === 'high' ? 'bg-danger-subtle text-danger' : 'bg-bg-inset text-text-secondary',
           )}
         >
-          {RISK_LABEL[approval.risk]}
+          {riskLabel}
         </span>
         <span className={cn('ml-auto flex items-center gap-1 font-mono text-xs', countdownClass(remainMs))}>
           <Timer size={11} />

@@ -1,0 +1,13 @@
+{
+  "id": "fs-list-recursive-depth-silent-truncate",
+  "title": "fs.list 递归深度硬上限静默截断仍报 complete=true",
+  "allowed": [
+    "src/tools/builtin/fs-list.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/fs-list-recursive-depth-silent-truncate.test.ts",
+  "probe": "fs-list-recursive-depth-silent-truncate.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不动软链处理与 maxEntries 语义"
+}

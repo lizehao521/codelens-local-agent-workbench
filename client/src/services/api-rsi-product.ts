@@ -4,6 +4,7 @@
  * D2（前端 stores/services，首次需人批）。
  */
 import { ApiError, parseErrorResponse } from './api-http';
+import { REQUEST_TIMEOUT_MS } from './api-http';
 
 /** 四维覆盖读数：Act / Judge / Memory / Update 题数分布。 */
 export interface DimensionCoverage {
@@ -27,7 +28,7 @@ export interface UpdateChainEvidence {
 export async function getProductCoverage(): Promise<DimensionCoverage> {
   let res: Response;
   try {
-    res = await fetch('/api/v1/rsi/product/coverage', { cache: 'no-store' });
+    res = await fetch('/api/v1/rsi/product/coverage', { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch {
     throw new ApiError('BACKEND_UNREACHABLE', '无法连接后端服务（可能未启动或端口不通），启动后点「重试」即可。', 0);
   }
@@ -39,7 +40,7 @@ export async function getProductCoverage(): Promise<DimensionCoverage> {
 export async function getUpdateChainEvidence(sessionId: string): Promise<UpdateChainEvidence> {
   let res: Response;
   try {
-    res = await fetch(`/api/v1/rsi/product/update-chain?session=${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+    res = await fetch(`/api/v1/rsi/product/update-chain?session=${encodeURIComponent(sessionId)}`, { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch {
     throw new ApiError('BACKEND_UNREACHABLE', '无法连接后端服务（可能未启动或端口不通），启动后点「重试」即可。', 0);
   }

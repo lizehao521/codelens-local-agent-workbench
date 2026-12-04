@@ -1,0 +1,13 @@
+{
+  "id": "time-now-large-offset-invalid-date",
+  "title": "time.now 偏移溢出返回 NaN 时间戳却报成功",
+  "allowed": [
+    "src/tools/builtin/time-now.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/time-now-large-offset-invalid-date.test.ts",
+  "probe": "time-now-large-offset-invalid-date.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改 offsetDays 的 -36500..36500 上限，不动时区与 format 渲染"
+}

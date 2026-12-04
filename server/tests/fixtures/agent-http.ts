@@ -13,10 +13,15 @@ export async function runAgentStream(
   body: Record<string, unknown>,
   onEvent: (event: SseEvent) => Promise<void> | void,
   stopAfter: string[] = ['done', 'error'],
+  deviceToken?: string | null,
 ): Promise<{ status: number; events: SseEvent[] }> {
   const res = await fetch(`${base}/api/v1/agent/stream`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    // X2：带归属会话须属主令牌（tests 用与真实客户端同一条校验链）
+    headers: {
+      'Content-Type': 'application/json',
+      ...(deviceToken ? { 'X-Device-Token': deviceToken } : {}),
+    },
     body: JSON.stringify(body),
   });
   const reader = res.body!.getReader();

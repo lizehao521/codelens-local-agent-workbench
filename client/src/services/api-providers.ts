@@ -1,6 +1,7 @@
 // 健康与 Provider 端点（自 api.ts 拆出；公开导出面不变）
 import type { Provider } from '../types';
 import { ApiError, get } from './api-http';
+import { REQUEST_TIMEOUT_MS } from './api-http';
 
 /** GET /api/health —— StatusBar 连接状态点（含 db/mcp/sandbox） */
 export async function getHealth(): Promise<{
@@ -8,7 +9,7 @@ export async function getHealth(): Promise<{
   db: { ok: boolean };
   mcp: { servers: number; healthy: number };
 }> {
-  const res = await fetch('/api/health');
+  const res = await fetch('/api/health', { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (!res.ok) throw new ApiError(`HTTP_${res.status}`, '健康检查失败', res.status);
   return (await res.json()) as {
     status: string;

@@ -29,7 +29,7 @@ export function TopBar() {
     setTheme(next);
   };
 
-  const ThemeIcon = THEME_META[theme].icon;
+  const ThemeIcon = (THEME_META[theme] ?? THEME_META.system).icon;
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border app-glass app-edge px-3">
@@ -65,7 +65,7 @@ export function TopBar() {
 
       <IconButton
         icon={<ThemeIcon size={20} />}
-        label={`主题：${THEME_META[theme].label}（点击切换）`}
+        label={`主题：${(THEME_META[theme] ?? THEME_META.system).label}（点击切换）`}
         alwaysVisible
         onClick={cycleTheme}
       />

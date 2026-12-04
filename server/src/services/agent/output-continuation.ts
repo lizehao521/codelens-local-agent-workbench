@@ -28,10 +28,21 @@ export interface ContinuationStageSink {
   emitStage(stage: string, detail: string): void;
 }
 
+/**
+ * A-17：reasoning-only 截断——预算全烧在思维链、正文一字未出。
+ * 这类不能走「续写锚点」路径（没有半截正文可续，落空锚点只会让下一轮从头重烧），
+ * 必须由 agent-loop 走「纯放大预算重跑」的独立分支。
+ */
+export function isReasoningOnlyTruncation(turn: TurnIR): boolean {
+  return turn.finishReason === 'length' && turn.text.trim() === '' && turn.reasoning.trim() !== '';
+}
+
 /** 是否因 length 截断且无工具调用而需要「放大预算 + 续写」。 */
 export function shouldRetryTruncated(turn: TurnIR, retryCount: number, maxRetries: number): boolean {
   if (turn.finishReason !== 'length') return false;
   if (turn.toolCalls.length > 0) return false;
+  // A-17：空正文（reasoning 烧光）不落续写锚点，交给独立分支处理。
+  if (isReasoningOnlyTruncation(turn)) return false;
   return retryCount < maxRetries;
 }
 

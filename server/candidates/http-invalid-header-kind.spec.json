@@ -1,0 +1,13 @@
+{
+  "id": "http-invalid-header-kind",
+  "title": "非法请求头被当成可重试网络错误",
+  "allowed": [
+    "src/tools/builtin/http-request.tool.ts"
+  ],
+  "judge": "tests/self-upgrade/http-invalid-header-kind.test.ts",
+  "probe": "http-invalid-header-kind.probe.ts",
+  "mode": "red-baseline",
+  "maxAttempts": 3,
+  "status": "candidate",
+  "boundary": "不改 SSRF 校验与重定向逻辑，不改出站头逐字直传的语义，不新增字段"
+}

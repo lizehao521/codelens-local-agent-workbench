@@ -201,7 +201,7 @@ function RunsView({ runs, coverageThreshold }: { runs: JudgeRunSummary[]; covera
                   <span className="rounded border border-border px-1 text-[10px] text-text-tertiary">规则判</span>
                 )}
                 <span className="text-[11px] text-text-tertiary">
-                  得分 {(r.score * 100).toFixed(0)} · 覆盖率 {pct(r.coverage)}（{r.executed}/{r.total}）
+                  得分 {Number.isFinite(r.score) ? (r.score * 100).toFixed(0) : '—'} · 覆盖率 {pct(r.coverage)}（{r.executed}/{r.total}）
                   <span className="ml-1">全塔 {pct(r.towerCoverage)}</span>
                 </span>
                 {r.degraded && (
