@@ -244,6 +244,7 @@ export function createMonotonicApplyHookFromUpdate(policy: {
   mode?: 'observe' | 'enforce';
   historyVerdicts?: (excludeRunId: number) => import('../judge/types.js').CriterionVerdict[][];
   criticalCriteria?: Set<string>;
+  onDecision?: (info: { mode: 'observe' | 'enforce'; outcome: string; reason: string; lessons: string[] }) => void;
 }): MonotonicApplyHook {
   return createMonotonicApplyHook({
     getCurrentPolicy: () => {
@@ -255,6 +256,7 @@ export function createMonotonicApplyHookFromUpdate(policy: {
     mode: opts?.mode ?? 'observe',
     historyVerdicts: opts?.historyVerdicts,
     criticalCriteria: opts?.criticalCriteria,
+    onDecision: opts?.onDecision as never,
   });
 }
 
@@ -273,6 +275,10 @@ export function createMonotonicApplyHookFromJudgeRepo(policy: {
   rsi?: { verdictForRun(judgeRunId: number): 'improved' | 'not_improved' | 'undecidable' | 'refused' | null } | null;
 }): MonotonicApplyHook {
   const hook = createMonotonicApplyHookFromUpdate(policy, {
+    // E15：隔离/回滚必须可观测——默认打服务端日志（调用方可注入 onDecision 覆盖）
+    onDecision: (info) => {
+      if (info.outcome === 'reject') console.warn('[monotonic-gate] 隔离经验:', info.reason);
+    },
     mode: env?.mode ?? (process.env.MONOTONIC_GATE_MODE === 'enforce' ? 'enforce' : 'observe'),
     historyVerdicts: (excludeRunId: number) => judgeRepo.listRuns({ limit: 5 }).filter((r) => r.id !== excludeRunId).map((r) => judgeRepo.listVerdicts(r.id).map((v) => ({
       layer: 'L1' as const,

@@ -36,8 +36,8 @@ export interface AppOptions {
 
 const CSP_DIRECTIVES: Record<string, string[]> = {
   'default-src': ["'self'"],
-  // RSI 看板用 CDN ECharts / Tailwind / Lucide —— 开发态看板，放行知名 CDN
-  'script-src': ["'self'", 'cdn.jsdelivr.net', 'cdn.tailwindcss.com', 'unpkg.com'],
+  // RSI 看板只用到 jsdelivr 的 ECharts（E6：tailwind/unpkg 无引用，撤白名单收窄供应链面）
+  'script-src': ["'self'", 'cdn.jsdelivr.net'],
   'style-src': ["'self'", "'unsafe-inline'", 'cdn.jsdelivr.net', 'fonts.googleapis.com'],
   'img-src': ["'self'", 'data:', 'cdn.jsdelivr.net'],
   'connect-src': ["'self'", 'cdn.jsdelivr.net'],

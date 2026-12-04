@@ -14,7 +14,7 @@ import { RotateCcw, GitBranch } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { cn } from '../../lib/cn';
 import { useAsyncData } from '../../hooks/useAsyncData';
-import { getPolicyVersions, rollbackPolicy, type PolicyVersionView } from '../../services/api';
+import { getPolicyVersions, rollbackPolicy, isRollbackJudgment, type PolicyVersionView } from '../../services/api';
 import { useUiStore } from '../../stores/uiStore';
 
 function fmtTime(ms: number): string {
@@ -150,6 +150,9 @@ function VersionRow({
         </div>
       </div>
 
+      {isRollbackJudgment(item.sourceJudgment) && (
+        <span className="mr-1 rounded-sm bg-bg-tertiary px-1 text-[10px] text-text-secondary">回滚</span>
+      )}
       {item.sourceJudgment && (
         <p className="mt-1 truncate text-[10px] text-text-tertiary" title={item.sourceJudgment}>
           来源：{item.sourceJudgment}

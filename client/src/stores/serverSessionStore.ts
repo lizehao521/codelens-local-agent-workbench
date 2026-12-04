@@ -50,6 +50,9 @@ export interface ServerSessionState {
   reconcileAfterRun: () => Promise<void>;
 }
 
+/** E2：详情请求代次——并发 selectSession 时只认最后一次，过期响应丢弃。 */
+let detailSeq = 0;
+
 export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
   sessions: [],
   activeSessionId: loadActiveSessionId(),
@@ -71,6 +74,7 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
       } else if (data.items.length > 0) {
         await get().selectSession(data.items[0].id);
       } else {
+        detailSeq++; // E4-F1（B 端补充）：空列表分支同样作废在途详情
         set({ activeSessionId: null, messages: [] });
         useToolCallStore.getState().reset();
         saveActiveSessionId(null);
@@ -84,10 +88,12 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
   },
 
   selectSession: async (id) => {
+    const reqId = ++detailSeq; // E2：并发选会话只认最后一次请求
     set({ detailLoading: true, activeSessionId: id, lastError: null });
     saveActiveSessionId(id);
     try {
       const detail = await getSessionDetail(id, get().deviceToken);
+      if (reqId !== detailSeq) return; // 过期响应：期间又选了别的会话
       // P1-6：详情里的 toolCalls 是工具审计链的权威数据——messages 的 tool 段
       // 只存 callId，不在此水合 toolCallStore，刷新/跨设备恢复后卡片全部渲染 null。
       useToolCallStore.getState().hydrate(detail.toolCalls ?? []);
@@ -99,9 +105,11 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
         detailLoading: false,
       });
     } catch (err) {
+      if (reqId !== detailSeq) return; // E2：过期失败不再覆盖新会话状态
       // 失败也清空工具存储：残留的上个会话卡片会错挂到新会话的消息上
       useToolCallStore.getState().reset();
       set({
+        messages: [], // E4-F2：失败不留上个会话的消息（避免与清空的工具卡错配）
         detailLoading: false,
         lastError: err instanceof Error ? err.message : '会话详情加载失败',
       });
@@ -109,6 +117,7 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
   },
 
   createOnServer: async (input) => {
+    detailSeq++; // E4-F1：新建会话作废在途 selectSession 响应，旧详情不得覆盖新会话视图
     const data = await createSession(input);
     if (data.deviceToken) {
       saveDeviceToken(data.deviceToken);
@@ -125,6 +134,7 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
   },
 
   removeOnServer: async (id) => {
+    detailSeq++; // E4-F1：删除会话同样作废在途详情
     await deleteSession(id, get().deviceToken);
     const rest = get().sessions.filter((s) => s.id !== id);
     const wasActive = get().activeSessionId === id;

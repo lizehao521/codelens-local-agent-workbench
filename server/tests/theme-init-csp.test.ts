@@ -28,6 +28,9 @@ describe('D3/D15 CSP 与主题引导', () => {
 
   it('CSP script-src 允许同源脚本', () => {
     expect(appSource).toContain("'script-src'");
+    // E6：未引用的 CDN 不得留在白名单（供应链攻击面收窄）
+    expect(appSource).not.toContain('cdn.tailwindcss.com');
+    expect(appSource).not.toContain('unpkg.com');
     expect(appSource).toContain("'self'");
   });
 });

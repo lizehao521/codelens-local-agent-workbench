@@ -44,3 +44,8 @@ export async function getPolicyVersions(limit = 20): Promise<PolicyVersionsRespo
 export async function rollbackPolicy(version: number): Promise<{ rolledBackTo: number; currentVersion: number }> {
   return send<{ rolledBackTo: number; currentVersion: number }>('/policy/rollback', { version });
 }
+
+/** E3：该版本是否由回滚动作产生（source_judgment 机械标记 rollback:from-vX-to-vY）。 */
+export function isRollbackJudgment(sourceJudgment: string | null | undefined): boolean {
+  return typeof sourceJudgment === 'string' && sourceJudgment.startsWith('rollback:');
+}
