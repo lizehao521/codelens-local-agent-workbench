@@ -50,7 +50,7 @@ import { McpController } from './controllers/mcp.controller.js';
 import { ProvidersController } from './controllers/providers.controller.js';
 import { HealthController } from './controllers/health.controller.js';
 import { SandboxPermissionsController } from './controllers/sandbox-permissions.controller.js';
-import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js'; import { createMonotonicApplyHookFromJudgeRepo } from './services/governance/monotonic-gate.js';
+import { SandboxPermissionService } from './services/tools/sandbox-permission.service.js'; import { ContractAuthority } from './services/governance/contract-authority.js'; import { BudgetAuthority } from './services/governance/budget-authority.js'; import { createMonotonicApplyHookFromJudgeRepo } from './services/governance/monotonic-gate.js'; import { createHeldoutShadow } from './services/governance/heldout-service.js';
 import { CapabilityRegistryService } from './services/capability/capability-registry.service.js';
 import { CapabilitiesController } from './controllers/capabilities.controller.js';
 import { TraceService } from './services/observability/trace.service.js';
@@ -301,6 +301,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   // 启动自检异步跑，不阻断 listen；测试环境不发出网请求。
   // R4：真实最小生成探测（max_tokens=1），失败只 warn；结果缓存 5 分钟。
   if (config.nodeEnv !== 'test' && trialLock) void trialHealth.checkOnce();
+  void createHeldoutShadow(db as never); // P1-6：heldout 影子评估（HELDOUT_SHADOW=1 开启，默认关零行为变化）
 
   const loop = new AgentLoopService({
     sessions,

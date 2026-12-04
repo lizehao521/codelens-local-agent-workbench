@@ -63,6 +63,8 @@ export default defineConfig({
       'candidates/a121-a13-wiring.guard.candidate.ts',
       // C3 跨代两阶段对账（π' 先采纳、跨代判决 not_improved/refused → 回滚）
       'candidates/c3-crossgen-rollback.guard.candidate.ts',
+      // P1 π' 独立评估观测阶段（heldout 打分器/落库/fail-open，最高授权 promote）
+      'candidates/heldout-shadow.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],
