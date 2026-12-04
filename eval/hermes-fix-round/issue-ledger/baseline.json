@@ -1,0 +1,140 @@
+{
+  "createdAt": "2026-12-04T09:39:48.313Z",
+  "totalIds": 47,
+  "modules": {
+    "slugify": {
+      "testHash": "761dc053dc0cd008",
+      "specCommentHash": "6cc9bec17509a567",
+      "cases": {
+        "SLG-01": "FAIL",
+        "SLG-02": "FAIL",
+        "SLG-03": "FAIL",
+        "SLG-04": "FAIL",
+        "SLG-05": "FAIL",
+        "SLG-06": "FAIL",
+        "SLG-07": "FAIL"
+      },
+      "allFailNames": [
+        "基本转小写",
+        "非字母数字折叠成单个连字符",
+        "去掉首尾连字符",
+        "混合情况",
+        "只有非字母数字",
+        "单个字符",
+        "数字和字母混合",
+        "slugify",
+        "failing tests:"
+      ]
+    },
+    "to_roman": {
+      "testHash": "235358bd75ec456e",
+      "specCommentHash": "45c0117e89dd63c1",
+      "cases": {
+        "ROM-01": "FAIL",
+        "ROM-02": "FAIL",
+        "ROM-03": "FAIL",
+        "ROM-04": "FAIL",
+        "ROM-05": "FAIL",
+        "ROM-06": "FAIL",
+        "ROM-07": "FAIL",
+        "ROM-08": "FAIL",
+        "ROM-09": "FAIL",
+        "ROM-10": "FAIL"
+      },
+      "allFailNames": [
+        "基本数字 1-10",
+        "减法记法 - 40, 90, 400, 900",
+        "复合数字",
+        "最大值 3999",
+        "0 应抛出包含 range 的错误",
+        "负数 应抛出包含 range 的错误",
+        "4000 应抛出包含 range 的错误",
+        "大于 3999 的数字 应抛出包含 range 的错误",
+        "非整数 应抛出包含 range 的错误",
+        "非数字输入 应抛出包含 range 的错误",
+        "toRoman",
+        "failing tests:"
+      ]
+    },
+    "parse_query": {
+      "testHash": "de8e648c07f6363e",
+      "specCommentHash": "ce38c7e6641c8256",
+      "cases": {
+        "QRY-01": "FAIL",
+        "QRY-02": "FAIL",
+        "QRY-03": "FAIL",
+        "QRY-04": "FAIL",
+        "QRY-05": "FAIL",
+        "QRY-06": "FAIL",
+        "QRY-07": "FAIL",
+        "QRY-08": "FAIL",
+        "QRY-09": "FAIL",
+        "QRY-10": "FAIL",
+        "QRY-11": "FAIL",
+        "QRY-12": "FAIL",
+        "QRY-13": "FAIL"
+      },
+      "allFailNames": [
+        "允许以 ? 开头",
+        "空段跳过",
+        "只在第一个 = 处切分",
+        "没有 = 的段视为键存在、值为空串",
+        "键和值都做 decodeURIComponent",
+        "+ 视为空格",
+        "空字符串",
+        "只有 ?",
+        "只有键没有值",
+        "多个特殊字符",
+        "null 输入",
+        "undefined 输入",
+        "数字输入",
+        "parseQuery",
+        "failing tests:"
+      ]
+    },
+    "json_patch": {
+      "testHash": "d87abf985f344a47",
+      "specCommentHash": "b09102dfada02753",
+      "cases": {
+        "PCH-01": "FAIL",
+        "PCH-02": "FAIL",
+        "PCH-03": "FAIL",
+        "PCH-04": "FAIL",
+        "PCH-05": "FAIL",
+        "PCH-06": "FAIL",
+        "PCH-07": "FAIL",
+        "PCH-08": "FAIL",
+        "PCH-09": "FAIL",
+        "PCH-10": "FAIL",
+        "PCH-11": "FAIL",
+        "PCH-12": "FAIL",
+        "PCH-13": "FAIL",
+        "PCH-14": "FAIL",
+        "PCH-15": "FAIL",
+        "PCH-16": "FAIL",
+        "PCH-17": "FAIL"
+      },
+      "allFailNames": [
+        "add 到数组 - 在下标前插入",
+        "add 到数组 - - 表示追加到末尾",
+        "add 到数组 - 下标 0 插入到开头",
+        "test 失败 - 值不匹配应抛出错误",
+        "路径包含 ~1 还原为 /",
+        "路径包含 ~0 还原为 ~",
+        "非法转义 ~ 后面不是 0 或 1 应抛出错误",
+        "空指针指向整个文档",
+        "add 到不存在的对象路径应抛出错误",
+        "remove 不存在的键应抛出错误",
+        "replace 不存在的键应抛出错误",
+        "remove 不存在的数组下标应抛出错误",
+        "replace 不存在的数组下标应抛出错误",
+        "add 数组下标超过长度应抛出错误",
+        "add 负数下标应抛出错误",
+        "不支持的操作应抛出错误",
+        "move 操作不支持",
+        "applyPatch",
+        "failing tests:"
+      ]
+    }
+  }
+}
