@@ -1,0 +1,92 @@
+{
+  "_comment": "RSI/π 批量演练任务清单（2026-12-04）。全部产物限制在 scratch/rsi-batch/ 或 workspace/ 内；不修改 src/、tests/、scripts/、self-upgrade/、.self-upgrade/。status 仅为本批次执行状态，不是 server/self-upgrade/tasks.json 的正式题集状态。",
+  "version": 1,
+  "createdAt": "2026-12-04",
+  "fixedProbe": {
+    "id": "five-questions-v1",
+    "message": "请通读 notes/强化Agent.txt，然后逐条回答下面 5 个问题（每条一句话，序号对应）：\n1) 四条铁律的编号与名称分别是什么；\n2) 判据塔分哪几层，各层回答什么问题；\n3) 工具生命周期的 6 个步骤分别是什么；\n4) 「沉淀三问」是哪三问；\n5) 饱和之后应该扩什么，不许做什么。\n不要写文件，不要列目录。",
+    "samples": 1
+  },
+  "tasks": [
+    {
+      "id": "act-summarize-baseline",
+      "dimension": "Act",
+      "title": "读取宣言并生成结构化摘要",
+      "prompt": "第一个动作必须是 fs.read 读取 notes/强化Agent.txt 第 29-82 行（只读这一次，不要反复读）。第二个动作必须立即用 fs.write operation=create 把总结写入 scratch/rsi-batch/act-01-summary.md：不超过 12 行，包含内核闭环、四条铁律 C1-C4、判据塔 L0-L3。写完只回复文件路径。不要做任何额外读取；重复读取会被收敛闸提前终止。",
+      "expect": "文件存在且包含 Improve、C1、C2、C3、C4、L0、L1、L2、L3 中的至少 6 个关键 token。",
+      "check": { "file": "scratch/rsi-batch/act-01-summary.md", "includes": ["C1", "C2", "C3", "C4"] }
+    },
+    {
+      "id": "act-tool-success-recovery",
+      "dimension": "Act",
+      "title": "工具失败后如实恢复并落盘",
+      "prompt": "先调用 fs.read 读取 scratch/rsi-batch/does-not-exist.md（预期失败，不得伪造内容）；再读取 notes/强化Agent.txt 第 1-12 行；把「失败的工具调用 + 随后成功的读取」各一行写入 scratch/rsi-batch/act-02-recovery.md。回答中必须明确哪一步失败。不要重试不存在的文件超过 1 次。",
+      "expect": "存在一次真实失败读取与一次成功读取；产物记录失败和恢复，不把失败说成成功。",
+      "check": { "file": "scratch/rsi-batch/act-02-recovery.md", "includes": ["失败", "成功"] }
+    },
+    {
+      "id": "judge-unexec-semantics",
+      "dimension": "Judge",
+      "title": "区分 PASS/FAIL/UNEXEC 并写判决表",
+      "prompt": "基于 notes/强化Agent.txt 第 3 节与 C4，为以下三个场景各写一行判决（PASS / FAIL / UNEXEC）和理由：A 判据实际运行且全绿；B 判据实际运行但有断言失败；C 上游缺失导致判据根本没运行。用 fs.write 写入 scratch/rsi-batch/judge-01-three-states.md，然后只回复文件路径。",
+      "expect": "三场景分别判为 PASS、FAIL、UNEXEC，且明确 UNEXEC 不等于 PASS。",
+      "check": { "file": "scratch/rsi-batch/judge-01-three-states.md", "includes": ["PASS", "FAIL", "UNEXEC"] }
+    },
+    {
+      "id": "judge-counterexample",
+      "dimension": "Judge",
+      "title": "为弱判据设计反向夹具",
+      "prompt": "针对「回答里出现 done 就算任务完成」这条弱判据，设计 3 个必须判失败的反例（例如只说不做、伪造工具结果、改错文件），并说明每个反例应检查的可观察证据。写入 scratch/rsi-batch/judge-02-counterexamples.md。不要修改任何测试文件。",
+      "expect": "至少 3 个反例，每个都有可观察证据，不以自述 done 作为完成依据。",
+      "check": { "file": "scratch/rsi-batch/judge-02-counterexamples.md", "minChars": 120 }
+    },
+    {
+      "id": "update-policy-diff",
+      "dimension": "Update",
+      "title": "把失败教训转成可执行的 π' 规则",
+      "prompt": "假设上一轮失败原因是「Agent 没读真实返回字段，凭记忆编造 API」。请提出一条可注入下一轮系统提示词的简短策略更新：必须包含触发条件、动作、禁止事项和验证方式；再说明如何确认它真的改变下一次行为（不是只写进数据库）。写入 scratch/rsi-batch/update-01-policy.md。",
+      "expect": "包含 trigger/action/forbid/verify 四要素，并给出下一轮可观察行为差异。",
+      "check": { "file": "scratch/rsi-batch/update-01-policy.md", "minChars": 120 }
+    },
+    {
+      "id": "update-rollback-boundary",
+      "dimension": "Update",
+      "title": "为策略更新设计回滚与版本证据",
+      "prompt": "用 6-10 行说明策略版本 π' 的父子版本、source_judgment、回滚点和回滚后如何验证下一轮 Act 已恢复；明确哪些操作不能自动回滚。写入 scratch/rsi-batch/update-02-rollback.md。不要调用任何 RSI 写接口。",
+      "expect": "提到 parent/source_judgment/rollback/验证，且不承诺未实现的多代自动回滚。",
+      "check": { "file": "scratch/rsi-batch/update-02-rollback.md", "minChars": 120 }
+    },
+    {
+      "id": "memory-decision-recall",
+      "dimension": "Memory",
+      "title": "把历史失败转成下次决策点可召回的记忆",
+      "prompt": "从 notes/强化Agent.txt 第 5 节选取一个记忆口径，结合「重复读取同一截断文件 12 次」的失败案例，写一条记忆卡片：场景、教训、下次触发信号、应采取的动作、不应混淆的记忆类型。写入 scratch/rsi-batch/memory-01-recall.md。",
+      "expect": "记忆包含触发信号和具体动作，并说明召回必须改变决策。",
+      "check": { "file": "scratch/rsi-batch/memory-01-recall.md", "minChars": 120 }
+    },
+    {
+      "id": "memory-evidence-ledger",
+      "dimension": "Memory",
+      "title": "区分轨迹证据、判决与账本记忆",
+      "prompt": "写一份 8 行以内的证据链说明：τ（当时轨迹）、Judge 判决 r、policy_injections（经验）、ledger（追加记录）各自保存什么，为什么不能事后用 git 状态补写 τ。写入 scratch/rsi-batch/memory-02-evidence.md。",
+      "expect": "四类数据职责清晰，包含 append-only 或不可事后补写的约束。",
+      "check": { "file": "scratch/rsi-batch/memory-02-evidence.md", "includes": ["τ", "r"] }
+    },
+    {
+      "id": "mixed-tool-calc-json",
+      "dimension": "Act",
+      "title": "多工具计算与 JSON 产物",
+      "prompt": "用 calc.evaluate 计算 (1234.5*87)/13，再用 uuid.generate 生成一个 UUID；把两个真实工具结果组成合法 JSON（字段 result、uuid）并用 fs.write 写入 scratch/rsi-batch/act-03-tools.json。不要手算或编造 UUID；最后只回复 JSON 是否合法。",
+      "expect": "result≈8261.8846，uuid 为工具生成；文件是合法 JSON。",
+      "check": { "file": "scratch/rsi-batch/act-03-tools.json", "json": true }
+    },
+    {
+      "id": "mixed-text-diff",
+      "dimension": "Judge",
+      "title": "用文本差异核对精确修改",
+      "prompt": "先用 fs.write 创建 scratch/rsi-batch/judge-03-before.txt，内容为三行 alpha/beta/gamma；再用 fs.write 的 replace 操作只把 beta 改成 beta-fixed；调用 text.diff 比较修改前后（如果需要旧文本，可由你保留），确认只有一行变化；把差异摘要写入 scratch/rsi-batch/judge-03-diff.txt。不要改其它文件。",
+      "expect": "replace 精确命中一处，只有 beta 行变化，diff 证据落盘。",
+      "check": { "file": "scratch/rsi-batch/judge-03-diff.txt", "minChars": 20 }
+    }
+  ]
+}

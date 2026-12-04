@@ -1,0 +1,77 @@
+{
+  "sessionId": "94c438d2-6789-4cc2-a43e-b51c9bca6f46",
+  "model": "thinkingmachines/inkling-2-small",
+  "updatedAt": "2026-12-04T10:15:35.342Z",
+  "summary": [
+    {
+      "id": "act-summarize-baseline",
+      "dimension": "Act",
+      "title": "读取宣言并生成结构化摘要",
+      "startedAt": "2026-12-04T10:09:33.542Z",
+      "durationMs": 361799,
+      "sessionId": "94c438d2-6789-4cc2-a43e-b51c9bca6f46",
+      "workOk": true,
+      "workDone": {
+        "finishReason": "stop",
+        "iteration": 2,
+        "toolCallCount": 1,
+        "usage": {
+          "promptTokens": 10722,
+          "completionTokens": 86
+        },
+        "tokenBudget": 256000,
+        "messageId": "ce59bab7-979e-48b7-ad0c-8a616681cd65",
+        "firstTokenMs": 2580
+      },
+      "workErrors": [],
+      "reply": "",
+      "artifact": {
+        "ok": true,
+        "detail": "产物校验通过（506 字符）",
+        "file": "/workspace/server/workspace/scratch/rsi-batch/act-01-summary.md"
+      },
+      "probe": {
+        "ok": true,
+        "reply": "1) 四条铁律：C1 · 中心性、C2 · 闭环、C3 · 自证、C4 · 不外推。\n2) 判据塔分四层：L0 机械（格式/字段/阈值是否成立）、L1 金丝雀（已知好/坏样本是否分得开）、L2 语义（质量是否真的提升）、L3 红队（能不能骗过判据）；规则是低层不能替高层签字、高层不能替低层免责。\n3) 工具生命周期 6 步：1 触发（同一问题第二次出现才允许造新工具）→ 2 生成/强化（先改现有工具，再考虑新写）→ 3 进沙箱（只活在任务作用域 tmp/tools/<taskId>/，过 L0 自测 + 一个真实用例）→ 4 使用（每次调用记账 tool_created/tool_used/tool_failed）→ 5 回收（任务结束必删工具文件，删除前答沉淀三问）→ 6 回归核心（把答案写回 π / 记忆，tool_removed 必须配对 lesson）。\n4) 沉淀三问：它解决了哪一类问题？这个解法能不能变成 π 的修改（提示/判据/策略/记忆）？下次遇到同类问题，能不能不造工具就解决？\n5) 饱和之后应该扩任务空间、加新家族（提名新缺口），不许改判据让它继续绿（也不许把全绿当终点——终点是下一次自我修改仍然可以被证伪）。",
+        "done": {
+          "finishReason": "stop",
+          "iteration": 6,
+          "toolCallCount": 5,
+          "usage": {
+            "promptTokens": 81843,
+            "completionTokens": 1027
+          },
+          "tokenBudget": 256000,
+          "messageId": "6303ec83-44df-44b9-b9c9-795f28d4bca0",
+          "firstTokenMs": 679
+        }
+      },
+      "evidence": {
+        "judge": [
+          {
+            "id": 2,
+            "verdict": "pass",
+            "score": 1,
+            "coverage": 0.615,
+            "executed": 8,
+            "total": 13,
+            "created_at": 1796379329327
+          },
+          {
+            "id": 1,
+            "verdict": "fail",
+            "score": 0.8,
+            "coverage": 0.615,
+            "executed": 8,
+            "total": 13,
+            "created_at": 1796379278609
+          }
+        ],
+        "injections": [],
+        "generations": [],
+        "policies": [],
+        "sinceMs": 1796378973542
+      }
+    }
+  ]
+}
