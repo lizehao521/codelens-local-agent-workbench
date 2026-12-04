@@ -108,19 +108,56 @@ export function buildHeldout(
   return { base, candidate };
 }
 
+/** B1：历史判决基线折算——按判据取历次 run 的均分（无读数的判据不出现在结果里）。 */
+export function historyScores(
+  historyVerdicts: import('../judge/types.js').CriterionVerdict[][],
+): Record<string, number> {
+  const sums: Record<string, number> = {};
+  const counts: Record<string, number> = {};
+  for (const run of historyVerdicts) {
+    const s = verdictsToScores(run);
+    for (const [k, v] of Object.entries(s)) {
+      sums[k] = (sums[k] ?? 0) + v;
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+  }
+  const out: Record<string, number> = {};
+  for (const k of Object.keys(sums)) out[k] = sums[k]! / counts[k]!;
+  return out;
+}
+
+/** B1：关键判据相对历史基线的回归名单（本次读数 < 历史均分；无基线/无读数不判回归）。 */
+export function detectCriticalRegression(
+  runScores: Record<string, number>,
+  baseScores: Record<string, number>,
+  critical: Set<string>,
+  eps = 1e-9,
+): string[] {
+  const regs: string[] = [];
+  for (const c of critical) {
+    const b = baseScores[c];
+    const r = runScores[c];
+    if (b === undefined || r === undefined) continue;
+    if (r + eps < b) regs.push(c);
+  }
+  return regs;
+}
+
 /**
- * R6 真实调用点工厂：把单调门接到 UpdateService.applyFromJudge 的采纳链上。
+ * R6/B1 真实调用点工厂：把单调门接到 UpdateService.applyFromJudge 的采纳链上。
  *
  * 两种模式（默认 observe）：
  *  - observe：**不拦截**，只把本次判决可产生的经验增量算出来并回调 onDecision，
- *    然后原样走 applyFromJudge。用于在 heldout 数据源就绪前先让门「可达」并积累观测。
- *  - enforce：真拦截。用 buildHeldout(baseVerdicts, run.verdicts) 构造影子评分，
- *    critical 判据回归或总分不提升时拒绝采纳（返回 null，不产 π' 版本）。
+ *    然后原样走 applyFromJudge。用于先让门「可达」并积累观测。
+ *  - enforce（B1 解除阻塞）：**投毒隔离语义**。用历史判决基线折算均分，本次判决
+ *    在任一关键判据上显著低于历史 → 隔离（return null，不产 π' 版本，reason 带
+ *    回归名单）；无历史基线或无回归 → 正常采纳。
  *
- * 诚实边界（R6 复核结论）：enforce 依赖「历史判决基线」与「π' 独立评估」。若把
- * 本次 run 的分数当 candidate、全 0 当 base，「从失败中提炼经验」的路径会被
- * 反向拒绝（run 分数更低却要求严格提升）。因此生产默认 observe；enforce 仅在
- * 调用方注入了真实 baseVerdicts（历史）后开启。heldout 数据源未就绪 = 阻塞点。
+ * D-56 语义裁决（B1 复核）：内核 acceptCandidate 的「严格提升」语义**不适用**于
+ * 「从失败提炼经验」——失败 run 的读数天然低于历史，严格提升会反向拒绝一切学习。
+ * 内核保留给未来的 π' 留出影子跑（真 heldout）；本工厂的 enforce 是投毒隔离
+ * （防一次异常/对抗 run 注入坏经验），语义不同、分层并存。冷启动无历史 → 放行
+ * （不阻断学习），隔离只在有基线可比时触发。
  */
 export interface MonotonicHookDeps<TPolicy> {
   /** 只读：当前 π 快照（版本/阈值/经验）。 */
@@ -133,9 +170,9 @@ export interface MonotonicHookDeps<TPolicy> {
     runId: number,
   ): TPolicy | null;
   mode?: 'observe' | 'enforce';
-  /** enforce 模式：历史判决基线（与 run.verdicts 对齐折算 heldout）。 */
-  baseVerdicts?: import('../judge/types.js').CriterionVerdict[];
-  /** enforce 模式：关键判据集合（空集 fail-closed）。 */
+  /** enforce 模式：历史判决（按时间从旧到新，通常取最近 N 次 run 的 verdicts）。 */
+  historyVerdicts?: () => import('../judge/types.js').CriterionVerdict[][];
+  /** enforce 模式：关键判据集合（回归即隔离）。 */
   criticalCriteria?: Set<string>;
   /** 观测/审计回调：每次判定（含 observe）都会带上 reason 与增量经验。 */
   onDecision?(info: {
@@ -165,42 +202,47 @@ export function createMonotonicApplyHook<TPolicy>(
       });
       return next;
     }
-    // enforce：影子评分 = 历史基线 vs 本次判决；无历史则 fail-closed（HELDOUT_EMPTY）。
-    const heldout = buildHeldout(deps.baseVerdicts ?? [], run.verdicts);
+    // enforce（B1）：投毒隔离。历史基线可比且关键判据回归 → 隔离本次经验。
+    const history = (deps.historyVerdicts?.() ?? []).filter((r) => r.length > 0);
+    const baseScores = historyScores(history);
+    const runScores = verdictsToScores(run.verdicts);
     const critical = deps.criticalCriteria ?? new Set<string>();
-    const base = deps.getCurrentPolicy();
-    const ctx: MonotonicGateContext = {
-      basePolicy: { version: base.version, thresholds: base.thresholds, lessons: base.lessons },
-      edits: { addedLessons: lessons, thresholdDeltas: {} },
-      judgeRunId: runId,
-      heldout,
-      criticalCriteria: critical,
-    };
-    const verdict = applyMonotonicGate(null, ctx);
-    if (isMonotonicRejected(verdict)) {
-      const reason = (verdict as { reason: string }).reason;
-      deps.onDecision?.({ mode, outcome: 'reject', reason, lessons });
+    const regressions = detectCriticalRegression(runScores, baseScores, critical);
+    if (regressions.length > 0) {
+      deps.onDecision?.({
+        mode, outcome: 'reject',
+        reason: `CRITICAL_REGRESSION_VS_HISTORY:${regressions.join(',')}`, lessons,
+      });
       return null;
     }
     const next = deps.applyFromJudge(run, runId);
     deps.onDecision?.({
       mode, outcome: next ? 'apply' : 'skip',
-      reason: next ? 'ACCEPT_AND_APPLY' : 'APPLY_RETURNED_NULL', lessons,
+      reason: next ? 'ADOPT_AFTER_NO_REGRESSION' : 'APPLY_RETURNED_NULL', lessons,
     });
     return next;
   };
 }
 
+/** B1 默认关键判据：与 CRITERION_LESSON 的可学习判据同集。 */
+export const DEFAULT_CRITICAL_CRITERIA: ReadonlySet<string> = new Set([
+  'tool.success_rate', 'task.terminal', 'loop.health', 'approval.friction', 'budget.efficiency',
+]);
+
 /**
- * R20 便捷装配：把 UpdateService 适配成 MonotonicApplyHook（runtime 组合根一行接入，
- * 避免把装配细节摊进 runtime.ts 触发行数尺子）。
+ * R20/B1 便捷装配：把 UpdateService + Judge 历史适配成 MonotonicApplyHook
+ * （runtime 组合根一行接入，避免把装配细节摊进 runtime.ts 触发行数尺子）。
  */
 export function createMonotonicApplyHookFromUpdate(policy: {
   getPolicy(): { thresholds?: Record<string, number>; lessons?: string[] };
   currentVersion(): number;
   lessonsFor(run: import('../judge/types.js').JudgeRunResult): string[];
   applyFromJudge(run: import('../judge/types.js').JudgeRunResult, runId: number): unknown;
-}, mode: 'observe' | 'enforce' = 'observe'): MonotonicApplyHook {
+}, opts?: {
+  mode?: 'observe' | 'enforce';
+  historyVerdicts?: () => import('../judge/types.js').CriterionVerdict[][];
+  criticalCriteria?: Set<string>;
+}): MonotonicApplyHook {
   return createMonotonicApplyHook({
     getCurrentPolicy: () => {
       const p = policy.getPolicy();
@@ -208,6 +250,31 @@ export function createMonotonicApplyHookFromUpdate(policy: {
     },
     lessonsFor: (run) => policy.lessonsFor(run),
     applyFromJudge: (run, runId) => policy.applyFromJudge(run, runId) as never,
-    mode,
+    mode: opts?.mode ?? 'observe',
+    historyVerdicts: opts?.historyVerdicts,
+    criticalCriteria: opts?.criticalCriteria,
+  });
+}
+
+/** B1 组合根装配：UpdateService + Judge 历史库 → hook（runtime 一行接入，守行数尺子）。 */
+export function createMonotonicApplyHookFromJudgeRepo(policy: {
+  getPolicy(): { thresholds?: Record<string, number>; lessons?: string[] };
+  currentVersion(): number;
+  lessonsFor(run: import('../judge/types.js').JudgeRunResult): string[];
+  applyFromJudge(run: import('../judge/types.js').JudgeRunResult, runId: number): unknown;
+}, judgeRepo: {
+  listRuns(options: { limit?: number }): Array<{ id: number }>;
+  listVerdicts(runId: number): Array<{ criterion: string; status: import('../judge/types.js').CriterionVerdict['status']; score?: number | null; weightExcluded?: boolean }>;
+}, env?: { mode?: 'observe' | 'enforce' }): MonotonicApplyHook {
+  return createMonotonicApplyHookFromUpdate(policy, {
+    mode: env?.mode ?? (process.env.MONOTONIC_GATE_MODE === 'enforce' ? 'enforce' : 'observe'),
+    historyVerdicts: () => judgeRepo.listRuns({ limit: 5 }).map((r) => judgeRepo.listVerdicts(r.id).map((v) => ({
+      layer: 'L1' as const,
+      criterion: v.criterion,
+      status: v.status,
+      ...(typeof v.score === 'number' ? { score: v.score } : {}),
+      ...(v.weightExcluded ? { weightExcluded: true } : {}),
+    }))),
+    criticalCriteria: new Set(DEFAULT_CRITICAL_CRITERIA),
   });
 }

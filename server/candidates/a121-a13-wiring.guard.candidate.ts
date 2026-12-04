@@ -148,7 +148,8 @@ describe('R6 createMonotonicApplyHook 真实注入语义', () => {
     expect(applied).toBe(0);
   });
 
-  it('enforce 模式：无历史基线 + 全 fail 判决 → NO_STRICT_IMPROVEMENT 拒绝（阻塞点护栏）', () => {
+  it('enforce（B1）：历史基线显示关键判据回归 → 投毒隔离，不落盘', async () => {
+    const { historyScores, detectCriticalRegression } = await import('../src/services/governance/monotonic-gate.js');
     let applied = 0;
     const reasons: string[] = [];
     const hook = createMonotonicApplyHook({
@@ -156,25 +157,30 @@ describe('R6 createMonotonicApplyHook 真实注入语义', () => {
       lessonsFor: () => ['L-x'],
       applyFromJudge: () => { applied++; return { ok: true }; },
       mode: 'enforce',
+      historyVerdicts: () => [[v('tool.success_rate', 'pass')]], // 历史均分 1.0
       criticalCriteria: new Set(['tool.success_rate']),
       onDecision: (info) => reasons.push(info.reason),
     });
+    // 本次 tool.success_rate=fail（0 < 1）→ 回归 → 隔离
     expect(hook({ applyFromJudge: () => null }, run as never, 3)).toBeNull();
     expect(applied).toBe(0);
-    expect(reasons[0]).toBe('NO_STRICT_IMPROVEMENT');
+    expect(reasons[0]).toBe('CRITICAL_REGRESSION_VS_HISTORY:tool.success_rate');
+    // 基线折算与回归检测各自可独立验证
+    expect(historyScores([[v('tool.success_rate', 'pass')], [v('tool.success_rate', 'fail')]])).toEqual({ 'tool.success_rate': 0.5 });
+    expect(detectCriticalRegression({ 'tool.success_rate': 0.4 }, { 'tool.success_rate': 0.5 }, new Set(['tool.success_rate']))).toEqual(['tool.success_rate']);
+    expect(detectCriticalRegression({ 'tool.success_rate': 0.6 }, { 'tool.success_rate': 0.5 }, new Set(['tool.success_rate']))).toEqual([]);
   });
 
-  it('enforce 模式：历史基线 + critical 不回归 + 总分提升 → 采纳', () => {
+  it('enforce（B1）：无历史基线（冷启动）或无回归 → 正常采纳', () => {
     let applied = 0;
     const hook = createMonotonicApplyHook({
       getCurrentPolicy: () => ({ version: 1, thresholds: {}, lessons: ['L0'] }),
       lessonsFor: () => ['L-x'],
       applyFromJudge: () => { applied++; return { ok: true }; },
       mode: 'enforce',
-      baseVerdicts: [v('tool.success_rate', 'fail')],
+      historyVerdicts: () => [], // 冷启动无基线
       criticalCriteria: new Set(['tool.success_rate']),
     });
-    // 本次 pass=1 > 历史 fail=0 → 严格提升且 critical 不回归
     const run2 = { verdicts: [v('tool.success_rate', 'pass')], sessionId: 's', runId: 4 } as never;
     expect(hook({ applyFromJudge: () => null }, run2 as never, 4)).toEqual({ ok: true });
     expect(applied).toBe(1);
@@ -193,5 +199,28 @@ describe('R17 running 集维护（防双活跃）', () => {
     expect((state as unknown as { running: Set<string> }).running.has('t1')).toBe(true);
     interruptThread(state, 't1');
     expect((state as unknown as { running: Set<string> }).running.has('t1')).toBe(false);
+  });
+});
+
+describe('B2 技能注入走 resource-memory 预算装配', () => {
+  it('skillResourceDescriptors：token 估算 + sourceId=技能名', async () => {
+    const { skillResourceDescriptors } = await import('../src/services/governance/orchestration-gate.js');
+    const ds = skillResourceDescriptors([{ name: 's1', description: 'd', steps: ['a', 'b'] }]);
+    expect(ds[0]!.kind).toBe('skill');
+    expect(ds[0]!.sourceId).toBe('s1');
+    expect(ds[0]!.path).toBe('skill:s1');
+    expect(ds[0]!.tokens).toBeGreaterThan(0);
+    expect(ds[0]!.content).toContain('1. a');
+  });
+
+  it('预算装配：超额技能进 dropped（显式记录），命中的可被渲染集保留', async () => {
+    const { skillResourceDescriptors, assembleResources } = await import('../src/services/governance/orchestration-gate.js');
+    const skills = [
+      { name: 'big', description: 'x'.repeat(4000), steps: [] as string[] },
+      { name: 'small', description: 'y', steps: [] as string[] },
+    ];
+    const bundle = assembleResources(skillResourceDescriptors(skills), 200);
+    expect(bundle.dropped.length).toBeGreaterThanOrEqual(1);
+    expect(bundle.skills.length + bundle.dropped.length).toBe(2);
   });
 });

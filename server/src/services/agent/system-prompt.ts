@@ -8,6 +8,10 @@ import { loadExemplars, renderExemplarBlock, selectExemplars } from './exemplar-
 import { config } from '../../config/env.js';
 import path from 'node:path';
 import type { SkillLibraryService, SkillDefinition } from '../skills/skill-library.service.js';
+import { assembleResources, skillResourceDescriptors } from '../governance/orchestration-gate.js';
+
+/** B2：技能注入的 token 预算上限（超出即裁剪并显式标注）。 */
+const SKILL_INJECT_BUDGET = 8000;
 
 /**
  * 基座提示词（native 与 react 通道共用；react 通道叠加文本协议段，不丢弃本段）。
@@ -61,14 +65,21 @@ export function buildSystemPrompt(
   const withMode = executionMode ? `${base}\n\n${buildExecutionModeSection(executionMode)}` : base;
 
   // Skill injection (runs once per turn, before policy lessons)
+  // B2：技能注入走 resource-memory 预算装配（超额裁剪显式记录），渲染保持命中顺序。
   let skillsBlock = '';
   if (skillLibrary && skillLibrary.enabled && userMessage && userMessage.trim()) {
     const matched = skillLibrary.match(userMessage.trim(), 3);
     if (matched.length > 0) {
-      const lines = matched.map((skill: SkillDefinition, i: number) => {
+      const bundle = assembleResources(skillResourceDescriptors(matched), SKILL_INJECT_BUDGET);
+      const kept = new Set(bundle.skills.map((s) => s.path));
+      const keptSkills = matched.filter((s) => kept.has(`skill:${s.name}`));
+      const lines = keptSkills.map((skill: SkillDefinition, i: number) => {
         const steps = skill.steps.length > 0 ? `\n    步骤：\n${skill.steps.map((s, j) => `      ${j + 1}. ${s}`).join('\n')}` : '';
         return `${i + 1}. ${skill.name} — ${skill.description}${steps}`;
       });
+      if (bundle.dropped.length > 0) {
+        lines.push(`（另有 ${bundle.dropped.length} 条技能超出注入预算 ${SKILL_INJECT_BUDGET} tok 已裁剪）`);
+      }
       skillsBlock = `\n\n【相关技能（命中即遵循其步骤）】\n${lines.join('\n')}`;
     }
   }

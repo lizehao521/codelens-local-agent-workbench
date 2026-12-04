@@ -43,3 +43,20 @@ export function retrieveMemory(
 ): string[] {
   return retrieveWithBudget(query, store, budget);
 }
+
+/** B2：技能定义 → 资源描述符（token 按 4 字符/粗估，sourceId=技能名）。 */
+export function skillResourceDescriptors(
+  skills: Array<{ name: string; description?: string; steps?: string[] }>,
+): ResourceDescriptor[] {
+  return skills.map((s) => {
+    const steps = (s.steps ?? []).map((x, i) => `${i + 1}. ${x}`).join('\n');
+    const content = `${s.name} — ${s.description ?? ''}${steps ? `\n步骤：\n${steps}` : ''}`;
+    return {
+      kind: 'skill' as const,
+      path: `skill:${s.name}`,
+      content,
+      tokens: Math.max(1, Math.ceil(content.length / 4)),
+      sourceId: s.name,
+    };
+  });
+}
