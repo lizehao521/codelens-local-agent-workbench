@@ -40,7 +40,10 @@ export class PolicyController {
   constructor(
     private readonly policy: UpdateService,
     /** P3：细判观测面（HeldoutService.findForVersion）；未注入则响应不带 heldout 字段。 */
-    private readonly heldout?: { findForVersion(version: number): { verdict: 'accept' | 'reject' | 'undecidable'; reason: string; scores: { base: Record<string, number>; candidate: Record<string, number> } | null } | undefined },
+    private readonly heldout?: {
+      findForVersion(version: number): { verdict: 'accept' | 'reject' | 'undecidable'; reason: string; scores: { base: Record<string, number>; candidate: Record<string, number> } | null } | undefined;
+      isDegraded?(): boolean;
+    },
   ) {}
 
   /**
@@ -95,7 +98,8 @@ export class PolicyController {
         };
       });
 
-    res.json({ versions: views, currentVersion, total: parsed.length });
+    const degraded = this.heldout?.isDegraded?.() ?? false;
+    res.json({ versions: views, currentVersion, total: parsed.length, ...(degraded ? { heldoutDegraded: true } : {}) });
   }
 
   /**

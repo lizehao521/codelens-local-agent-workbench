@@ -58,6 +58,11 @@ export function PolicyVersionsModal({ open, onClose }: { open: boolean; onClose:
         <p className="text-[11px] text-text-tertiary">
           历史 append-only：回滚 = 追加一个内容等于目标版的新版本，可再回滚回来。经验的产生只能由 Judge 判决驱动，不提供手工写入。
         </p>
+        {data?.heldoutDegraded && (
+          <p className="rounded-sm bg-bg-tertiary px-2 py-1 text-[11px] text-warning">
+            ⚠ π′ 细判评估器近期待定率偏高，已降级为纯观测（不再回滚）——请检查探针上游/评估器（A.4）。
+          </p>
+        )}
         {loading && <p className="py-6 text-center text-xs text-text-tertiary">加载中…</p>}
         {error && <p className="py-6 text-center text-xs text-danger">{error}</p>}
         {data && (data.versions ?? []).length === 0 && (

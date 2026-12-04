@@ -277,7 +277,13 @@ export function createMonotonicApplyHookFromJudgeRepo(policy: {
   mode?: 'observe' | 'enforce';
   rsi?: { verdictForRun(judgeRunId: number): 'improved' | 'not_improved' | 'undecidable' | 'refused' | null } | null;
   /** P2-3：heldout 细判（异步两阶段）——reject 时按版本回滚 π′。 */
-  heldout?: { shadowEvaluate(input: { judgeRunId: number; candidateVersion: number; baseVersion: number }): Promise<{ verdict: string }> } | null;
+  heldout?: {
+    shadowEvaluate(input: { judgeRunId: number; candidateVersion: number; baseVersion: number }): Promise<{ verdict: string }>;
+    /** G1（A.4）：窗口率超阈时细判降级为纯观测（reject 也不回滚）。 */
+    isDegraded?(): boolean;
+    /** F-1：该版本是否已被判 reject（回滚目标不得装回坏祖先）。 */
+    findForVersion?(version: number): { verdict: string } | undefined;
+  } | null;
 }): MonotonicApplyHook {
   const hook = createMonotonicApplyHookFromUpdate(policy, {
     // E15：隔离/回滚必须可观测——默认打服务端日志（调用方可注入 onDecision 覆盖）
@@ -315,15 +321,21 @@ export function createMonotonicApplyHookFromJudgeRepo(policy: {
         const candidateVersion = after;
         void env.heldout.shadowEvaluate({ judgeRunId: runId, candidateVersion, baseVersion: before })
           .then((rec) => {
-            if (rec.verdict === 'reject') {
+            if (rec.verdict === 'reject' && !env.heldout!.isDegraded?.()) {
               rollbackByVersion({
                 listVersions: () => policy.listVersions!().map((r) => ({ ...r, sourceJudgment: null })),
                 currentVersion: () => policy.currentVersion(),
                 rollbackTo: (v: number) => policy.rollbackTo!(v),
-              }, candidateVersion);
+              }, candidateVersion, {
+                // F-1：回滚目标跳过已判 reject 的祖先
+                isRejectedVersion: (v) => env.heldout!.findForVersion?.(v)?.verdict === 'reject',
+              });
             }
           })
-          .catch(() => { /* 细判是旁路能力：异常不拖垮主链路 */ });
+          .catch((err) => {
+            // F-9：细判/回滚失败必须可观测，不得静默吞错
+            console.error('[heldout] 细判旁路失败:', err instanceof Error ? err.message : err);
+          });
       }
     }
     return next;

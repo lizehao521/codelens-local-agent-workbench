@@ -29,6 +29,7 @@ export interface ProbeExecution {
   /** 0..1：L2 语义完成度；null=评估器不可用（U4 信号）。 */
   semanticScore: number | null;
   tokensUsed: number;
+  maxTokens?: number; // 探针预算上界（F-7；缺省按未超支计）
   error?: string;
 }
 
@@ -57,6 +58,7 @@ CREATE TABLE IF NOT EXISTS policy_heldout_runs (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_heldout_candidate ON policy_heldout_runs(candidate_version);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_heldout_candidate_uq ON policy_heldout_runs(candidate_version); -- F-3：并发双写防护
 `;
 
 export interface HeldoutDb {
@@ -88,20 +90,25 @@ export class HeldoutRepository {
 
   findByCandidate(version: number): HeldoutRunRecord | undefined {
     const row = this.db.get<{ judge_run_id: number; candidate_version: number; base_version: number; scores_json: string | null; verdict: HeldoutVerdict; reason: string; created_at: number }>(
-      `SELECT * FROM policy_heldout_runs WHERE candidate_version = ? LIMIT 1`, [version],
+      `SELECT * FROM policy_heldout_runs WHERE candidate_version = ? ORDER BY id DESC LIMIT 1`, [version],
     );
-    return row ? {
+    if (!row) return undefined;
+    let scores: HeldoutScores | null = null;
+    try {
+      scores = row.scores_json ? JSON.parse(row.scores_json) as HeldoutScores : null;
+    } catch {
+      return undefined; // F-9：损坏行不半解析（按无记录处理）
+    }
+    return {
       judgeRunId: row.judge_run_id, candidateVersion: row.candidate_version, baseVersion: row.base_version,
-      scores: row.scores_json ? JSON.parse(row.scores_json) as HeldoutScores : null,
-      verdict: row.verdict, reason: row.reason, createdAt: row.created_at,
-    } : undefined;
+      scores, verdict: row.verdict, reason: row.reason, createdAt: row.created_at,
+    };
   }
 }
 
 // ===== P1-3：打分器（纯函数） =====
 
-export const HELDOUT_CRITERIA = ['tool.success_rate', 'task.terminal', 'semantic.completion'] as const;
-
+export const HELDOUT_CRITERIA = ['tool.success_rate', 'task.terminal', 'semantic.completion', 'budget.efficiency'] as const;
 function execScores(e: ProbeExecution): Record<string, number> {
   const clamp = (x: number): number => Math.max(0, Math.min(1, x));
   return {
@@ -109,6 +116,7 @@ function execScores(e: ProbeExecution): Record<string, number> {
     'task.terminal': e.terminal ? 1 : 0,
     // U4：semanticScore 缺失时该判据记 0（键集必须对齐；由调用方判 undecidable）
     'semantic.completion': typeof e.semanticScore === 'number' && Number.isFinite(e.semanticScore) ? clamp(e.semanticScore) : 0,
+    'budget.efficiency': e.tokensUsed <= (e.maxTokens ?? Number.POSITIVE_INFINITY) ? 1 : 0, // F-7：probe-budget 关键判据
   };
 }
 
@@ -141,7 +149,8 @@ export interface ProbeExecutor {
 export interface HeldoutDeps {
   repo: HeldoutRepository;
   executor: ProbeExecutor;
-  tasks: ProbeTask[];
+  /** G3：可为函数（按种子轮换探针，seed=候选版本号）。 */
+  tasks: ProbeTask[] | ((seed: number) => ProbeTask[]);
   budgetTokens?: number;
   probeTimeoutMs?: number;
   onDecision?(info: { verdict: HeldoutVerdict; reason: string; candidateVersion: number }): void;
@@ -149,6 +158,7 @@ export interface HeldoutDeps {
 
 export class HeldoutService {
   private consecutiveUndecidable = 0;
+  private readonly recent: HeldoutVerdict[] = []; // A.4 滚动窗口（最多 20 次）
 
   constructor(private readonly deps: HeldoutDeps) {}
 
@@ -166,7 +176,8 @@ export class HeldoutService {
     const { judgeRunId, candidateVersion, baseVersion } = input;
     // 幂等（A.5）：同版本已评过 → 原样返回，不重复执行
     const existing = this.deps.repo.findByCandidate(candidateVersion);
-    if (existing) return existing;
+    // F-2：undecidable 不短路——评估器恢复后允许重评（accept/reject 才幂等锁死）
+    if (existing && existing.verdict !== 'undecidable') return existing;
 
     let record: HeldoutRunRecord;
     try {
@@ -177,11 +188,15 @@ export class HeldoutService {
     }
     try {
       this.deps.repo.insert(record);
-    } catch {
-      // 落库失败也要可观测（U6 尾巴）：内存记录仍返回，回调带 INFRA 标记
-      this.deps.onDecision?.({ verdict: 'undecidable', reason: 'HELDOUT_U6_INFRA:persist', candidateVersion });
+    } catch (err) {
+      // F-4：落库失败只回调一次（INFRA）；record 仍带真实 verdict，审计缺失由 reason 尾巴暴露
+      record.reason += `:PERSIST_FAILED:${err instanceof Error ? err.message.slice(0, 60) : ''}`;
+      this.deps.onDecision?.({ verdict: 'undecidable', reason: `HELDOUT_U6_INFRA:persist:${record.reason}`, candidateVersion });
+      return record;
     }
     if (record.verdict !== 'undecidable') this.noteResolved(); // A.4：一次有效判定即清零连续计数
+    this.recent.push(record.verdict); // G1：窗口率统计（A.4）
+    if (this.recent.length > 20) this.recent.shift();
     this.deps.onDecision?.({ verdict: record.verdict, reason: record.reason, candidateVersion });
     return record;
   }
@@ -192,7 +207,7 @@ export class HeldoutService {
   }
 
   private async evaluateInner(judgeRunId: number, candidateVersion: number, baseVersion: number): Promise<HeldoutRunRecord> {
-    const tasks = this.deps.tasks;
+    const tasks = typeof this.deps.tasks === 'function' ? this.deps.tasks(candidateVersion) : this.deps.tasks;
     if (tasks.length === 0) {
       return this.undecidable(judgeRunId, candidateVersion, baseVersion, 'HELDOUT_U3_INCOMPLETE:no-probes');
     }
@@ -202,6 +217,7 @@ export class HeldoutService {
     const candRuns: ProbeExecution[] = [];
     let spent = 0;
     for (const task of tasks) {
+      if (spent > budget) return this.undecidable(judgeRunId, candidateVersion, baseVersion, 'HELDOUT_U2_BUDGET'); // F-5b 预查
       const pair = await Promise.all([
         this.runProbe(task, baseVersion, timeout),
         this.runProbe(task, candidateVersion, timeout),
@@ -212,8 +228,10 @@ export class HeldoutService {
       }
       spent += b.tokensUsed + c.tokensUsed;
       if (spent > budget) return this.undecidable(judgeRunId, candidateVersion, baseVersion, 'HELDOUT_U2_BUDGET');
-      // U4：两侧任一 semanticScore 缺失 → 评估器不可用
-      if (b.semanticScore === null || c.semanticScore === null) {
+      // U4（F-10 收紧）：semanticScore 缺失**或非有限数**（NaN/Inf）→ 评估器不可用，
+      // 不得按 0 分计入（否则「评估器坏了」会被误判成「候选差」→ 误回滚）。
+      const badScore = (x: number | null): boolean => x === null || typeof x !== 'number' || !Number.isFinite(x);
+      if (badScore(b.semanticScore) || badScore(c.semanticScore)) {
         return this.undecidable(judgeRunId, candidateVersion, baseVersion, 'HELDOUT_U4_ASSESSOR');
       }
       baseRuns.push(b);
@@ -231,16 +249,21 @@ export class HeldoutService {
         return this.undecidable(judgeRunId, candidateVersion, baseVersion, 'HELDOUT_U5_KEYSET');
       }
     }
-    // 判定（P1 记录语义）：critical 判据回归 → reject；否则 accept（总分严格提升交给 P2 内核）
+    // 判定（F-8 修正）：**只有 critical 回归才 reject**；无回归即 accept——
+    // 中性 π′（持平）不得被回滚（P2-3 对 reject 执行回滚，误伤中性候选）。
+    // 总分严格提升的内核语义留给真 heldout 影子跑（方案 §3-L3）。
     const critical = new Set(tasks.flatMap((t) => t.criticalCriteria));
+    // F-7：critical 判据必须落在打分键集内——静默 ??0 会让关键判据门形同虚设
+    const unscored = [...critical].filter((k) => !(k in scores.base) || !(k in scores.candidate));
+    if (unscored.length > 0) {
+      return this.undecidable(judgeRunId, candidateVersion, baseVersion, `HELDOUT_U5_KEYSET:unscored-critical:${unscored.join(',')}`);
+    }
     const regressions = [...critical].filter((k) => (scores.candidate[k] ?? 0) + 1e-9 < (scores.base[k] ?? 0));
     const total = (m: Record<string, number>): number => [...keys].reduce((a, k) => a + (m[k] ?? 0), 0);
-    const verdict: HeldoutVerdict = regressions.length > 0
-      ? 'reject'
-      : total(scores.candidate) > total(scores.base) ? 'accept' : 'reject';
+    const verdict: HeldoutVerdict = regressions.length > 0 ? 'reject' : 'accept';
     const reason = regressions.length > 0
       ? `CRITICAL_REGRESSION:${regressions.join(',')}`
-      : verdict === 'accept' ? 'MONOTONIC_IMPROVEMENT' : 'NO_STRICT_IMPROVEMENT';
+      : total(scores.candidate) > total(scores.base) ? 'MONOTONIC_IMPROVEMENT' : 'ACCEPT_NO_CRITICAL_REGRESSION';
     return { judgeRunId, candidateVersion, baseVersion, scores, verdict, reason, createdAt: Date.now() };
   }
 
@@ -265,5 +288,12 @@ export class HeldoutService {
   /** A.4：accept/reject 成功一次即清零连续计数。 */
   noteResolved(): void {
     this.consecutiveUndecidable = 0;
+  }
+
+  /** G1（A.4 窗口号）：最近 20 次里 undecidable 率 > 30% 且样本 ≥5 → 细判降级为纯观测。 */
+  isDegraded(): boolean {
+    const w = this.recent.slice(-20);
+    if (w.length < 5) return false;
+    return w.filter((v) => v === 'undecidable').length / w.length > 0.3;
   }
 }

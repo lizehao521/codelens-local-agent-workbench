@@ -13,7 +13,7 @@ import {
   HeldoutRepository, HeldoutService,
   type HeldoutDb, type ProbeExecution, type ProbeExecutor, type ProbeTask,
 } from './heldout-service.js';
-import { DEFAULT_PROBE_TASKS } from './heldout-probe-tasks.js';
+import { DEFAULT_PROBE_TASKS, selectProbeTasks } from './heldout-probe-tasks.js';
 
 export interface ProbeChatResult {
   content?: string;
@@ -60,8 +60,12 @@ export function createPinnedProbeExecutor(deps: PinnedProbeDeps): ProbeExecutor 
       // 归一化：ok 未给时按 arguments 可解析 JSON 判定（探针不执行工具，参数合法性是可测代理）
       const tools = ((result.toolCalls ?? []) as Array<{ name?: string; arguments?: string; ok?: boolean }>).map((t) => {
         if (typeof t.ok === 'boolean') return { name: t.name ?? 'unknown', ok: t.ok };
-        let ok = true;
-        try { JSON.parse(t.arguments ?? '{}'); } catch { ok = false; }
+        // F-6 收紧：参数必须是**非 null 的对象**才算 ok（'null'/'123'/'"str"' 均不合法）
+        let ok = false;
+        try {
+          const parsed: unknown = JSON.parse(t.arguments ?? '{}');
+          ok = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed);
+        } catch { ok = false; }
         return { name: t.name ?? 'unknown', ok };
       });
       const content = result.content ?? '';
@@ -72,7 +76,9 @@ export function createPinnedProbeExecutor(deps: PinnedProbeDeps): ProbeExecutor 
         toolSuccessRate: tools.length === 0 ? 1 : ok / tools.length,
         terminal: content.trim().length > 0,
         semanticScore: assess(task.message, content),
-        tokensUsed: (result.usage?.promptTokens ?? 0) + (result.usage?.completionTokens ?? 0),
+        // F-5a：usage 缺失按 maxTokens 上界估算（预算闸不得因缺 usage 永不触发）
+        tokensUsed: (result.usage?.promptTokens ?? 0) + (result.usage?.completionTokens ?? 0) || task.maxTokens,
+        maxTokens: task.maxTokens,
       };
     },
   };
@@ -97,7 +103,7 @@ export function createHeldoutShadow(
       usage?: { promptTokens?: number; completionTokens?: number };
     }>;
   },
-  env?: { baseUrl?: string; model?: string; apiKey?: string },
+  env?: { baseUrl?: string; model?: string; apiKey?: string; extraProbes?: ProbeTask[] },
 ): HeldoutService | undefined {
   if (process.env.HELDOUT_SHADOW !== '1') return undefined;
   const apiKey = env?.apiKey ?? process.env.HELDOUT_PROBE_API_KEY ?? '';
@@ -117,7 +123,11 @@ export function createHeldoutShadow(
     : { run: async () => { throw new Error('P2: HELDOUT_PROBE_API_KEY 未配置'); } };
   return new HeldoutService({
     repo: new HeldoutRepository(db),
-    tasks: [...DEFAULT_PROBE_TASKS],
+    // G3：核心 3 个固定 + 轮换 n 个（语料来自 env.extraProbes；无语料=纯核心集）
+    tasks: (seed: number) => [
+      ...DEFAULT_PROBE_TASKS,
+      ...selectProbeTasks(env?.extraProbes ?? [], seed, 2),
+    ],
     executor,
   });
 }

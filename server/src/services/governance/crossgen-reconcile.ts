@@ -64,12 +64,24 @@ export function reconcileCrossGenerationRollback(
 export function rollbackByVersion(
   port: ReconcilePort,
   candidateVersion: number,
-): { rolledBack: boolean; version?: number } {
+  opts?: {
+    /** F-1：该版本是否已被细判 reject（回滚目标不得是已判坏的祖先）。 */
+    isRejectedVersion?: (version: number) => boolean;
+  },
+): { rolledBack: boolean; version?: number; reason?: string } {
   const rows = port.listVersions();
   const target = rows.find((r) => r.version === candidateVersion);
   if (!target) return { rolledBack: false };
   if (port.currentVersion() !== candidateVersion) return { rolledBack: false }; // 已被覆盖
-  if (!target.parentVersion) return { rolledBack: false }; // 无父版可回
-  port.rollbackTo(target.parentVersion);
+  // F-1：沿父链找最近一个「未被 reject」的祖先作回滚目标；全是坏祖先则不回滚并告警
+  let tv: number | null = target.parentVersion;
+  const byVersion = new Map(rows.map((r) => [r.version, r]));
+  while (tv) {
+    if (!opts?.isRejectedVersion?.(tv)) break;
+    const parent = byVersion.get(tv)?.parentVersion ?? null;
+    tv = parent;
+  }
+  if (!tv) return { rolledBack: false, reason: 'NO_CLEAN_ANCESTOR' };
+  port.rollbackTo(tv);
   return { rolledBack: true, version: candidateVersion };
 }

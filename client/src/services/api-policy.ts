@@ -41,6 +41,8 @@ export interface PolicyVersionsResponse {
   versions: PolicyVersionView[];
   currentVersion: number;
   total: number;
+  /** G1（A.4）：细判窗口 undecidable 率超阈——评估器降级为纯观测。 */
+  heldoutDegraded?: boolean;
 }
 
 /** GET /api/v1/policy/versions —— π 版本历史（最新在前，含逐版 diff）。 */

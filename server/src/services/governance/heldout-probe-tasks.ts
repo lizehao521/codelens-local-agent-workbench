@@ -30,3 +30,18 @@ export const DEFAULT_PROBE_TASKS: readonly ProbeTask[] = [
     maxTokens: 256,
   },
 ];
+
+/**
+ * G3：探针轮换（方案 §7 风险 1——防探针集过拟合）。
+ * 固定核心 3 个之外，按可复现种子从语料抽 n 个：同种子必同集，跨版本可换血。
+ */
+export function selectProbeTasks(corpus: readonly ProbeTask[], seed: number, n = 2): ProbeTask[] {
+  if (corpus.length === 0 || n <= 0) return [];
+  const picked = new Set<number>();
+  let x = ((seed >>> 0) || 1) >>> 0;
+  while (picked.size < Math.min(n, corpus.length)) {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0; // LCG（可复现）
+    picked.add(x % corpus.length);
+  }
+  return [...picked].sort((a, b) => a - b).map((i) => corpus[i]!);
+}

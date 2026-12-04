@@ -67,6 +67,8 @@ export default defineConfig({
       'candidates/heldout-shadow.guard.candidate.ts',
       // P2 π' 独立评估拦截阶段（钉住版本探针执行器 + heldout reject → 回滚）
       'candidates/heldout-p2-intercept.guard.candidate.ts',
+      // G1/G2/G3：A.4 窗口率降级 + 有 key 探针口映射 + 探针轮换
+      'candidates/heldout-g1-g3.guard.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],
