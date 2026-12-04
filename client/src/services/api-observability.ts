@@ -1,6 +1,7 @@
 // 可观测面：能力目录 / 工作区快照 / 运行轨迹 / 技能库（自 api.ts 拆出）
 import type { ResumeResponse, RunAuditResponse } from '../types';
 import { BASE, get, parseErrorResponse, withQuery } from './api-http';
+import { REQUEST_TIMEOUT_MS } from './api-http';
 
 /**
  * 单条运行时能力。
@@ -86,6 +87,7 @@ export async function rollbackRun(
   opts: { step?: number; files?: string[] } = {},
 ): Promise<{ enabled: boolean; report: unknown }> {
   const res = await fetch(`${BASE}/checkpoints/runs/${encodeURIComponent(runId)}/rollback`, {
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

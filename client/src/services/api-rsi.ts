@@ -1,6 +1,6 @@
 // RSI 规则契约镜像与自我迭代端点（自 api.ts 拆出；公开导出面不变）
 import type { JudgeRunVerdict, JudgeVerdictStatus } from './api-judge';
-import { ApiError, parseErrorResponse } from './api-http';
+import { ApiError, parseErrorResponse, REQUEST_TIMEOUT_MS } from './api-http';
 
 // 只做类型镜像，不做任何取值加工：overview.rules 与独立的 rules 端点都是后端
 // 直接下发的契约 JSON，字段名本身已是 camelCase。契约的完整兜底值在
@@ -346,7 +346,7 @@ function isRulesContractLike(raw: unknown): raw is RsiRulesContract {
 export async function getRsiOverview(sessionId: string): Promise<RsiOverview> {
   let res: Response;
   try {
-    res = await fetch(`/api/v1/rsi/overview?session=${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+    res = await fetch(`/api/v1/rsi/overview?session=${encodeURIComponent(sessionId)}`, { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch {
     throw new ApiError(
       'BACKEND_UNREACHABLE',
@@ -438,7 +438,7 @@ export async function getRsiOverview(sessionId: string): Promise<RsiOverview> {
 export async function getRsiRules(): Promise<RsiRulesContract> {
   let res: Response;
   try {
-    res = await fetch('/api/v1/rsi/rules', { cache: 'no-store' });
+    res = await fetch('/api/v1/rsi/rules', { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch {
     throw new ApiError('BACKEND_UNREACHABLE', '无法连接后端服务（可能未启动或端口不通）。', 0);
   }
@@ -463,7 +463,7 @@ export async function getRsiRules(): Promise<RsiRulesContract> {
 export async function getRsiIterations(limit = 50): Promise<RsiIterationList> {
   let res: Response;
   try {
-    res = await fetch(`/api/v1/rsi/iterations?limit=${limit}`, { cache: 'no-store' });
+    res = await fetch(`/api/v1/rsi/iterations?limit=${limit}`, { cache: 'no-store', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch {
     throw new ApiError('BACKEND_UNREACHABLE', '无法连接后端服务（可能未启动或端口不通）。', 0);
   }
@@ -480,7 +480,7 @@ export async function planRsiDomain(input: {
   let res: Response;
   try {
     res = await fetch('/api/v1/rsi/iterations/plan', {
-      method: 'POST',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trigger: 'manual', humanApproved: false, ...input }),
       cache: 'no-store',
@@ -501,7 +501,7 @@ export async function decideRsiIteration(
   let res: Response;
   try {
     res = await fetch(`/api/v1/rsi/iterations/${encodeURIComponent(id)}/decide`, {
-      method: 'POST',
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS), method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       // confirm 只对破坏性动作有意义，但统一带上：后端对 approve 不校验它。
       body: JSON.stringify({ action, confirm: action !== 'approve', note }),
