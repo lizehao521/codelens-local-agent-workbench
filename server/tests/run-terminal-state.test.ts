@@ -88,6 +88,7 @@ describe('D7 流进行中删除会话', () => {  it(
         (event) => {
           events.push(event);
         },
+        undefined, created.body?.deviceToken as string | undefined, // X2：带归属会话须属主令牌
       );
 
       // 等上游请求真正发出（此时 user 消息已落库），再删除会话。
@@ -137,12 +138,12 @@ describe('D10 done.toolCallCount 按 run 统计', () => {
       { text: '第一次完成' },
     ]);
     const first: SseEvent[] = [];
-    await runAgentStream(base, body('第一次'), (e) => first.push(e));
+    await runAgentStream(base, body('第一次'), (e) => first.push(e), undefined, created.body?.deviceToken as string | undefined);
     expect(first.find((e) => e.name === 'done')?.data.toolCallCount).toBe(1);
 
     fake.script([{ text: '第二次完成' }]);
     const second: SseEvent[] = [];
-    await runAgentStream(base, body('第二次'), (e) => second.push(e));
+    await runAgentStream(base, body('第二次'), (e) => second.push(e), undefined, created.body?.deviceToken as string | undefined);
     expect(second.find((e) => e.name === 'done')?.data.toolCallCount).toBe(0);
   });
 });

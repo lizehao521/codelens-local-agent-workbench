@@ -89,11 +89,12 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
 
   selectSession: async (id) => {
     const reqId = ++detailSeq; // E2：并发选会话只认最后一次请求
+    const prevPersisted = loadActiveSessionId();
     set({ detailLoading: true, activeSessionId: id, lastError: null });
-    saveActiveSessionId(id);
     try {
       const detail = await getSessionDetail(id, get().deviceToken);
       if (reqId !== detailSeq) return; // 过期响应：期间又选了别的会话
+      saveActiveSessionId(id); // X1：成功才持久化指针（失败不把重载指向坏会话）
       // P1-6：详情里的 toolCalls 是工具审计链的权威数据——messages 的 tool 段
       // 只存 callId，不在此水合 toolCallStore，刷新/跨设备恢复后卡片全部渲染 null。
       useToolCallStore.getState().hydrate(detail.toolCalls ?? []);
@@ -106,6 +107,7 @@ export const useServerSessionStore = create<ServerSessionState>((set, get) => ({
       });
     } catch (err) {
       if (reqId !== detailSeq) return; // E2：过期失败不再覆盖新会话状态
+      saveActiveSessionId(prevPersisted); // X1（E4-B-F3 闭环）：失败回退持久指针
       // 失败也清空工具存储：残留的上个会话卡片会错挂到新会话的消息上
       useToolCallStore.getState().reset();
       set({

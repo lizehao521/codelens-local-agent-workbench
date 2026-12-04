@@ -26,10 +26,14 @@ import type {
  * 建立 Agent SSE 连接：POST /api/v1/agent/stream。
  * 注意：HTTP 层可能返回 4xx/5xx（预检失败），此时 body 不是 SSE 而是 JSON 错误。
  */
-export async function openAgentStream(request: AgentStreamRequest, signal: AbortSignal): Promise<Response> {
+export async function openAgentStream(request: AgentStreamRequest, signal: AbortSignal, deviceToken?: string | null): Promise<Response> {
+  // X2：带设备归属的会话需 X-Device-Token 佐证属主（服务端按 device_token_hash 校验）
   return fetch('/api/v1/agent/stream', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(deviceToken ? { 'X-Device-Token': deviceToken } : {}),
+    },
     body: JSON.stringify(request),
     signal,
   });

@@ -282,7 +282,7 @@ describe('e2e · 等待首事件期间中止 → 探测请求随之取消', () =
       const controller = new AbortController();
       const res = await fetch(`${base}/api/v1/agent/stream`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Device-Token': created.body?.deviceToken as string }, // X2
         signal: controller.signal,
         body: JSON.stringify({
           sessionId,
@@ -346,7 +346,7 @@ describe('e2e · 等待首事件期间中止 → 探测请求随之取消', () =
         (event) => {
           if (event.name === 'done') done = true;
         },
-      );
+        undefined, created.body?.deviceToken as string | undefined); // X2
       expect(second.status).toBe(200);
       expect(done).toBe(true);
       expect(runtime.abortRegistry.isActive(sessionId)).toBe(false);

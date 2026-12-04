@@ -13,6 +13,7 @@ import type { AbortRegistry } from '../services/agent/abort-registry.js';
 import { FallbackBudgetService } from '../services/agent/fallback-budget.service.js';
 import type { TrialUpstreamHealth } from '../services/agent/trial-health.service.js';
 import { AgentRequestSchema } from '../validators/agent.schema.js';
+import { sha256Hex } from '../utils/hash.js';
 
 /** 试用锁定的上游信息（只含地址与模型，不含密钥）。 */
 export interface TrialUpstreamStatus {
@@ -30,7 +31,20 @@ export class AgentController {
     private readonly fallbackBudget: FallbackBudgetService,
     /** 试用锁定上游的描述器；未启用试用锁定时返回 null。 */
     private readonly trialUpstream?: () => TrialUpstreamStatus | null,
+    /** X2：会话归属校验用（带 device_token_hash 的会话只接受属主设备）。 */
+    private readonly sessions?: { get(id: string): { device_token_hash: string | null } | undefined },
   ) {}
+
+  /** X2：带设备归属的会话必须由属主设备发起（无归属/无会话则放行——本地单用户兼容）。 */
+  private assertSessionOwnership(req: Request, sessionId: string | undefined): void {
+    if (!sessionId || !this.sessions) return;
+    const row = this.sessions.get(sessionId);
+    if (!row?.device_token_hash) return;
+    const token = req.header('X-Device-Token');
+    if (!token || sha256Hex(token) !== row.device_token_hash) {
+      throw new AppError('FORBIDDEN', '该会话属于其他设备，无权发起运行', 403);
+    }
+  }
 
   async stream(req: Request, res: Response): Promise<void> {
     const parsed = AgentRequestSchema.safeParse(req.body);
@@ -41,6 +55,7 @@ export class AgentController {
         400,
       );
     }
+    this.assertSessionOwnership(req, parsed.data.sessionId); // X2：会话归属校验
     const body = parsed.data;
 
     // Pre-header validation: an existing sessionId must resolve (else 404 JSON).

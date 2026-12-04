@@ -145,7 +145,7 @@ export function useAgentStream() {
       useRunStore.getState().beginRun();
 
       try {
-        const res = await openAgentStream(request, controller.signal);
+        const res = await openAgentStream(request, controller.signal, useServerSessionStore.getState().deviceToken);
 
         if (!res.ok) {
           let code = `HTTP_${res.status}`;

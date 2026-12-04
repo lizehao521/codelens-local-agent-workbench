@@ -360,7 +360,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
       baseUrl: trialLock.baseUrl ?? null,
       health: trialHealth.get(),
     };
-  });
+  }, sessions); // X2：会话归属校验
   const sessionsController = new SessionsController(
     sessions,
     messages,

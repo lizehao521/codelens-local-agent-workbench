@@ -72,3 +72,19 @@ describe('E4-F1 新建/删除会话作废在途详情（A/B 双开一致）', ()
     expect(useServerSessionStore.getState().activeSessionId).toBe('new');
   });
 });
+
+describe('X1 持久指针失败回退（E4-B-F3 闭环）', () => {
+  it('失败后 localStorage 指针不落在坏会话上', async () => {
+    localStorage.setItem('codelens.activeSession.v2', 'good');
+    mockedDetail.mockRejectedValue(new Error('boom'));
+    await useServerSessionStore.getState().selectSession('bad');
+    expect(localStorage.getItem('codelens.activeSession.v2')).toBe('good');
+  });
+
+  it('成功后指针更新为新会话', async () => {
+    localStorage.setItem('codelens.activeSession.v2', 'old');
+    mockedDetail.mockResolvedValue(detailOf('new') as never);
+    await useServerSessionStore.getState().selectSession('new');
+    expect(localStorage.getItem('codelens.activeSession.v2')).toBe('new');
+  });
+});
