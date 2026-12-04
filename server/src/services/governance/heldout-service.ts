@@ -81,6 +81,11 @@ export class HeldoutRepository {
     );
   }
 
+  /** P3：按 π 版本取细判记录（观测面用）。 */
+  findForVersion(version: number): HeldoutRunRecord | undefined {
+    return this.findByCandidate(version);
+  }
+
   findByCandidate(version: number): HeldoutRunRecord | undefined {
     const row = this.db.get<{ judge_run_id: number; candidate_version: number; base_version: number; scores_json: string | null; verdict: HeldoutVerdict; reason: string; created_at: number }>(
       `SELECT * FROM policy_heldout_runs WHERE candidate_version = ? LIMIT 1`, [version],
@@ -146,6 +151,11 @@ export class HeldoutService {
   private consecutiveUndecidable = 0;
 
   constructor(private readonly deps: HeldoutDeps) {}
+
+  /** P3：观测面查询（按 π 版本取细判记录）。 */
+  findForVersion(version: number): HeldoutRunRecord | undefined {
+    return this.deps.repo.findByCandidate(version);
+  }
 
   /** P1：评估（含 fail-open）；返回记录，动作由调用方决定（P1 不动作）。 */
   async evaluate(input: {

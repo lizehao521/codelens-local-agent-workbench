@@ -13,6 +13,12 @@ export interface PolicyThresholdChange {
   to: number | null;
 }
 
+export interface PolicyHeldoutView {
+  verdict: 'accept' | 'reject' | 'undecidable';
+  reason: string;
+  scoreDelta: number | null;
+}
+
 export interface PolicyVersionDiff {
   added: string[];
   removed: string[];
@@ -27,6 +33,8 @@ export interface PolicyVersionView {
   current: boolean;
   lessonCount: number;
   diff: PolicyVersionDiff;
+  /** P3：π′ 独立评估细判（无记录则缺省）。 */
+  heldout?: PolicyHeldoutView;
 }
 
 export interface PolicyVersionsResponse {

@@ -405,7 +405,7 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
   const healthController = new HealthController(db, mcpManager, config.sandboxRoot, config.agentDbPath);
   const sandboxPermissionsController = new SandboxPermissionsController(sandboxPermissions);
   const judgeController = new JudgeController(judge, policy);
-  const policyController = new PolicyController(policy);
+  const policyController = new PolicyController(policy, heldout); // P3：细判观测面
   // RSI 自我迭代视图：依赖 db —— 看板读数（overview）要查会话/判决/代际对比。
   const rsiController = new RsiController(db);
   const rsiApplyController = new RsiApplyController(db);

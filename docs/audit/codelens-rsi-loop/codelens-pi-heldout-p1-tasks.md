@@ -111,3 +111,19 @@ undecidable 时：
 
 **P2 验收汇总**：CI **32 文件/249 passed** · typecheck 0 · 行数尺子 33/33 · 全量回归见下。
 **方案 §6-P2 DoD 对照**：critical 回归→回滚且回滚只前滚 ✅（P2-3 判据）；accept→保留 ✅；内核严格提升路径数据源就绪 ✅（scoreProbeExecutions→HeldoutScores 同构）。
+
+---
+
+## F. P3 观测面实施记录（2026-01-04 15:25，串行完成）
+
+| 序 | 处理状态 | 变更依据 | RSI/π 复核结论 | 待办/阻塞 |
+|---|---|---|---|---|
+| P3-1 | ✅ | `/policy/versions` 响应扩 `heldout` 字段（verdict/reason/scoreDelta=Σ(candidate−base)）：PolicyController 可选注入 `findForVersion`，无注入/无记录**缺省字段**（兼容旧前端）；`HeldoutService.findForVersion` 观测查询；runtime 一行接线（517/517 过尺子） | 服务端判据 2 条（带/不带字段） | 无 |
+| P3-2 | ✅ | `api-policy.ts` 增 `PolicyHeldoutView` 与 `PolicyVersionView.heldout?`；`lib/policy-heldout.ts` 展示语义（三态标签/着色/分差格式化） | 纯函数判据 3 条（含 NaN/缺省） | 无 |
+| P3-3 | ✅ | PolicyVersionsModal 版本行增细判行：徽标（评估通过/评估未过（已回滚）/评估待定）+ 分差 + reason 悬浮 | 渲染判据 2 条（reject 显示全要素/无记录不渲染） | 无 |
+| P3-4 | ✅ | 双端判据：服务端 2 + 前端 3 + 渲染 2 = 7 条 | 各自全绿 | 无 |
+| P3-5 | ✅ | e2e 复跑 **4/4**（π 版本面板无回归）；细判列渲染以组件级判据覆盖（e2e 空库无版本行，构造带 heldout 的真实 judge 链成本高——判据等价性说明） | e2e 4/4 + 渲染 2/2 | 无 |
+| P3-6 | ✅ | 全栈验证见总账 | 2 条 root 环境假失败（server） | 无 |
+
+**P3 验收汇总**：前端 32 文件/241 passed + tsc 0 + e2e **4/4** · 服务端 CI 32/249 · 全量见总账 · 行数尺子未动刻度。
+**方案 §6-P3 DoD**：版本行显示 verdict ✅。**π′ 独立评估（真 heldout 影子跑）P1+P2+P3 全链路收口**，闭环报告 ⛔#1 就此解除（待生产配 HELDOUT_PROBE_API_KEY 开真实探针）。

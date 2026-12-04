@@ -15,6 +15,7 @@ import { Modal } from '../common/Modal';
 import { cn } from '../../lib/cn';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { getPolicyVersions, rollbackPolicy, isRollbackJudgment, type PolicyVersionView } from '../../services/api';
+import { heldoutPresentation, formatScoreDelta } from '../../lib/policy-heldout';
 import { useUiStore } from '../../stores/uiStore';
 
 function fmtTime(ms: number): string {
@@ -158,6 +159,15 @@ function VersionRow({
           来源：{item.sourceJudgment}
         </p>
       )}
+      {item.heldout && (() => {
+        const view = heldoutPresentation(item.heldout.verdict);
+        return (
+          <p className="mt-1 truncate text-[10px]" title={item.heldout.reason}>
+            <span className={`rounded-sm bg-bg-tertiary px-1 ${view.className}`}>{view.label}</span>
+            <span className="ml-1 text-text-tertiary">分差 {formatScoreDelta(item.heldout.scoreDelta)} · {item.heldout.reason}</span>
+          </p>
+        );
+      })()}
 
       <div className="mt-1 flex flex-col gap-0.5 text-[10px]">
         {!hasDiff && <span className="text-text-tertiary">内容无变化（同内容重写 / 幂等回滚）</span>}

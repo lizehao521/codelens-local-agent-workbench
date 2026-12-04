@@ -27,7 +27,7 @@
 
 | 遗留项 | 阻塞原因 | 解除条件 |
 |---|---|---|
-| π' 独立评估（真 heldout 影子跑，B1/C3 遗留） | ~~研究性工作待设计~~ → **接入方案已定稿**：`codelens-pi-heldout-integration-plan.md`（三层信号源 L1 四态/L2 语义/L3 影子跑 + 两阶段时序 + P1~P3 分阶段落地） | 实施 P1（HeldoutService 观测）→ P2（内核拦截）→ P3（观测面）；DoD 见方案 §10 |
+| π' 独立评估（真 heldout 影子跑，B1/C3 遗留） | ✅ **P1+P2+P3 全链路收口**（2026-01-04）：P1 HeldoutService+fail-open 细则（U1~U6）、P2 钉住版本探针执行器 + reject→回滚两阶段、P3 PolicyVersionsModal 细判列。判据累计 20 条 | 生产开启待配 `HELDOUT_PROBE_API_KEY`（成本闸）；闭环 ⛔#1 就此解除 |
 | e2e 浏览器 CI 固化（D11/E1） | 上游浏览器下载被网络阻断，本机靠 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` + 缓存探测 | CI 镜像预装 chromium-1255 后删探测分支 |
 | 真双开「格式化 F 行」稳定性（C4 遗留） | reasoning 烧光导致 600s 超时（X3 已放宽到 900s + 可配置）；E4 实测已正常收口 | 持续观察；若再复发→任务书再压缩/换模型 |
 
