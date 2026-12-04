@@ -170,8 +170,10 @@ export interface MonotonicHookDeps<TPolicy> {
     runId: number,
   ): TPolicy | null;
   mode?: 'observe' | 'enforce';
-  /** enforce 模式：历史判决（按时间从旧到新，通常取最近 N 次 run 的 verdicts）。 */
-  historyVerdicts?: () => import('../judge/types.js').CriterionVerdict[][];
+  /** enforce 模式：历史判决基线（通常取最近 N 次 run 的 verdicts）。
+   *  C4-F1：必须排除当前 run —— judge 在调用本门前已落库本轮 verdicts，
+   *  不排除会把 candidate 混进 base，稀释回归检测。 */
+  historyVerdicts?: (excludeRunId: number) => import('../judge/types.js').CriterionVerdict[][];
   /** enforce 模式：关键判据集合（回归即隔离）。 */
   criticalCriteria?: Set<string>;
   /** 观测/审计回调：每次判定（含 observe）都会带上 reason 与增量经验。 */
@@ -203,7 +205,7 @@ export function createMonotonicApplyHook<TPolicy>(
       return next;
     }
     // enforce（B1）：投毒隔离。历史基线可比且关键判据回归 → 隔离本次经验。
-    const history = (deps.historyVerdicts?.() ?? []).filter((r) => r.length > 0);
+    const history = (deps.historyVerdicts?.(runId) ?? []).filter((r) => r.length > 0);
     const baseScores = historyScores(history);
     const runScores = verdictsToScores(run.verdicts);
     const critical = deps.criticalCriteria ?? new Set<string>();
@@ -240,7 +242,7 @@ export function createMonotonicApplyHookFromUpdate(policy: {
   applyFromJudge(run: import('../judge/types.js').JudgeRunResult, runId: number): unknown;
 }, opts?: {
   mode?: 'observe' | 'enforce';
-  historyVerdicts?: () => import('../judge/types.js').CriterionVerdict[][];
+  historyVerdicts?: (excludeRunId: number) => import('../judge/types.js').CriterionVerdict[][];
   criticalCriteria?: Set<string>;
 }): MonotonicApplyHook {
   return createMonotonicApplyHook({
@@ -256,19 +258,23 @@ export function createMonotonicApplyHookFromUpdate(policy: {
   });
 }
 
-/** B1 组合根装配：UpdateService + Judge 历史库 → hook（runtime 一行接入，守行数尺子）。 */
+/** B1/C3 组合根装配：UpdateService + Judge 历史库 + RSI 跨代判决 → hook（runtime 一行接入）。 */
 export function createMonotonicApplyHookFromJudgeRepo(policy: {
   getPolicy(): { thresholds?: Record<string, number>; lessons?: string[] };
   currentVersion(): number;
   lessonsFor(run: import('../judge/types.js').JudgeRunResult): string[];
   applyFromJudge(run: import('../judge/types.js').JudgeRunResult, runId: number): unknown;
+  reconcileCrossGenerationRollback?(verdictOf: (judgeRunId: number) => 'improved' | 'not_improved' | 'undecidable' | 'refused' | null): unknown;
 }, judgeRepo: {
   listRuns(options: { limit?: number }): Array<{ id: number }>;
   listVerdicts(runId: number): Array<{ criterion: string; status: import('../judge/types.js').CriterionVerdict['status']; score?: number | null; weightExcluded?: boolean }>;
-}, env?: { mode?: 'observe' | 'enforce' }): MonotonicApplyHook {
-  return createMonotonicApplyHookFromUpdate(policy, {
+}, env?: {
+  mode?: 'observe' | 'enforce';
+  rsi?: { verdictForRun(judgeRunId: number): 'improved' | 'not_improved' | 'undecidable' | 'refused' | null } | null;
+}): MonotonicApplyHook {
+  const hook = createMonotonicApplyHookFromUpdate(policy, {
     mode: env?.mode ?? (process.env.MONOTONIC_GATE_MODE === 'enforce' ? 'enforce' : 'observe'),
-    historyVerdicts: () => judgeRepo.listRuns({ limit: 5 }).map((r) => judgeRepo.listVerdicts(r.id).map((v) => ({
+    historyVerdicts: (excludeRunId: number) => judgeRepo.listRuns({ limit: 5 }).filter((r) => r.id !== excludeRunId).map((r) => judgeRepo.listVerdicts(r.id).map((v) => ({
       layer: 'L1' as const,
       criterion: v.criterion,
       status: v.status,
@@ -277,4 +283,17 @@ export function createMonotonicApplyHookFromJudgeRepo(policy: {
     }))),
     criticalCriteria: new Set(DEFAULT_CRITICAL_CRITERIA),
   });
+  const mode = env?.mode ?? (process.env.MONOTONIC_GATE_MODE === 'enforce' ? 'enforce' : 'observe');
+  // C3 两阶段对账：enforce 时先按上一代跨代判决决定 π' 去留（not_improved/refused → 回滚），
+  // 再处理本次判决的经验增量。observe 不触发对账（学习照常落库，「零副作用」仅指对账）——C4-B 指出措辞歧义，已澄清。
+  return (policyApi, run, runId) => {
+    if (mode === 'enforce' && policy.reconcileCrossGenerationRollback && env?.rsi) {
+      try {
+        policy.reconcileCrossGenerationRollback((id) => env.rsi!.verdictForRun(id));
+      } catch {
+        // 对账是旁路能力：失败不拖垮判决/更新主链路
+      }
+    }
+    return hook(policyApi, run, runId);
+  };
 }

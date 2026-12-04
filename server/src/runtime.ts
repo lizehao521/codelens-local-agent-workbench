@@ -322,8 +322,8 @@ export function createRuntime(opts: CreateRuntimeOptions = {}): Runtime {
     // 强化内核闭环：π（版本化策略）+ Judge（产 r）+ Update（r → π'）。
     policy,
     judge,
-    // R6/B1：单调门真实注入（observe 默认；MONOTONIC_GATE_MODE=enforce 开投毒隔离）。
-    monotonicGate: createMonotonicApplyHookFromJudgeRepo(policy, judge.repository),
+    // R6/B1/C3：单调门真实注入（observe 默认；enforce=投毒隔离 + 跨代两阶段对账）。
+    monotonicGate: createMonotonicApplyHookFromJudgeRepo(policy, judge.repository, { rsi }),
     // RSI 旁路对账（L1 机械桥）：消费同一批 verdicts，生成跨代四态 verdict；
     // 双轨并存，不阻断现有闭环。内存库时 rsi=undefined，loop 跳过。
     rsi,

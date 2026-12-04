@@ -8,6 +8,7 @@
  */
 
 import { rsiReleaseOn, rateThresholdDelta } from '../rsi/controlled-release.js';
+import { reconcileCrossGenerationRollback as reconcileCrossGenerationRollbackImpl, policyContentEqual } from '../governance/crossgen-reconcile.js';
 import type { Db } from '../../repositories/db.js';
 import {
   PolicyRepository,
@@ -76,21 +77,6 @@ const CRITERION_LESSON: Record<string, string> = {
   'budget.efficiency':
     '此前任务 token 消耗接近或超过预算。应减少冗余读取与重复调用，一次取够所需信息。',
 };
-
-/** 内容相等判定：lessons 与 thresholds 逐项一致（lessonStatus 不参与判定）。 */
-function policyContentEqual(a: Policy, b: Policy): boolean {
-  if (a.lessons.length !== b.lessons.length) return false;
-  for (let i = 0; i < a.lessons.length; i++) {
-    if (a.lessons[i] !== b.lessons[i]) return false;
-  }
-  const ak = Object.keys(a.thresholds ?? {});
-  const bk = Object.keys(b.thresholds ?? {});
-  if (ak.length !== bk.length) return false;
-  for (const k of ak) {
-    if (a.thresholds![k] !== b.thresholds![k]) return false;
-  }
-  return true;
-}
 
 export class UpdateService {
   private readonly repo: PolicyRepository;
@@ -298,7 +284,18 @@ export class UpdateService {
     return this.applyUpdate({ addLessons, ...(delta === null ? {} : { setThresholds: { minToolSuccessRate: delta } }) }, reason);
   }
 
-  /** 把一次判决换算成可读的经验增量（供展示/测试，不落库）。 */
+  /** C3 跨代两阶段对账（实现见 governance/crossgen-reconcile.ts，D-57）。 */
+  reconcileCrossGenerationRollback(
+    verdictOf: (judgeRunId: number) => 'improved' | 'not_improved' | 'undecidable' | 'refused' | null,
+  ): { rolledBack: boolean; judgeRunId?: number; verdict?: string; version?: number } {
+    return reconcileCrossGenerationRollbackImpl({
+      listVersions: () => this.repo.listVersions(),
+      currentVersion: () => this.repo.getCurrent().version,
+      rollbackTo: (v) => this.rollbackTo(v),
+    }, verdictOf);
+  }
+
+  /** 把一次判决换算成可读的经验增量  /** 把一次判决换算成可读的经验增量（供展示/测试，不落库）。 */
   lessonsFor(run: JudgeRunResult): string[] {
     const out: string[] = [];
     for (const v of run.verdicts) {
