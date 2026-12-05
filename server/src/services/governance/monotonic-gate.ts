@@ -20,8 +20,8 @@ import {
   acceptCandidate, buildCandidate, rollbackPlan,
   type HeldoutScores, type AcceptDecision, type CandidatePolicy, type RollbackPlan,
 } from './monotonic-accept.js';
-import type { CriterionVerdict } from '../judge/types.js';
 import { rollbackByVersion } from './crossgen-reconcile.js';
+import { verdictsToScores, historyScores, detectCriticalRegression } from './monotonic-gate.scoring.js';
 
 /** 调用方装配好的单调门上下文（全部纯数据，不持句柄）。 */
 export interface MonotonicGateContext {
@@ -82,84 +82,7 @@ export function isMonotonicRejected<T>(r: T | MonotonicGateResult<T>): r is Mono
   return typeof r === 'object' && r !== null && 'ok' in r && (r as { ok?: boolean }).ok === false;
 }
 
-/** 从 verdicts 折算判据级影子评分（pass=1 / fail=0 / unexec 跳过）。 */
-export function verdictsToScores(verdicts: CriterionVerdict[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const v of verdicts) {
-    if (v.status === 'unexec' || v.weightExcluded) continue;
-    out[v.criterion] = typeof v.score === 'number' && Number.isFinite(v.score)
-      ? Math.max(0, Math.min(1, v.score))
-      : v.status === 'pass' ? 1 : 0;
-  }
-  return out;
-}
-
-/** 把历史 verdicts 折算成 base 分数；本次折算成 candidate 分数，键集对齐（缺键补 0）。 */
-export function buildHeldout(
-  baseVerdicts: CriterionVerdict[],
-  candidateVerdicts: CriterionVerdict[],
-): HeldoutScores {
-  const base = verdictsToScores(baseVerdicts);
-  const candidate = verdictsToScores(candidateVerdicts);
-  const keys = new Set([...Object.keys(base), ...Object.keys(candidate)]);
-  for (const k of keys) {
-    if (!(k in base)) base[k] = 0;
-    if (!(k in candidate)) candidate[k] = 0;
-  }
-  return { base, candidate };
-}
-
-/** B1：历史判决基线折算——按判据取历次 run 的均分（无读数的判据不出现在结果里）。 */
-export function historyScores(
-  historyVerdicts: import('../judge/types.js').CriterionVerdict[][],
-): Record<string, number> {
-  const sums: Record<string, number> = {};
-  const counts: Record<string, number> = {};
-  for (const run of historyVerdicts) {
-    const s = verdictsToScores(run);
-    for (const [k, v] of Object.entries(s)) {
-      sums[k] = (sums[k] ?? 0) + v;
-      counts[k] = (counts[k] ?? 0) + 1;
-    }
-  }
-  const out: Record<string, number> = {};
-  for (const k of Object.keys(sums)) out[k] = sums[k]! / counts[k]!;
-  return out;
-}
-
-/** B1：关键判据相对历史基线的回归名单（本次读数 < 历史均分；无基线/无读数不判回归）。 */
-export function detectCriticalRegression(
-  runScores: Record<string, number>,
-  baseScores: Record<string, number>,
-  critical: Set<string>,
-  eps = 1e-9,
-): string[] {
-  const regs: string[] = [];
-  for (const c of critical) {
-    const b = baseScores[c];
-    const r = runScores[c];
-    if (b === undefined || r === undefined) continue;
-    if (r + eps < b) regs.push(c);
-  }
-  return regs;
-}
-
-/**
- * R6/B1 真实调用点工厂：把单调门接到 UpdateService.applyFromJudge 的采纳链上。
- *
- * 两种模式（默认 observe）：
- *  - observe：**不拦截**，只把本次判决可产生的经验增量算出来并回调 onDecision，
- *    然后原样走 applyFromJudge。用于先让门「可达」并积累观测。
- *  - enforce（B1 解除阻塞）：**投毒隔离语义**。用历史判决基线折算均分，本次判决
- *    在任一关键判据上显著低于历史 → 隔离（return null，不产 π' 版本，reason 带
- *    回归名单）；无历史基线或无回归 → 正常采纳。
- *
- * D-56 语义裁决（B1 复核）：内核 acceptCandidate 的「严格提升」语义**不适用**于
- * 「从失败提炼经验」——失败 run 的读数天然低于历史，严格提升会反向拒绝一切学习。
- * 内核保留给未来的 π' 留出影子跑（真 heldout）；本工厂的 enforce 是投毒隔离
- * （防一次异常/对抗 run 注入坏经验），语义不同、分层并存。冷启动无历史 → 放行
- * （不阻断学习），隔离只在有基线可比时触发。
- */
+export { verdictsToScores, buildHeldout, historyScores, detectCriticalRegression } from './monotonic-gate.scoring.js';
 export interface MonotonicHookDeps<TPolicy> {
   /** 只读：当前 π 快照（版本/阈值/经验）。 */
   getCurrentPolicy(): { version: number; thresholds: Record<string, number>; lessons: string[] };
@@ -186,6 +109,23 @@ export interface MonotonicHookDeps<TPolicy> {
   }): void;
 }
 
+/**
+ * R6/B1 真实调用点工厂：把单调门接到 UpdateService.applyFromJudge 的采纳链上。
+ *
+ * 两种模式（默认 observe）：
+ *  - observe：**不拦截**，只把本次判决可产生的经验增量算出来并回调 onDecision，
+ *    然后原样走 applyFromJudge。用于先让门「可达」并积累观测。
+ *  - enforce（B1 解除阻塞）：**投毒隔离语义**。用历史判决基线折算均分，本次判决
+ *    在任一关键判据上显著低于历史 → 隔离（return null，不产 π' 版本，reason 带
+ *    回归名单）；无历史基线或无回归 → 正常采纳。
+ *
+ * D-56 语义裁决（B1 复核）：内核 acceptCandidate 的「严格提升」语义**不适用**于
+ * 「从失败提炼经验」——失败 run 的读数天然低于历史，严格提升会反向拒绝一切学习。
+ * 内核保留给未来的 π' 留出影子跑（真 heldout）；本工厂的 enforce 是投毒隔离
+ * （防一次异常/对抗 run 注入坏经验），语义不同、分层并存。冷启动无历史 → 放行
+ * （不阻断学习），隔离只在有基线可比时触发。
+
+ */
 export function createMonotonicApplyHook<TPolicy>(
   deps: MonotonicHookDeps<TPolicy>,
 ): MonotonicApplyHook<TPolicy> {

@@ -25,7 +25,7 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${TONE_CLASS[tone]} ${className}`.trim()}
+      className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${TONE_CLASS[tone] ?? TONE_CLASS.muted} ${className}`.trim()}
     >
       {children}
     </span>

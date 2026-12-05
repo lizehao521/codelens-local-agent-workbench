@@ -8,7 +8,9 @@
   "probe": "glob-depth-silent-truncate.probe.ts",
   "mode": "red-baseline",
   "maxAttempts": 3,
-  "status": "candidate",
+  "status": "rejected",
   "strengthens": "Act",
-  "boundary": "不改 walkFiles/glob 对外签名与 SKIP_DIRS 过滤规则；只要求超出默认深度的匹配文件要么被列出要么结果显式标记 truncated=true，不得静默丢弃"
+  "boundary": "不改 walkFiles/glob 对外签名与 SKIP_DIRS 过滤规则；只要求超出默认深度的匹配文件要么被列出要么结果显式标记 truncated=true，不得静默丢弃",
+  "rejectedAt": "2026-12-05",
+  "rejectedReason": "DEAD_TOPIC_ALREADY_FIXED"
 }

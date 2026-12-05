@@ -84,6 +84,9 @@ export function ToolsZone() {
               {list.map((tool) => {
                 const Icon = categoryIcon(tool.category, tool.name);
                 const enabled = tool.enabled !== false;
+                // 未知 risk（后端枚举先行演进，如新增 critical）不得静默空白：兜底中性色标签
+                const riskLabel = RISK_LABEL[tool.risk] ?? '未知风险';
+                const riskClass = RISK_CLASS[tool.risk] ?? 'bg-bg-tertiary text-text-tertiary';
                 return (
                   <li
                     key={tool.name}
@@ -99,8 +102,8 @@ export function ToolsZone() {
                         {tool.description ?? '—'}
                       </p>
                     </div>
-                    <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-xs', RISK_CLASS[tool.risk])}>
-                      {RISK_LABEL[tool.risk]}
+                    <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-xs', riskClass)}>
+                      {riskLabel}
                     </span>
                     <button
                       type="button"

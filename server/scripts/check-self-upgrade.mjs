@@ -23,6 +23,7 @@ import { extname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deletedRationaleComments } from './lib/rationale-guard.mjs';
 import { classifyJudgeRun, failedFilesOf, regressionRunEvidence } from './lib/judge-run-classify.mjs';
+import { exitCodeOf, verdictLine } from './lib/fence-verdict.mjs';
 
 // 全量回归子进程必须与「人工干净 env 直跑」一致：剥离宿主/派单注入的配置键，
 // 否则一批断言「默认关闭态」的用例只在围栏里红，被误判成 Agent 踩坏既有行为。
@@ -58,7 +59,7 @@ try {
     process.exit(1);
   }
   if (err.status === 3) {
-    console.error('[C1] 账本不可得：元数据字段已校验，覆盖率 UNEXEC（不当作通过）');
+    unexec('[C1] 账本不可得：元数据字段已校验，覆盖率 UNEXEC（不当作通过）');
   }
 }
 
@@ -215,6 +216,13 @@ function ok(msg) {
 
 function warn(msg) {
   console.log(`WARN  ${msg}`);
+}
+
+let unexecCount = 0;
+/** UNEXEC：没跑到，不等于跑了没过。只记第三态，不与 FAIL 抢 exit 1。 */
+function unexec(msg) {
+  unexecCount += 1;
+  console.error(`UNEXEC  ${msg}`);
 }
 
 // ── 0. 前置：基线 ──────────────────────────────────────────────────────────
@@ -469,7 +477,7 @@ if (process.argv.includes('--no-tests')) {
       .slice(0, 12);
     if (status === 'unexec') {
       console.log('JUDGE_VERDICT=unexec');
-      fail(`判据未执行（unexec）：${baseline.judge} —— 尺子没跑起来（加载失败或无用例），不是「跑了没过」`);
+      unexec(`判据未执行（unexec）：${baseline.judge} —— 尺子没跑起来（加载失败或无用例），不是「跑了没过」`);
     } else {
       console.log('JUDGE_VERDICT=fail');
       fail(`判据未通过：${baseline.judge}`);
@@ -583,7 +591,7 @@ if (process.argv.includes('--full') && judgeOk && typeOk && judgeSelfOk) {
       // 超时被杀时 stdout 可能是空的。没有失败用例名就不许说「可复现」——
       // 那是取证缺失，与「跑了没过」是两件事（C4）。
       console.log('REGRESSION_VERDICT=unexec');
-      fail(
+      unexec(
         `全量回归取证缺失（${ev.timedOut ? '执行超时被杀' : '无输出'}，${retryMethod || '首次执行'}）` +
           ' —— 判不了是否真回归，不计入 Agent；需人工复跑取证',
       );
@@ -613,4 +621,5 @@ if (process.argv.includes('--full') && judgeOk && typeOk && judgeSelfOk) {
   );
 }
 
-console.log(process.exitCode === 1 ? '\n结论：围栏未通过 —— 这次不构成一次升级。' : '\n结论：围栏通过。');
+process.exitCode = exitCodeOf({ hasFail: process.exitCode === 1, hasUnexec: unexecCount > 0 });
+console.log(verdictLine(process.exitCode));

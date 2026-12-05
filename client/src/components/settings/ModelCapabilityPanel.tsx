@@ -1,7 +1,6 @@
 // 模型能力面板 —— 从 /providers 目录动态渲染模型选择、能力标签、调用限制、能力开关与状态
 // 数据事实源：settingsStore.providers（服务端 /providers 合并目录）。降级目录能力显示「未知」，不伪造。
 // 设计契约：docs/design/model-capability-design.md
-
 import { useEffect, useMemo, useState } from 'react';
 import {
   TriangleAlert,

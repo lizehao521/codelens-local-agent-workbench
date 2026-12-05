@@ -153,3 +153,11 @@ codelens-upstream-latest.tar.gz
 /server/candidates/__selftest_*.probe.ts
 /server/self-upgrade/tasks.json.bak
 /server/tests/self-upgrade/fixtures/.mode-*
+
+# ==== 2026-12-05 派单工作产物 ====
+# SSE 流含 approvalToken / 会话内容；派单脚本含本地中继配置，均不入库
+/docs/agent/artifacts/
+/docs/agent/tools/
+/dispatch-*.tmp.cjs
+/approve-*.tmp.cjs
+/*-prompt.txt

@@ -1,7 +1,6 @@
 // ToolCallCard —— 工具调用卡（AC-03）：类别图标 + 规范名 + 七态 + 耗时 + 参数/结果摘要
 // 折叠纪律：成功默认折叠、失败默认展开、skipped/rejected 可展开且不计失败数；
 // 高频事件只改 byId[callId] 单卡引用，本组件经 useToolCall(callId) 精确订阅。
-
 import { useMemo, useState } from 'react';
 import {
   Ban,
@@ -25,7 +24,6 @@ import { formatCount, formatDuration, formatRelativeOffset } from '../../lib/too
 import { inlinePreview, isTruncated, omittedChars } from '../../lib/tool-preview';
 import { cn } from '../../lib/cn';
 import { ToolCallDiff } from './ToolCallDiff';
-
 const STATUS_META: Record<ToolCallStatus, { label: string; icon: LucideIcon; className: string }> = {
   pending: { label: '等待确认', icon: Clock, className: 'text-warning' },
   running: { label: '执行中', icon: Loader, className: 'text-accent' },
@@ -35,7 +33,6 @@ const STATUS_META: Record<ToolCallStatus, { label: string; icon: LucideIcon; cla
   rejected: { label: '已拒绝', icon: Ban, className: 'text-text-secondary' },
   skipped: { label: '已跳过', icon: CircleSlash, className: 'text-text-secondary' },
 };
-
 /** 参数摘要：取前两个键的值，超长截断（服务端已存 args_json，这里只做展示层压缩） */
 function summarizeArguments(args: Record<string, unknown> | string): string {
   if (typeof args === 'string') return args.slice(0, 80) || '（无参数）';
@@ -51,7 +48,6 @@ function summarizeArguments(args: Record<string, unknown> | string): string {
     .join('，')
     + (entries.length > 2 ? ` 等 ${entries.length} 项` : '');
 }
-
 export interface ToolCallCardProps {
   callId: string;
   /** 所属消息创建时间（相对偏移基准） */
@@ -65,7 +61,6 @@ export interface ToolCallCardProps {
   /** 重试计数变化时禁用的外部条件（流式中） */
   disabled?: boolean;
 }
-
 export function ToolCallCard({ callId, baseAt, onRetryStep, onRerunFrom, approvalSlot, disabled }: ToolCallCardProps) {
   const call = useToolCall(callId);
   const markRetry = useToolCallStore((s) => s.markRetry);

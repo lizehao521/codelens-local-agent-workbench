@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { defaultSandboxRoot } from './default-sandbox-root.js';
 import { FULLSTACK_ADAPT_SCHEMA, mapFullstackAdaptConfig, type FullstackAdaptConfig } from '../services/fullstack-adapt/config.js';
 import { POST_SYNC_VERIFY_SCHEMA, mapPostSyncVerifyConfig, type PostSyncVerifyConfig } from '../services/post-sync-verify/config.js';
 
@@ -381,10 +382,10 @@ function buildConfig(source: NodeJS.ProcessEnv): AppConfig {
     agentDbPath: env.AGENT_DB_PATH
       ? path.resolve(env.AGENT_DB_PATH)
       : path.join(packageRoot, 'data', 'codelens.db'),
-    // 默认工作目录刻意不叫 'sandbox'：那个目录名被 e2e/drill 测试占用（
-    // server/sandbox 里全是 drill-r2-* / e2e-* 残留），默认指过去会让 Agent
-    // 一进沙箱就看到一堆测试垃圾，却读不到任何项目文件。
-    sandboxRoot: env.SANDBOX_ROOT ? path.resolve(env.SANDBOX_ROOT) : path.join(packageRoot, 'workspace'),
+    // 默认工作目录：从源码运行的 Codelens 仓库用仓库根（DSH 工作区模式），
+    // 其他部署回退 <server>/workspace；测试环境恒为 workspace，避免
+    // drill-r2-* / e2e-* 残留混进默认沙箱。
+    sandboxRoot: env.SANDBOX_ROOT ? path.resolve(env.SANDBOX_ROOT) : defaultSandboxRoot(packageRoot, env.NODE_ENV),
     approvalSecret: env.AGENT_APPROVAL_SECRET.trim(),
     mcpConfigPath: env.MCP_CONFIG_PATH ? path.resolve(env.MCP_CONFIG_PATH) : '',
     maxConcurrentAgents: env.AGENT_MAX_CONCURRENT,

@@ -1871,6 +1871,9 @@
       "status": "done",
       "releasedIn": "2.57.0",
       "boundary": "不改回滚 API 契约与二次确认交互；只要求 toast 准确区分追加与幂等",
+      "gap": "正常回滚会追加新版本（v4→v5），但 toast 文案误称「未产生新版本」，把追加与幂等两种情况混为一谈",
+      "observable": "追加回滚（currentVersion 增至 v5）时 toast 含「已回滚到 v3」「追加为 v5」且不含「未产生新版本」；幂等回滚（currentVersion 不变）时 toast 含「未产生新版本」",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1888,6 +1891,9 @@
       "status": "done",
       "releasedIn": "2.58.0",
       "boundary": "不改 Modal 对外 props 与 Esc/焦点圈禁行为；只补关闭后焦点归还",
+      "gap": "Modal 打开时焦点移入面板，但关闭后焦点落到 body，未归还打开前的触发元素，违反 WAI-ARIA dialog 焦点管理",
+      "observable": "打开时焦点进入面板容器（activeElement 在 container 内），关闭后 document.activeElement 必须等于打开前的触发 button，而非 body",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1905,6 +1911,9 @@
       "status": "done",
       "releasedIn": "2.59.0",
       "boundary": "不改 pct 对有限比例的格式化口径；只补非有限数占位",
+      "gap": "pct 直接对入参做百分比格式化，对 NaN/±Infinity 会泄漏出「NaN%」「Infinity%」字面",
+      "observable": "pct(NaN/±Infinity) 返回占位符「—」而非 NaN%/Infinity%，输出不含「NaN」「Infinity」字面；有限比例仍照常四舍五入（0.873→'87%'、1→'100%'）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1922,6 +1931,9 @@
       "status": "done",
       "releasedIn": "2.60.0",
       "boundary": "不改已知阶段文案与计时/中止交互；只补未知阶段兜底",
+      "gap": "RunStageBanner 对已知 stage 显示中文文案，但对未知 stage（如 future_phase）状态栏渲染空白，用户看不到运行状态",
+      "observable": "已知阶段显示「模型正在思考」等对应文案；未知阶段 role=status 文本 trim 后长度必须大于 0（不得空白）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1939,6 +1951,9 @@
       "status": "done",
       "releasedIn": "2.61.0",
       "boundary": "不改 5s 时长与关闭语义；只兑现悬停暂停",
+      "gap": "WarningToast 注释承诺悬停暂停自动消失，但实现未接线鼠标事件清除定时器，悬停时仍在 5s 后自动消失",
+      "observable": "对 toast 触发 mouseover/mouseenter 后快进 6500ms，role=alert 元素仍非 null（不得自动消失）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1956,6 +1971,9 @@
       "status": "done",
       "releasedIn": "2.62.0",
       "boundary": "不改已知枚举标签与审批交互；只补未知枚举兜底",
+      "gap": "审批栏对未知 risk/approvalMode 枚举静默渲染空白标签，导致高风险操作的安全提示丢失",
+      "observable": "已知 risk/mode 显示「高风险」「建议确认」；未知 risk=critical、approvalMode=future_mode 时须渲染「未知风险」「未知确认模式」而非空白",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1973,6 +1991,9 @@
       "status": "done",
       "releasedIn": "2.63.0",
       "boundary": "不改搜索匹配语义与列表交互；只补脏数据兜底",
+      "gap": "会话搜索按 title/model 过滤时直接对字段做字符串操作，遇到缺省 title/model 的会话会抛错导致侧栏崩溃",
+      "observable": "存在 title/model 为 undefined 的会话时，输入搜索关键字触发过滤后搜索框仍存在、侧栏不崩溃（searchInput 非 null）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -1990,6 +2011,9 @@
       "status": "done",
       "releasedIn": "2.64.0",
       "boundary": "不改正常 k 缩写与汇报卡结构；只补非有限数守卫",
+      "gap": "运行汇报卡的 token 格式化对 NaN/Infinity 入参直插显示，页面上泄漏「NaN」「Infinity」字面",
+      "observable": "正常 token 数按 k 缩写（1.5k tokens）；promptTokens=NaN、completionTokens=Infinity 时渲染文本不含「NaN」「Infinity」且仍含「tokens」",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2007,6 +2031,9 @@
       "status": "done",
       "releasedIn": "2.65.0",
       "boundary": "不改 diff 内容与截断策略；只修着色判定顺序",
+      "gap": "diff 着色按行首字符匹配，「+++」「---」文件头被误判成增删行，染上 success/danger 色误导整文件增删",
+      "observable": "「+++ b.txt」行 className 不含 text-success、「--- a.txt」不含 text-danger；对照的真增删行「+new」含 text-success、「-old」含 text-danger",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2024,6 +2051,9 @@
       "status": "done",
       "releasedIn": "2.66.0",
       "boundary": "不改七态正常映射与折叠纪律；只补未知状态兜底",
+      "gap": "工具卡对未知 status（如 future_status）无状态兜底会崩溃/渲染空白；且超长参数摘要截断后缀出现乱码字符「бн」",
+      "observable": "超长参数摘要以省略号「…」结尾且不含乱码「бн」；未知 status=future_status 时工具卡渲染文本长度大于 0（不崩溃）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2041,6 +2071,9 @@
       "status": "done",
       "releasedIn": "2.67.0",
       "boundary": "不改正常得分展示与面板结构；只补非有限数守卫",
+      "gap": "判决面板对 score 缺省（undefined/NaN）直接展示，面板文本泄漏「NaN」得分",
+      "observable": "getJudgeRuns 返回 score=undefined 的记录时，面板渲染文本不含「NaN」",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2058,6 +2091,9 @@
       "status": "done",
       "releasedIn": "2.68.0",
       "boundary": "不改正常数字格式化与 null/undefined 未标注分支；只补非有限数守卫",
+      "gap": "fmtCount 无 Number.isFinite 守卫，LimitItem 只拦 null/undefined，limits 为 NaN/Infinity（number 脏数据可达）时显示「NaN」「InfinityK」",
+      "observable": "limits.maxOutputTokens 为 NaN 时面板文本不含「NaN」；为 Infinity 时不含「Infinity」（NaN/Infinity 归入未标注分支）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2075,6 +2111,9 @@
       "status": "done",
       "releasedIn": "2.69.0",
       "boundary": "不改正常 confidence 显示路径；只补非有限数守卫",
+      "gap": "RsiIterationGate 直接 rec.result.confidence.toFixed(2)，confidence=NaN 显示「NaN」，undefined 则抛 TypeError 崩溃",
+      "observable": "展开记录后 result.confidence=NaN 时渲染文本不含「NaN」（缺省回落“—”）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2092,6 +2131,9 @@
       "status": "done",
       "releasedIn": "2.70.0",
       "boundary": "不改正常数字格式化路径；只补非有限数守卫（fmtCount + maxConcurrent 直插两处）",
+      "gap": "ModelMarket 的 fmtCount(n:number) 无 Number.isFinite 守卫，limits.maxOutputTokens=NaN/Infinity（!== null 拦不住）时显示「NaN」「InfinityK」",
+      "observable": "limits.maxOutputTokens 为 NaN 时市场文本不含「NaN」；为 Infinity 时不含「Infinity」",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2109,6 +2151,9 @@
       "status": "done",
       "releasedIn": "2.71.0",
       "boundary": "不改正常 avgScore 显示路径；只补有限数守卫",
+      "gap": "JudgeTrendView 用 avgScore === null ? '—' : avgScore.toFixed(2)，只拦 null 拦不住 NaN（NaN 是 number 脏数据可达），显示「NaN」，undefined 则崩溃",
+      "observable": "totals.avgScore=NaN 时趋势视图渲染文本不含「NaN」（回落“—”）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2126,6 +2171,9 @@
       "status": "done",
       "releasedIn": "2.72.0",
       "boundary": "不改正常哈希显示路径；只补 expectedSha256 缺失兜底（与 actualSha256 对称）",
+      "gap": "续跑冲突卡对 expectedSha256.slice(0,8) 无守卫，expectedSha256 运行时 undefined（脏/旧数据）抛 TypeError 崩整卡，与已兜底的 actualSha256 不对称",
+      "observable": "expectedSha256=undefined 时卡片仍渲染成功、文本含冲突路径「a.txt」（不崩溃）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2143,6 +2191,9 @@
       "status": "done",
       "releasedIn": "2.73.0",
       "boundary": "不改已知主题图标/标签；未知 theme 回落 THEME_META.system",
+      "gap": "TopBar 直接取 THEME_META[theme].icon/.label 无兜底，theme 为未知值（脏 localStorage/旧数据）时 undefined.icon 崩溃整个顶栏",
+      "observable": "settings.theme 为未知值「invalid-theme」时顶栏仍渲染成功、文本含品牌名「CodeLens」（不崩溃）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2160,6 +2211,9 @@
       "status": "done",
       "releasedIn": "2.74.0",
       "boundary": "不改已知 status 标签/色；未知 status 回落中性色 + 原串",
+      "gap": "McpZone 直接取 STATUS_META[server.status] 并读 .className/.label 无兜底，status 为未知值（枚举演进/脏数据）时 undefined.className 崩溃整个 MCP 列表",
+      "observable": "server.status 为未知值「unknown」时 MCP 列表仍渲染成功、文本含 server 名「test-server」（不崩溃）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"
@@ -2177,6 +2231,9 @@
       "status": "done",
       "releasedIn": "2.75.0",
       "boundary": "不改已知 variant 图标/色；未知 variant 回落 info",
+      "gap": "Toast 解构 VARIANT_CONFIG[toast.variant] 无兜底，variant 为未知值（脏数据/错误 pushToast）时解构 undefined 抛 TypeError 崩整个 Toast 列表",
+      "observable": "toast.variant 为未知值「unknown-variant」时 Toast 列表仍渲染成功、文本含消息「测试消息」（不崩溃）",
+      "metaSource": "2026-12-05 backfill",
       "adoptedBy": "human-frontend-custody-2026-12-04",
       "attribution": "human",
       "completedAt": "2026-12-04"

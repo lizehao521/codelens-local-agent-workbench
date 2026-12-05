@@ -8,6 +8,8 @@
   "probe": "code-search-pattern-trim.probe.ts",
   "mode": "red-baseline",
   "maxAttempts": 3,
-  "status": "candidate",
-  "boundary": "不动 regex/glob/maxResults 语义与遍历逻辑"
+  "status": "rejected",
+  "boundary": "不动 regex/glob/maxResults 语义与遍历逻辑",
+  "rejectedAt": "2026-12-05",
+  "rejectedReason": "DEAD_TOPIC_JUDGE_CONTRADICTION"
 }

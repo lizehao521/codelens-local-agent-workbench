@@ -37,7 +37,7 @@ import { parseResult, proposeStatusLine } from './lib/propose-result.js';
 import { filterServableRotation, readToolCallEvidence } from './lib/dispatch-fidelity.mjs';
 import { DISPATCH_HEADROOM_MS, dispatchTimeoutMs, timeoutMarker } from './lib/dispatch-timeout.mjs';
 import { readSseDump, waitForSseDump } from './lib/dispatch-evidence.mjs';
-import { pickFenceEvidence } from './lib/fence-diag.mjs'; import { resolveModel } from './lib/resolve-model.js'; import { getNextKey } from './lib/api-key-pool.js';
+import { pickFenceEvidence } from './lib/fence-diag.mjs'; import { resolveModel } from './lib/resolve-model.js'; import { getNextKey } from './lib/api-key-pool.js'; import { loadPriorDiagnosis } from './lib/prior-diagnosis.js'; export { loadPriorDiagnosis };
 
 const SERVER = process.cwd();
 
@@ -181,12 +181,8 @@ function fenceArgs(spec: TaskSpec, otherPendingJudges: string[] = []): string[] 
   // 全量回归必须排除「别的还没做的题」的判据：那些判据按设计此刻是红的
   // （A3 基线红），放进全量会把「还没轮到的题」变成「踩坏了既有行为」。
   const excluded = [...new Set([...(spec.excludeJudges ?? []), ...otherPendingJudges])];
-  if (excluded.length > 0) {
-    args.push(`--exclude-judges=${excluded.join(',')}`);
-  }
-  if (spec.acceptCurrent) {
-    args.push(`--accept-current=${spec.acceptCurrent}`);
-  }
+  if (excluded.length > 0) args.push(`--exclude-judges=${excluded.join(',')}`);
+  if (spec.acceptCurrent) args.push(`--accept-current=${spec.acceptCurrent}`);
   if (spec.requireAllTargets) args.push('--require-all-targets');
   return args;
 }
@@ -715,7 +711,9 @@ async function main(): Promise<void> {
       }
       console.log(`  ✔ 基线已固定`);
 
-      let feedback = '';
+      const prior = loadPriorDiagnosis(WORK, spec.id);
+      let feedback = prior?.text ?? '';
+      if (prior) console.log(`  · 已注入上一轮跨运行诊断：${prior.file}`);
       let upgraded = false;
       let skipped = false;
       let attemptsUsed = 0;

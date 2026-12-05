@@ -1,0 +1,90 @@
+# ============================================================================
+# DRAFT-ONLY（草案）· 未启用 · 启用需人批
+# ============================================================================
+# 本文件是 CI 覆盖缺口的「本地草案」，**不是**生效的 workflow。
+# 刻意放在 docs/agent/ 而非 .github/workflows/，以免被 GitHub 自动加载执行。
+# 本轮（RSI/π 遗留清仓 C4）不推送、不启用、不写「CI 已跑」。
+#
+# 启用步骤：复制到 .github/workflows/ + 去掉各 job 的 continue-on-error + 人评审。
+# 三个 job 均置 continue-on-error（观测模式，只记录不阻塞主 CI）。
+# ============================================================================
+name: ci-e2e-fence-draft
+
+# 仅手动触发：不挂 push / pull_request，避免误当门禁。
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    name: e2e (client build + server build + playwright)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+      - name: install server deps
+        run: npm ci
+        working-directory: server
+      - name: install client deps
+        run: npm ci
+        working-directory: client
+      - name: install chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: client
+      - name: run e2e
+        run: bash scripts/e2e.sh
+        env:
+          E2E_PORT: 18080
+
+  mutation-probe:
+    name: mutation-probe (mutate source, judge must go red)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: install server deps
+        run: npm ci
+        working-directory: server
+      # 靶子须 git-clean：dirty 时探针会 SKIP，SKIP 不算通过（非零退出才算被杀）。
+      - name: run mutation probe
+        run: node scripts/mutation-probe.mjs
+
+  fence:
+    name: fence (check-self-upgrade gate, --full)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: install server deps
+        run: npm ci
+        working-directory: server
+      # 示例参数按题替换：--allowed / --judge 取自 server/self-upgrade/tasks.json 的某一条。
+      # 此处示例取自首条 code-check 任务：allowed=src/tools/builtin/code-check.tool.ts，
+      # judge=tests/self-upgrade/code-check.test.ts。
+      - name: run fence gate
+        run: >-
+          node scripts/check-self-upgrade.mjs
+          --package=server
+          --allowed=src/tools/builtin/code-check.tool.ts
+          --judge=tests/self-upgrade/code-check.test.ts
+          --full
+        working-directory: server

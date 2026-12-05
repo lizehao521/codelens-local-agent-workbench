@@ -1,4 +1,4 @@
-# CodeLens 自述手册（v2.38.0）
+# CodeLens 自述手册（v2.75.0）
 
 > 最后核对：2026-12-03（源码 2.38.0；运行态 8080 = 2.32.0）。本文只写**当前实例上跑过的**事实；未执行的会标 UNEXEC。
 > 读数时效：带日期的历史读数只作留痕；当前读数以 `node scripts/rsi-tick.mjs` 与 `node scripts/check-manual-drift.mjs` 为准。
@@ -174,15 +174,23 @@ promote 与重锚的先后不能反 —— 先重锚会把新增判据记成「�
 | 端点 | 说明 |
 |---|---|
 | `GET /api/health` | 健康、DB 表数、沙箱可写 |
-| `POST /api/v1/sessions` / `GET /api/v1/sessions` | 会话创建/列表（`items`） |
+| `POST /api/v1/sessions` | 创建会话；必填 `provider`、`model`（缺则 400 `provider/model 必填`） |
+| `GET /api/v1/sessions` | 会话列表（`items`）；无 `X-Device-Token` 时 fail-closed 返回空列表 |
 | `POST /api/v1/agent/stream` | Agent SSE 流 |
 | `GET /api/v1/tools` | 工具清单（模型可见面） |
 | `GET/POST /api/v1/skills`、`DELETE /api/v1/skills/:name` | 技能库 |
 | `GET/PUT /api/v1/sandbox-permissions` | 沙箱授权表 |
 | `POST /api/v1/sandbox-grants/:id/decision` | 越界授权审批 |
 | `GET /api/v1/runs...`、`/api/v1/checkpoints...` | 运行证据、快照与回滚 |
-| `GET /api/v1/rsi/overview` | RSI 读数（`/api/rsi` 双轨同源） |
-| `GET /api/v1/judge/...` | 判决、有效性、深判 |
+| `GET /api/v1/rsi/overview?session=<id>` | RSI 读数（`/api/rsi` 双轨同源）；`?session=` 必带，缺则 400 `SESSION_REQUIRED` |
+| `GET /api/v1/judge/runs` | 判决历史列表 |
+| `GET /api/v1/judge/runs/:id` | 单条判决详情 |
+| `GET /api/v1/judge/runs/:id/replay` | 判决复算（replay） |
+| `POST /api/v1/judge/runs/:id/deep-judge` | 深判（唯一写端点，追加子判决，不改原行） |
+| `GET /api/v1/judge/selfcheck` | 自证状态 |
+| `GET /api/v1/judge/effectiveness` | 经验有效性 |
+| `GET /api/v1/judge/insight` | 洞察视图（只读聚合：四层状态 / 两档分布 / 深判花费 / 经验注入） |
+| `GET /api/v1/judge/stats` | 趋势视图（只读聚合：按时间桶的 pass 率 / 均分 / 覆盖率 / token） |
 
 **错误体**：统一 `{ error: { code, message } }`（17 处 legacy 已统一）；前端 `parseErrorResponse` 兼容对象与字符串。
 
@@ -275,7 +283,7 @@ docs/agent/spec.md                 唯一契约来源
 
 ## 12. 版本
 
-- 版本：**2.38.0**；分支 `main`
+- 版本：**2.75.0**；分支 `main`
 - 历史采纳（2.20.0）：`code-search`（G2-b 内容检索破零）、`fs-read-line-window`（补结题）、
   `project-instructions`（G1 仓库指令自动加载，Memory 维破零）
 - 当前工具：**28 个内置工具全部可用**（`/api/v1/tools` 实测 28）

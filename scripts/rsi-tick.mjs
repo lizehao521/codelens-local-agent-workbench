@@ -16,6 +16,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeLedgerCoverage } from './lib/ledger-coverage.mjs';
+import { computeCandidateStats } from './lib/candidate-stats.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TASKS = join(ROOT, 'server', 'self-upgrade', 'tasks.json');
@@ -41,12 +42,23 @@ for (const t of tasks) {
 // 「提到过」单独报 mentionedTasks，修口径不丢信息。
 const ledger = computeLedgerCoverage(tasks, existsSync(LEDGER) ? readFileSync(LEDGER, 'utf8') : null);
 
+// spec 文件候选统计：口径统一走 lib/candidate-stats.mjs（可被判据以纯函数方式喂夹具自证）。
 const specFiles = existsSync(CANDIDATES)
   ? readdirSync(CANDIDATES).filter((f) => f.endsWith('.spec.json'))
   : [];
 const doneIds = new Set(tasks.filter((t) => t.status === 'done' && typeof t.id === 'string').map((t) => t.id));
-// 待采纳 = spec 存在且对应题还没 done；已 done 的 spec 只是历史残留，不算候选。
-const candidateCount = specFiles.filter((f) => !doneIds.has(f.slice(0, -'.spec.json'.length))).length;
+// 读每个 spec 的 status：只有 undefined（向后兼容）或 'candidate' 才可能计候选；
+// status==='rejected' 的历史死题计入 rejectedSpecFiles，绝不再算成待采纳。
+const readSpecStatus = (file) => {
+  try {
+    return JSON.parse(readFileSync(join(CANDIDATES, file), 'utf8')).status;
+  } catch {
+    return undefined;
+  }
+};
+const specsWithStatus = specFiles.map((file) => ({ file, status: readSpecStatus(file) }));
+const candidateStats = computeCandidateStats(specsWithStatus, doneIds);
+const candidateCount = candidateStats.candidates;
 
 const report = {
   tasks: {
@@ -68,6 +80,7 @@ const report = {
   exemplars: existsSync(EXEMPLARS) ? 'present' : 'missing',
   candidates: candidateCount,
   candidateSpecFiles: specFiles.length,
+  rejectedSpecFiles: candidateStats.rejectedCount,
   note: 'read-only; no adoption, no writes',
 };
 
@@ -78,6 +91,6 @@ if (process.argv.includes('--json')) {
   console.log(`归属：${Object.entries(byStrengthen).map(([k, v]) => `${k}=${v}`).join(' / ')}`);
   console.log(`账本：${ledger.lines} 行，verified 覆盖 ${ledger.covered}/${ledger.doneCount}（提到过 ${ledger.mentionedTasks} 题），最后一条 ${ledger.lastAt ?? '(无)'}`);
   if (ledger.missing.length) console.log(`  未验证：${ledger.missing.join(', ')}`);
-  console.log(`正例库：${report.exemplars}；待采纳候选：${candidateCount}（spec 文件 ${specFiles.length}，已完成 ${specFiles.length - candidateCount}）`);
+  console.log(`正例库：${report.exemplars}；待采纳候选：${candidateCount}（spec 文件 ${specFiles.length}，已完成 ${specFiles.length - candidateCount - candidateStats.rejectedCount}，已作废 ${candidateStats.rejectedCount}）`);
   console.log('（只读体检：不采纳、不写盘）');
 }

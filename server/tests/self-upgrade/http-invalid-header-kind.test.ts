@@ -1,6 +1,47 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { vi } from 'vitest';
 import { httpRequestTool } from '../../src/tools/builtin/http-request.tool.js';
+
+// 被测工具走的是 node:https 的 https.request（不是 globalThis.fetch），SSRF 校验还会用
+// node:dns 解析域名。原用例 mock 了 fetch，完全打不到真实代码路径，于是穿透到真实外网；
+// 本机无外网时请求必然失败（r.ok=false）。以下两个模块级 mock 让 valid 用例彻底不触网：
+//   1) node:dns  —— dns.promises.lookup 直接返回一个公网地址，跳过真实 DNS；
+//   2) node:https —— request 立即回一个伪造的 200 IncomingMessage（含 data/end）。
+vi.mock('node:dns', () => {
+  const lookup = vi.fn(async () => [{ address: '93.184.216.34', family: 4 }]);
+  return {
+    default: { promises: { lookup } },
+    promises: { lookup },
+  };
+});
+
+vi.mock('node:https', async () => {
+  const { EventEmitter } = await import('node:events');
+  const request = vi.fn((_options: unknown, callback: (res: any) => void) => {
+    const req: any = new EventEmitter();
+    req.setTimeout = vi.fn();
+    req.write = vi.fn();
+    req.destroy = vi.fn();
+    req.end = vi.fn(() => {
+      const res: any = new EventEmitter();
+      res.statusCode = 200;
+      res.headers = { 'content-type': 'text/plain' };
+      // 先让调用方挂上 data/end 处理器，再异步吐出响应体。
+      callback(res);
+      process.nextTick(() => {
+        res.emit('data', Buffer.from('ok'));
+        res.emit('end');
+      });
+    });
+    return req;
+  });
+  return { default: { request }, request };
+});
+
+// 只清调用记录，不动上面的模块 mock 实现（restoreAllMocks 会把 vi.fn 的实现也清掉）。
+afterEach(() => {
+  vi.clearAllMocks();
+});
 
 function makeCtx() {
   return {
@@ -44,26 +85,17 @@ describe('http-request illegal header handling', () => {
   });
 
   it('returns ok for a valid request with valid headers', async () => {
-    const FakeResponse = (globalThis as any).Response;
-    const fakeResponse = new FakeResponse('ok', {
-      status: 200,
-      headers: { 'content-type': 'text/plain' },
-    });
-    const fetchSpy = vi.spyOn(globalThis as any, 'fetch').mockResolvedValue(fakeResponse as any);
+    // 走 node:dns / node:https 的模块 mock，不触网：DNS 返回公网地址，
+    // https.request 回伪造的 200 text/plain 响应（body='ok'）。
+    const r = await httpRequestTool.handler!({
+      url: 'https://example.com',
+      method: 'GET',
+      headers: { 'x-test': 'ok' },
+      timeoutMs: 1000,
+    }, makeCtx());
 
-    try {
-      const r = await httpRequestTool.handler!({
-        url: 'https://example.com',
-        method: 'GET',
-        headers: { 'x-test': 'ok' },
-        timeoutMs: 1000,
-      }, makeCtx());
-
-      expect(r.ok).toBe(true);
-      expect(r.error).toBeUndefined();
-    } finally {
-      fetchSpy.mockRestore();
-    }
+    expect(r.ok).toBe(true);
+    expect(r.error).toBeUndefined();
   });
 });
 

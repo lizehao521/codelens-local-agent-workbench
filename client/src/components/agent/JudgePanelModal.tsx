@@ -53,6 +53,11 @@ const STATUS_LABEL: Record<JudgeVerdictStatus, string> = {
   unexec: '未执行',
 };
 
+/** 未知 status 兜底：返回原字符串或「未知状态」，绝不返回 undefined（否则面板渲染空白）。 */
+export function criterionStatusLabel(status: string): string {
+  return STATUS_LABEL[status as JudgeVerdictStatus] ?? (status || '未知状态');
+}
+
 export function JudgePanelModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('runs');
 
@@ -245,7 +250,7 @@ function RunsView({ runs, coverageThreshold }: { runs: JudgeRunSummary[]; covera
                           <span className="min-w-0 flex-1">
                             <span className="text-[11px] text-text-secondary">{v.criterion}</span>
                             <span className="ml-1 text-[11px] text-text-tertiary">
-                              {STATUS_LABEL[v.status]}
+                              {criterionStatusLabel(v.status)}
                             </span>
                             {v.detail && (
                               <span className="block text-[11px] text-text-tertiary">{v.detail}</span>
@@ -527,8 +532,18 @@ const REPLAY_LABEL: Record<JudgeReplayResult['outcome'], { text: string; tone: s
   unreproducible: { text: '无法复算', tone: 'text-text-tertiary' },
 };
 
+/** 未知复算 outcome 兜底：返回中性占位，避免 `undefined.tone` 抛 TypeError 崩面板。 */
+export function replayBadgeMeta(outcome: string): { text: string; tone: string } {
+  return (
+    REPLAY_LABEL[outcome as JudgeReplayResult['outcome']] ?? {
+      text: '未知复算结果',
+      tone: 'text-text-tertiary',
+    }
+  );
+}
+
 function ReplayBadge({ result }: { result: JudgeReplayResult }) {
-  const meta = REPLAY_LABEL[result.outcome];
+  const meta = replayBadgeMeta(result.outcome);
   return <span className={cn('text-[11px]', meta.tone)}>{meta.text}</span>;
 }
 
@@ -547,7 +562,7 @@ function SelfCheckView({ selfCheck }: { selfCheck: JudgeSelfCheck | null }) {
           <Gauge size={13} className={canaryOk ? 'text-success' : 'text-danger'} />
           <span className="text-xs font-medium text-text-primary">金丝雀判别力</span>
           <span className={cn('ml-auto text-[11px]', canaryOk ? 'text-success' : 'text-danger')}>
-            {canaryOk ? '成立' : STATUS_LABEL[selfCheck.canary.status]}
+            {canaryOk ? '成立' : criterionStatusLabel(selfCheck.canary.status)}
           </span>
         </div>
         <p className="mt-1 text-[11px] text-text-secondary leading-relaxed">{selfCheck.canary.detail}</p>

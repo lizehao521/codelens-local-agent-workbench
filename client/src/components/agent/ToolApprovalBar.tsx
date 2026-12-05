@@ -45,7 +45,6 @@ export function ToolApprovalBar({ approval, onSettled }: ToolApprovalBarProps) {
   const [draftArgs, setDraftArgs] = useState(() => JSON.stringify(approval.arguments, null, 2));
   const [draftError, setDraftError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-
   // 倒计时（1s 粒度；过期只影响按钮禁用，服务端权威）
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -58,13 +57,11 @@ export function ToolApprovalBar({ approval, onSettled }: ToolApprovalBarProps) {
   // 后端 risk/mode 枚举可能先行演进——未知值必须给兜底标签，风险提示不允许静默空白。
   const riskLabel: string = RISK_LABEL[approval.risk] ?? '未知风险';
   const modeLabel: string = MODE_LABEL[approval.approvalMode] ?? '未知确认模式';
-
   // AUDIT-005 客户端：两步确认进度与瞬时锁定
   const isTwoStep = approval.approvalMode === 'two_step';
   const pass = approval.pass ?? 1;
   const totalPasses = approval.totalPasses ?? 1;
   const awaitingNextStep = approval.awaitingNextStep === true;
-
   // AUDIT-009：临过期前自动续期，让在场但慢速的用户不会被 5 分钟硬超时自动驳回。
   // 必须置于 expired/locked/awaitingNextStep 声明之后（这些派生量供本 effect 依赖与判断）。
   const reissuedFor = useRef<string | null>(null);

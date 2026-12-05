@@ -13,7 +13,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { attributeFailure, type AttributionInput } from '../scripts/failure-attribution.js';
 
 const SERVER = process.cwd();
@@ -25,6 +25,9 @@ const TASK = 'exec-partial-on-timeout';
 interface Box {
   nonce: string;
   task: string;
+  // 桥接脚本写入的 attempt 号（见 scripts/dispatch-bridge.ts 的 Inbox）。
+  // 旧实现没有用它做过滤，全量并发下会把别的任务/别的轮次的 inbox 当成自己的回执。
+  attempt?: number;
   taskbook: string;
   writeHere: string[];
   replyTo: string;
@@ -33,6 +36,20 @@ interface Box {
 mkdirSync(INBOX, { recursive: true });
 mkdirSync(OUTBOX, { recursive: true });
 const created: string[] = [];
+
+// 全量并发前的隔离：清掉上一轮本任务残留的 inbox（task===TASK），
+// 否则 --status 会把它们当待办，且本轮轮询也可能撞上旧文件。
+beforeAll(() => {
+  for (const f of readdirSync(INBOX)) {
+    if (!f.endsWith('.json')) continue;
+    try {
+      const b = JSON.parse(readFileSync(path.join(INBOX, f), 'utf8')) as Box;
+      if (b.task === TASK) rmSync(path.join(INBOX, f), { force: true });
+    } catch {
+      /* 非法 JSON 不是本任务产物，跳过 */
+    }
+  }
+});
 
 interface RunResult {
   code: number | null;
@@ -52,18 +69,25 @@ function runBridge(extra: string[], reply?: (box: Box) => Record<string, unknown
     let replied = false;
     child.stdout.on('data', (d) => (out += String(d)));
     child.stderr.on('data', (d) => (out += String(d)));
+    const attemptMatch = extra.map((a) => /^--attempt=(\d+)$/.exec(a)?.[1]).find(Boolean);
+    const attemptNum = attemptMatch ? Number(attemptMatch) : undefined;
     const poll = setInterval(() => {
       const fresh = readdirSync(INBOX).filter((f) => f.endsWith('.json') && !before.has(f));
       for (const f of fresh) {
         const boxFile = path.join(INBOX, f);
-        created.push(boxFile);
-        if (replied || !reply) continue;
         let box: Box;
         try {
           box = JSON.parse(readFileSync(boxFile, 'utf8')) as Box;
         } catch {
           continue;
         }
+        // 只认本轮自己派单的 inbox：任务 id 必须一致，且本轮带了 attempt 时 attempt 必须对上。
+        // 全量并发下别的任务 / 别的进程也会往同一个 INBOX 写文件；不过滤就会被误当本轮回执，
+        // 于是把回执写到别的 nonce 上、replied 置真，本轮的 nonce 回执反而没生成，最终超时串轮。
+        if (box.task !== TASK) continue;
+        if (attemptNum != null && box.attempt != null && box.attempt !== attemptNum) continue;
+        created.push(boxFile);
+        if (replied || !reply) continue;
         const replyFile = path.join(OUTBOX, `${box.nonce}.json`);
         created.push(replyFile);
         writeFileSync(replyFile, JSON.stringify(reply(box)));

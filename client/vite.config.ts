@@ -124,6 +124,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), relayLocalPlugin(env)],
     server: {
+      // 显式绑定 127.0.0.1：Vite 默认只绑 ::1（IPv6），会让 127.0.0.1:5173 拒绝连接（ECONNREFUSED）。
+      // 绑到 loopback 不削弱 relayLocalPlugin 的本机限制：该插件仍按 req.socket.remoteAddress
+      // 做 loopback 白名单（含 127.0.0.1 / ::1 / ::ffff:127.0.0.1），非本机一律 403。
+      host: '127.0.0.1',
       proxy: {
         '/api': {
           target: 'http://localhost:8080',

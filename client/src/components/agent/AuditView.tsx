@@ -42,6 +42,22 @@ interface RenderLine {
   toolCallIds: string[];
 }
 
+export function classifyDiffLine(line: string): 'add' | 'del' | 'context' | 'meta' {
+  // 统一 diff 的文件头 / 元信息不是内容变更，不能着色成整行增删。
+  if (
+    line.startsWith('+++') ||
+    line.startsWith('---') ||
+    line.startsWith('diff --git ') ||
+    line.startsWith('index ') ||
+    line.startsWith('@@')
+  ) {
+    return 'context';
+  }
+  if (line.startsWith('+')) return 'add';
+  if (line.startsWith('-')) return 'del';
+  return 'context';
+}
+
 function linesForFile(data: RunAuditResponse, path: string): RenderLine[] {
   const out: RenderLine[] = [];
   for (const step of data.steps) {
@@ -59,7 +75,7 @@ function linesForFile(data: RunAuditResponse, path: string): RenderLine[] {
     for (const line of file.diff.split('\n')) {
       out.push({
         text: line,
-        kind: line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : 'context',
+        kind: classifyDiffLine(line),
         step: step.step,
         checkpointId: step.checkpointId,
         toolCallIds: step.toolCallIds,
@@ -135,10 +151,7 @@ export function AuditView({ runId }: Props) {
   useEffect(() => {
     if (lines.length === 0) return;
     const t0 = performance.now();
-    const raf =
-      typeof requestAnimationFrame === 'function'
-        ? requestAnimationFrame(() => setRenderMs(Math.round(performance.now() - t0)))
-        : setTimeout(() => setRenderMs(Math.round(performance.now() - t0)), 0);
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => setRenderMs(Math.round(performance.now() - t0))) : setTimeout(() => setRenderMs(Math.round(performance.now() - t0)), 0);
     return () => {
       if (typeof raf === 'number' && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
     };
@@ -185,10 +198,7 @@ export function AuditView({ runId }: Props) {
   };
 
   /** 撤销入口：先记下触发元素并弹确认，确认后才真正执行。 */
-  const requestUndo = (
-    target: { kind: 'run' } | { kind: 'file'; path: string },
-    trigger?: HTMLElement | null,
-  ) => {
+  const requestUndo = (target: { kind: 'run' } | { kind: 'file'; path: string }, trigger?: HTMLElement | null) => {
     if (busy) return;
     // 以事件源为准：程序化 click（测试/辅助工具）不会把焦点放到按钮上，
     // 只依赖 activeElement 会把「回到触发元素」退化成 BODY。
@@ -198,10 +208,7 @@ export function AuditView({ runId }: Props) {
     setPendingUndo(target);
   };
 
-  const cancelUndo = () => {
-    setPendingUndo(null);
-    restoreFocus();
-  };
+  const cancelUndo = () => { setPendingUndo(null); restoreFocus(); };
 
   const confirmUndo = async () => {
     const target = pendingUndo;
@@ -513,13 +520,7 @@ export function AuditView({ runId }: Props) {
   );
 }
 
-function FileTree({
-  files,
-  collapsed,
-  onToggle,
-  selected,
-  onSelect,
-}: {
+function FileTree({ files, collapsed, onToggle, selected, onSelect }: {
   files: RunAuditResponse['files'];
   collapsed: Record<string, boolean>;
   onToggle: (dir: string) => void;
@@ -583,15 +584,7 @@ function FileTree({
   );
 }
 
-function StepDetail({
-  data,
-  step,
-  onClose,
-}: {
-  data: RunAuditResponse;
-  step: number;
-  onClose: () => void;
-}) {
+function StepDetail({ data, step, onClose }: { data: RunAuditResponse; step: number; onClose: () => void }) {
   const info = data.steps.find((s) => s.step === step);
   const approvals = data.approvals.filter((a) => info?.toolCallIds.includes(String(a.callId ?? '')));
   return (
