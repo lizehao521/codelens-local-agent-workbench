@@ -15,6 +15,7 @@
     "test": "npm test --prefix server && npm test --prefix client",
     "e2e": "bash scripts/e2e.sh",
     "check:config": "node scripts/check-eval-config.mjs",
+    "check:arch-drift": "node scripts/check-arch-drift.mjs",
     "changelog": "node scripts/gen-changelog.mjs --write",
     "changelog:release": "node scripts/gen-changelog.mjs --release",
     "test:e2e": "bash scripts/e2e-ui.sh"

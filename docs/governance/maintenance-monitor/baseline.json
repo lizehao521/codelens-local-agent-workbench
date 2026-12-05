@@ -1,0 +1,121 @@
+{
+  "schema": "maintenance-monitor/v1",
+  "captured_at": "2026-12-05T15:25:00+08:00",
+  "project": "/workspace/codelens-local-agent-workbench",
+  "overall": "HEALTHY",
+  "summary": {
+    "checks_total": 8,
+    "checks_passed": 7,
+    "failed_names": [],
+    "unexec_names": [
+      "coverage-floor"
+    ],
+    "ci_files": "46/46",
+    "ci_tests": "334/334",
+    "version": "2.75.0",
+    "git_head": "9d5982f"
+  },
+  "checks": [
+    {
+      "name": "ci-guards",
+      "ok": true,
+      "unexec": false,
+      "detail": {
+        "filesPassed": 46,
+        "filesTotal": 46,
+        "testsPassed": 334,
+        "testsTotal": 334,
+        "failed": 0,
+        "note": "CI 判据通道全绿"
+      },
+      "ms": 12616,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    {
+      "name": "server-tsc",
+      "ok": true,
+      "unexec": false,
+      "detail": {
+        "errors": 0,
+        "note": "类型检查通过"
+      },
+      "ms": 6018,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    {
+      "name": "arch-drift",
+      "ok": true,
+      "unexec": false,
+      "detail": {
+        "note": "架构文档无漂移"
+      },
+      "ms": 39,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    {
+      "name": "file-size-ratchet",
+      "ok": true,
+      "unexec": false,
+      "detail": {
+        "note": "文件行数达标"
+      },
+      "ms": 78,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    {
+      "name": "coverage-floor",
+      "ok": false,
+      "unexec": true,
+      "detail": {
+        "note": "UNEXEC：覆盖率报告不存在，需先跑 npm run test:coverage 生成",
+        "hint": "cd server && npm run test:coverage"
+      },
+      "ms": 45,
+      "exitCode": 2,
+      "timedOut": false
+    },
+    {
+      "name": "candidate-include-integrity",
+      "ok": true,
+      "detail": {
+        "ciIncludes": 46,
+        "candidateTotal": 74,
+        "missing": []
+      },
+      "ms": 0,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    {
+      "name": "service-health",
+      "ok": true,
+      "detail": {
+        "status": "ok",
+        "version": "2.75.0",
+        "db": true,
+        "tables": 36,
+        "uptimeSec": 21696
+      },
+      "ms": 0,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    {
+      "name": "git-state",
+      "ok": true,
+      "detail": {
+        "head": "9d5982f",
+        "uncommitted": 53,
+        "note": "信息项：未提交变更为 RSI/π 治理产物，不计入健康判定"
+      },
+      "ms": 12,
+      "exitCode": 0,
+      "timedOut": false
+    }
+  ],
+  "note": "R3 递回归 promote 8 条全栈防线判据（38/291→46/334）后同步基线；明细块与 summary 一致（修复 R2 遗留的 36/277 陈旧明细）"
+}

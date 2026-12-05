@@ -1425,7 +1425,7 @@ export class AgentLoopService {
     // 这里只传 hint（0 即可），彻底和 PolicyRepository 解耦。
     const db = (this.deps as { db?: import('../../repositories/db.js').Db }).db;
     void this.deps.rsi
-      .compare(sessionId, 0, run.verdicts, run.runId, samples)
+      .compare(sessionId, 0, run.verdicts, run.runId, samples, traceId)
       .then(async (result) => {
         // 轨迹里记一笔：improved=ok，其他状态也 ok（都是有效判定，不区分 ok/error）
         // 但 error 单独标 error —— 它表示桥接自身故障，不是 RSI 判定结果

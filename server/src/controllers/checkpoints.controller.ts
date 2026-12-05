@@ -94,7 +94,7 @@ export class CheckpointsController {
   async rollback(req: Request, res: Response): Promise<void> {
     // 闸门 1：能力未启用。
     if (!this.service.enabled) {
-      res.status(409).json({ enabled: false, error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启' } });
+      res.status(409).json({ enabled: false, error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启', hint: '在 server/.env 设置 CHECKPOINT_ENABLED=1 后重启服务即可启用工作区快照' } });
       return;
     }
 
@@ -132,7 +132,7 @@ export class CheckpointsController {
   /** GET /checkpoints/runs/:runId → 按 run 查「改了什么 + 来自哪一步」。 */
   getRun(req: Request, res: Response): void {
     if (!this.service.enabled) {
-      res.status(409).json({ enabled: false, error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启' } });
+      res.status(409).json({ enabled: false, error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启', hint: '在 server/.env 设置 CHECKPOINT_ENABLED=1 后重启服务即可启用工作区快照' } });
       return;
     }
     const runId = typeof req.params.runId === 'string' ? req.params.runId : '';
@@ -143,7 +143,7 @@ export class CheckpointsController {
   /** POST /checkpoints/runs/:runId/rollback → run 粒度（可带 step / files）。 */
   async rollbackRun(req: Request, res: Response): Promise<void> {
     if (!this.service.enabled) {
-      res.status(409).json({ enabled: false, error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启' } });
+      res.status(409).json({ enabled: false, error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启', hint: '在 server/.env 设置 CHECKPOINT_ENABLED=1 后重启服务即可启用工作区快照' } });
       return;
     }
     const rawConfirm = req.headers[ROLLBACK_CONFIRM_HEADER];

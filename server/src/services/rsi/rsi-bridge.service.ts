@@ -101,6 +101,8 @@ export class RsiBridgeService {
     judgeRunId: number,
     /** 采样次数（默认 1）。>1 时把最近 N-1 次判决一并取均值，压制单次作答的随机波动。 */
     samples = 1,
+    /** 影子判决 traceId，用于审计表关联。 */
+    traceId: string | null = null,
   ): Promise<RsiBridgeResult> {
     // ── 多样本均值：同一探针跑 N 次，读数取均值 ────────────────────────────
     // 单次作答的 goal_term_coverage 波动可达 ±0.03，直接把两次单样本相减
@@ -291,7 +293,7 @@ export class RsiBridgeService {
         // 会退回「从 judge_runs 重建」，而重建取到的是**当前轮**的判决，
         // 于是 prev 与 next 读数永远相同（R5 恒判没变好）。这是整条链的起点，
         // 第一代不存 = 第二代必错。
-        await this.recordRun(judgeRunId, sessionId, generation, skipped, null, nextManifest);
+        await this.recordRun(judgeRunId, sessionId, generation, skipped, null, nextManifest, traceId);
         return skipped;
       }
       // 缩进必须与 nextPath 完全一致：prev 复用的是上一代落库原文，
@@ -301,7 +303,7 @@ export class RsiBridgeService {
 
       // ── 3. spawn krsi ────────────────────────────────────────────────────────
       const result = await this.spawnKrsi(prevPath, nextPath, reportPath, ledgerPath);
-      await this.recordRun(judgeRunId, sessionId, generation, result, prevManifest, nextManifest);
+      await this.recordRun(judgeRunId, sessionId, generation, result, prevManifest, nextManifest, traceId);
 
       // ── 4. Anchor 落链 ───────────────────────────────────────────────────────
       // 给**独立的**锚链文件追加一条带 manifest sha256 的 Anchor 行。
@@ -324,7 +326,7 @@ export class RsiBridgeService {
         ledgerPath,
       };
       // 即使是异常也记一笔 —— 否则"桥挂了"这件事在审计面上完全隐形
-      try { this.recordRun(judgeRunId, sessionId, generation, failed, null, null); } catch { /* ignore */ }
+      try { this.recordRun(judgeRunId, sessionId, generation, failed, null, null, traceId); } catch { /* ignore */ }
       return failed;
     }
   }
@@ -662,6 +664,7 @@ export class RsiBridgeService {
     result: RsiBridgeResult,
     prevManifest: RsiManifest | null,
     nextManifest: RsiManifest | null,
+    traceId: string | null,
   ): void {
     const metrics = result.metrics ? JSON.stringify(result.metrics) : null;
     this.deps.db.run(
@@ -669,8 +672,8 @@ export class RsiBridgeService {
          (judge_run_id, session_id, generation, prev_generation,
           verdict, exit_code, reasons_json, metrics_json,
           prev_readings_json, next_readings_json, next_manifest_json,
-          ledger_path, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          ledger_path, trace_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         judgeRunId,
         sessionId,
@@ -685,6 +688,7 @@ export class RsiBridgeService {
         // 原文落库：下一代直接复用，保证与链上记录逐字节一致
         nextManifest ? JSON.stringify(nextManifest) : null,
         result.ledgerPath,
+        traceId,
         Date.now(),
       ],
     );
