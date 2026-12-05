@@ -15,29 +15,24 @@ function makeCtx() {
   };
 }
 
-describe('code.search pattern 空白保留', () => {
-  it('空白 pattern 应检索字面空格而不是被判为空', async () => {
-    const file = path.join(process.cwd(), `vitest-blank-${Date.now()}-${Math.random().toString(16).slice(2)}.txt`);
-    fs.writeFileSync(file, '   \n');
-    try {
-      const result = await codeSearchTool.handler!(
-        { pattern: '   ', path: path.relative(process.cwd(), file) },
-        makeCtx(),
-      );
-      expect(result.ok).toBe(true);
-    } finally {
-      fs.rmSync(file, { force: true });
-    }
+describe('code.search pattern 空白语义（纯空白拒绝 + 首尾空白保留）', () => {
+  it('纯空白 pattern 应判为 invalid_args（防止空模式命中每一行）', async () => {
+    const result = await codeSearchTool.handler!(
+      { pattern: '   ' },
+      makeCtx(),
+    );
+    expect(result.ok).toBe(false);
+    expect(result.error?.kind).toBe('invalid_args');
   });
 
-  it('纯空白 pattern 遇到不存在的路径应报 not_found 而不是 invalid_args', async () => {
+  it('制表符纯空白 pattern 优先报 invalid_args（早于路径存在性检查）', async () => {
     const missing = `vitest-missing-${Date.now()}-${Math.random().toString(16).slice(2)}.txt`;
     const result = await codeSearchTool.handler!(
       { pattern: '\t', path: missing },
       makeCtx(),
     );
     expect(result.ok).toBe(false);
-    expect(result.error?.kind).toBe('not_found');
+    expect(result.error?.kind).toBe('invalid_args');
   });
 
   it('首尾空白 pattern 不应被 trim 后匹配无缩进行', async () => {

@@ -34,14 +34,17 @@ export const codeSearchTool: ToolDefinition = {
   maxResultChars: 8000,
   enabled: () => true,
   handler: async (args, ctx) => {
-    const pattern = args.pattern === undefined ? '' : String(args.pattern);
-    if (!pattern) {
+    const rawPattern = args.pattern === undefined ? '' : String(args.pattern);
+    // 纯空白（trim 后为空）判为无效入参，防止空模式命中每一行；
+    // 但首尾带空白且含实质内容时保留原样，支持检索缩进代码。
+    if (!rawPattern.trim()) {
       return {
         ok: false,
         summary: 'pattern 不能为空',
         error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: 'pattern 不能为空', retryable: false },
       };
     }
+    const pattern = rawPattern;
 
     const caseSensitive = args.caseSensitive === true;
     const regexMode = args.regex === true;
@@ -61,7 +64,7 @@ export const codeSearchTool: ToolDefinition = {
       if (regexMode) {
         searchRegex = new RegExp(pattern, caseSensitive ? '' : 'i');
       } else {
-        const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\x20');
+        const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         searchRegex = new RegExp(escaped, caseSensitive ? '' : 'i');
       }
     } catch {
@@ -110,11 +113,11 @@ export const codeSearchTool: ToolDefinition = {
         },
       };
     }
-    if (!stats.isFile() && !stats.isDirectory()) {
+    if (!stats.isDirectory()) {
       return {
         ok: false,
-        summary: `${jail.sandboxRelative} 既不是文件也不是目录`,
-        error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `${jail.sandboxRelative} 既不是文件也不是目录`, retryable: false },
+        summary: `${jail.sandboxRelative} 不是目录`,
+        error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: `${jail.sandboxRelative} 不是目录`, retryable: false },
       };
     }
 
@@ -124,8 +127,33 @@ export const codeSearchTool: ToolDefinition = {
 
     const { readFile, stat } = await import('node:fs/promises');
 
-    // 对单个文件内容逐行匹配（遍历/单文件两条路径共用，保证命中结构一致）。
-    const scanContent = (file: string, content: string) => {
+    for await (const file of walkFiles(jail.absolutePath, ctx.sandboxRoot, { glob: globRegex })) {
+      filesScanned++;
+      const absoluteFile = path.join(ctx.sandboxRoot, file);
+
+      // Check file size first (fast stat)
+      let fileStats;
+      try {
+        fileStats = await stat(absoluteFile);
+      } catch {
+        continue; // Skip unreadable files
+      }
+      if (fileStats.size > MAX_FILE_SIZE) {
+        continue; // Skip files larger than 1 MiB
+      }
+
+      // Read file content and check for binary (null byte)
+      let content: string;
+      try {
+        const buffer = await readFile(absoluteFile);
+        if (buffer.includes(0x00)) {
+          continue; // Skip binary files
+        }
+        content = buffer.toString('utf8');
+      } catch {
+        continue; // Skip unreadable files
+      }
+
       const lines = content.split('\n');
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i]!; // split('\n') never produces sparse arrays
@@ -135,51 +163,6 @@ export const codeSearchTool: ToolDefinition = {
             hits.push({ file, line: i + 1, text: line });
           }
         }
-      }
-    };
-
-    // path 可以直接指向一个文件：只检索该文件，不再要求它必须是目录。
-    if (stats.isFile()) {
-      filesScanned++;
-      try {
-        if (stats.size <= MAX_FILE_SIZE) {
-          const buffer = await readFile(jail.absolutePath);
-          if (!buffer.includes(0x00)) {
-            scanContent(jail.sandboxRelative, buffer.toString('utf8'));
-          }
-        }
-      } catch {
-        // Skip unreadable files
-      }
-    } else {
-      for await (const file of walkFiles(jail.absolutePath, ctx.sandboxRoot, { glob: globRegex })) {
-        filesScanned++;
-        const absoluteFile = path.join(ctx.sandboxRoot, file);
-
-        // Check file size first (fast stat)
-        let fileStats;
-        try {
-          fileStats = await stat(absoluteFile);
-        } catch {
-          continue; // Skip unreadable files
-        }
-        if (fileStats.size > MAX_FILE_SIZE) {
-          continue; // Skip files larger than 1 MiB
-        }
-
-        // Read file content and check for binary (null byte)
-        let content: string;
-        try {
-          const buffer = await readFile(absoluteFile);
-          if (buffer.includes(0x00)) {
-            continue; // Skip binary files
-          }
-          content = buffer.toString('utf8');
-        } catch {
-          continue; // Skip unreadable files
-        }
-
-        scanContent(file, content);
       }
     }
 
