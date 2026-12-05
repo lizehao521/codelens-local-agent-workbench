@@ -28,7 +28,7 @@
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { attributeFailure, toLedgerFields, LAYER_META } from './failure-attribution.js';
 import { startLoopService } from './loop-service.js';
@@ -715,7 +715,41 @@ async function main(): Promise<void> {
       }
       console.log(`  ✔ 基线已固定`);
 
+      // #4 implement-first-green-fastpath：判据已绿则直接跳过 agent 派发，
+      // 避免把已实现的能力重新交给 agent（浪费且可能改坏）。只读、幂等、失败回退原流程。
+      // RSI_FASTPATH_GREEN=0 可关闭以做 A/B 对照（可证伪）。
+      if (process.env.RSI_FASTPATH_GREEN !== '0' && spec.judge) {
+        const judgePkg = spec.package === 'client' ? path.join(ROOT, 'client') : SERVER;
+        const pre = run('npx', ['vitest', 'run', spec.judge, '--reporter=dot'], 180_000, undefined, judgePkg);
+        if (pre.ok) {
+          console.log(`  ⏭ 判据已绿（${spec.judge}），跳过 agent 派发（precheck-green）`);
+          ledger({ task: spec.id, verdict: 'skipped', attempt: 0, note: 'precheck-green', actor: ACTOR, countsAgainstAgent: false });
+          summary.push({ id: spec.id, verdict: 'skipped', attempts: 0, version: null });
+          continue;
+        }
+      }
+
+      // #5 reissue-no-diagnosis：跨运行重派时把上一轮同任务的最新诊断喂回本轮首次派单。
+      // WORK 目录在 ROOT/.self-upgrade/loop 下、跨进程可见；读取失败一律退回空串，行为与旧版一致。
       let feedback = '';
+      try {
+        const prior = readdirSync(WORK)
+          .filter((f) => new RegExp(`^diag-${spec.id}-\\d+\\.txt$`).test(f))
+          .sort((a, b) => {
+            const na = Number(a.match(/(\d+)\.txt$/)?.[1] ?? 0);
+            const nb = Number(b.match(/(\d+)\.txt$/)?.[1] ?? 0);
+            return nb - na; // 取 attempt 号最大的（最新一轮）
+          });
+        if (prior.length > 0) {
+          const lastDiag = readFileSync(path.join(WORK, prior[0]), 'utf8').trim();
+          if (lastDiag) {
+            feedback = `【上一轮运行的诊断（跨运行回灌）】\n${lastDiag}\n\n`;
+            console.log(`  ↩ 已回灌上一轮诊断：${prior[0]}`);
+          }
+        }
+      } catch {
+        /* 目录不存在/读取失败：feedback 保持空串，退化为旧行为 */
+      }
       let upgraded = false;
       let skipped = false;
       let attemptsUsed = 0;

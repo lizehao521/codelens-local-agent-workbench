@@ -21,7 +21,13 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? (existsSync
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
-  expect: { timeout: 10_000 },
+  expect: {
+    timeout: 10_000,
+    // 像素基线：禁用动画/隐藏光标，限制像素抖动容差，保证跨次运行可比。
+    toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.01 },
+  },
+  // 按 OS 隔离基线，避免不同平台字体/抗锯齿差异导致误报。
+  snapshotPathTemplate: '{testDir}/__screenshots__/{platform}/{testFilePath}/{arg}{ext}',
   fullyParallel: false,
   reporter: [['list']],
   use: {
