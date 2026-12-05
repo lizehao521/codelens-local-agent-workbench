@@ -18,8 +18,9 @@ export function setSSEHeaders(res: Response): void {
 /** Write one SSE frame: `event: <name>` + `data: <json>` + blank line. */
 export function sendSSEEvent(res: Response, event: SseEventName, data: unknown): void {
   if (res.writableEnded) return;
+  const json = JSON.stringify(data);
   res.write(`event: ${event}\n`);
-  res.write(`data: ${JSON.stringify(data)}\n\n`);
+  res.write(`data: ${json === undefined ? 'null' : json}\n\n`);
 }
 
 /**
