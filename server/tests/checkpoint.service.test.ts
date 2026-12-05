@@ -535,7 +535,7 @@ describe('CheckpointsController — 双重闸门', () => {
     expect(res.statusCode).toBe(409);
     expect(res.body).toEqual({
       enabled: false,
-      error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启' },
+      error: { code: 'CAPABILITY_DISABLED', message: 'CHECKPOINT_ENABLED 未开启', hint: '在 server/.env 设置 CHECKPOINT_ENABLED=1 后重启服务即可启用工作区快照' },
     });
   });
 

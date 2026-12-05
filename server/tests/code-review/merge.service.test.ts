@@ -22,6 +22,22 @@ import { loadReviewConfig } from '../../src/services/code-review/config.js';
 import { CheckpointService } from '../../src/services/tx/checkpoint.service.js';
 import type { AnnotationResult, MergeExecutionContext } from '../../src/services/code-review/types.js';
 
+// 写入失败注入：CI 以 root 运行，chmod 无效（root 绕过文件权限），
+// 改用模块级 mock 精确模拟一次 writeFile 失败（其余调用透传真实实现）。
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs/promises')>();
+  return {
+    ...actual,
+    writeFile: async (...args: Parameters<typeof actual.writeFile>) => {
+      if ((globalThis as Record<string, unknown>).__injectWriteFail === true) {
+        (globalThis as Record<string, unknown>).__injectWriteFail = false;
+        throw new Error('EACCES: injected write failure');
+      }
+      return (actual.writeFile as (...a: unknown[]) => Promise<void>)(...args);
+    },
+  };
+});
+
 let db: Db;
 let sandboxRoot: string;
 let blobRoot: string;
@@ -119,10 +135,9 @@ describe('MergeService · 写入失败已回滚', () => {
     const result = makeResult('test.ts', annotated, new Date().toISOString());
     await repo.saveAnnotationResult(result);
     const svc = new MergeService(repo, config, checkpointService);
-    await chmod(abs, 0o444);
+    (globalThis as Record<string, unknown>).__injectWriteFail = true;
     const merged = await svc.merge(result.resultId, ctx());
     expect(merged.status).toBe('已回滚');
-    await chmod(abs, 0o644);
     expect(await readFile(abs, 'utf8')).toBe(original);
   });
 });
