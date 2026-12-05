@@ -113,7 +113,7 @@ const CAPABILITY_DEFS: ReadonlyArray<{ id: CapabilityId; label: string; envHint:
   { id: 'sandbox', label: '沙箱权限', envHint: 'SANDBOX_ROOT' },
   { id: 'trial', label: '兜底 Key 试用', envHint: 'TRIAL_MODE_ENABLED + LLM_SERVER_API_KEY' },
   { id: 'observability', label: '运行轨迹', envHint: 'OBSERVABILITY_ENABLED' },
-  { id: 'checkpoint', label: '工作区快照', envHint: 'CHECKPOINT_ENABLED' },
+  { id: 'checkpoint', label: '工作区快照', envHint: 'CHECKPOINT_ENABLED=1（默认关闭，开启后重启生效）' },
   { id: 'skills', label: '技能库', envHint: 'SKILL_LIBRARY_ENABLED' },
   { id: 'approval', label: '工具审批闸', envHint: '内置常开' },
   { id: 'memory', label: '记忆仓储（会话/消息）', envHint: '内置常开' },

@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   model: '平衡',
   customBaseUrl: 'http://1.92.150.5:8787/v1',
   apiKey: '',
+  rememberApiKey: false,
   theme: 'system',
   channelMode: 'auto',
 };
@@ -24,6 +25,7 @@ export function sanitizeSettings(parsed: unknown): Settings {
     provider: typeof raw.provider === 'string' && raw.provider ? raw.provider : DEFAULT_SETTINGS.provider,
     model: typeof raw.model === 'string' && raw.model ? raw.model : DEFAULT_SETTINGS.model,
     apiKey: typeof raw.apiKey === 'string' ? raw.apiKey : '',
+    rememberApiKey: raw.rememberApiKey === true,
     theme: THEME_MODES.includes(raw.theme as ThemeMode) ? (raw.theme as ThemeMode) : 'system',
   };
   if (typeof raw.customBaseUrl === 'string' && raw.customBaseUrl) {
@@ -48,11 +50,24 @@ export function loadSettings(): Settings {
 /** 保存设置，返回是否成功（配额满时降级为内存态） */
 export function saveSettings(settings: Settings): boolean {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    const toStore = settings.rememberApiKey ? settings : { ...settings, apiKey: '' };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(toStore));
     return true;
   } catch {
     return false;
   }
+}
+
+/** 清除已持久化的 BYOK 密钥（保留其他设置） */
+export function clearStoredApiKey(): void {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    parsed.apiKey = '';
+    parsed.rememberApiKey = false;
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(parsed));
+  } catch { /* 忽略：无持久化时无需清除 */ }
 }
 
 /** 多标签同步：设置变更（主题等）以磁盘为准 */

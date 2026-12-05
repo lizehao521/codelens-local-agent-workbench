@@ -21,6 +21,10 @@ export default defineConfig({
       'candidates/convergence-blind-to-failure-loops.candidate.ts',
       'candidates/convergence-threshold-one.candidate.ts',
       'candidates/convergence-m2-lastchanged.candidate.ts',
+      // R2 递回归：JSON Pointer 工具面完整守护（数组索引 + 原型链继承属性）
+      // json-pointer-prototype-pollution 锁住 /toString、/__proto__ 不得命中 Object.prototype（安全缺口）
+      'candidates/json-pointer-array-index.candidate.ts',
+      'candidates/json-pointer-prototype-pollution.candidate.ts',
       // 全库审计三真 BUG 的回归判据（A 修复后 B 红队复验通过）
       'candidates/fs-write-mixed-eol-replace.candidate.ts',
       'candidates/approval-deadline-expired-no-challenge.candidate.ts',
@@ -30,7 +34,9 @@ export default defineConfig({
       // A-1~A-6 全库审计修复判据（D-03 用户授权 promote；督导实测 14 条全绿 67 tests，
       // 追调用方确认均为「修过真 bug 的回归防线」，非观察/一次性诊断。只加执行入口，不改判据内容/阈值）
       'candidates/a1-parser-and-preview.candidate.ts',
-      'candidates/a21-datalayer-contracts.candidate.ts',
+      // a21-datalayer-contracts.candidate.ts 从未随 2.75.0 提交落盘（git 全历史为空），
+      // 属孤儿 include：vitest glob 不匹配会静默跳过，名义在 CI 实际未运行。
+      // 维护监控巡检检出后移除该悬空引用；若将来补判据文件再恢复此行。
       'candidates/a22-provider-adapter.candidate.ts',
       'candidates/a23-mcp-client.candidate.ts',
       'candidates/a31-dual-channel.candidate.ts',
@@ -69,6 +75,25 @@ export default defineConfig({
       'candidates/heldout-p2-intercept.guard.candidate.ts',
       // G1/G2/G3：A.4 窗口率降级 + 有 key 探针口映射 + 探针轮换
       'candidates/heldout-g1-g3.guard.candidate.ts',
+      // 本体内核架构扩散全栈工程递回归（2026-12-05）：缺口已修复、判据写真全绿，
+      // 接入 CI 常驻防回潮。code.search 空白 pattern 保留 + fs.glob 深目录软上限不静默截断。
+      'candidates/code-search-pattern-trim.candidate.ts',
+      'candidates/glob-depth-silent-truncate.candidate.ts',
+      // kill-process-tree 阻塞点根治：进程死亡判决模块守卫（信号预判僵尸 + PID 复用指纹 + 治理配置默认值）
+      'candidates/process-death-verdict.guard.candidate.ts',
+      // R3 本体内核架构扩散全栈工程递回归（2026-12-05）：8 条已验证为绿的全栈防线候选接入受守护 CI 通道。
+      // 判定依据（CodeLens R3 自主复核 PASS）：生产缺口均已修复、candidate 与 judge test 双通道全绿，
+      // 但此前仅在非全绿的主套件 judge test 中存在，维护监控不覆盖。接入后 CI 常驻防回潮。
+      // 双份共存遵循 R2 json-pointer-array-index 先例（CI candidate + 主套件 judge test 同时保留）。
+      // 全栈面：审批安全(hmac) / fs.read 截断 / 全量测试闸 / glob 零深度 / JSON 修复 / rsi.exec / SSE 帧 / 大文本 diff。
+      'candidates/approval-token-pipe-delimiter.candidate.ts',
+      'candidates/fs-read-keyword-truncated-false-positive.candidate.ts',
+      'candidates/full-test-guard-miss-dash-run.candidate.ts',
+      'candidates/glob-doublestar-zero-depth.candidate.ts',
+      'candidates/json-repair-truncated-trailing-comma.candidate.ts',
+      'candidates/rsi-exec-tool-unapproval.candidate.ts',
+      'candidates/sse-event-undefined-data-frame.candidate.ts',
+      'candidates/text-diff-large-identical-false.candidate.ts',
     ],
     // 刻意不含 'candidates/**' —— 本通道的目的就是执行 candidates 下的判据。
     exclude: ['**/node_modules/**', '**/.git/**', '**/dist/**', 'workspace/**'],

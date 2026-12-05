@@ -162,7 +162,10 @@ function fixTrailingCommas(input: string): string {
       while (j < chars.length && /\s/.test(chars[j]!)) {
         j++;
       }
-      if (j < chars.length && (chars[j]! === '}' || chars[j]! === ']')) {
+      // 逗号后紧跟 ] / } ：经典尾随逗号，删除。
+      // 逗号后已到输入末尾（j 越界）：被截断的尾随逗号，同样删除——
+      // 否则补括号补上的 } / ] 会落在逗号之后，让这处逗号变成无法解析的 `,]` / `,}`。
+      if (j >= chars.length || chars[j]! === '}' || chars[j]! === ']') {
         continue;
       }
     }

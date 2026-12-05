@@ -669,6 +669,8 @@ export interface Settings {
   provider: string;
   model: string;
   apiKey: string;
+  /** 是否把 BYOK 密钥持久化到 localStorage；默认 false（仅内存态） */
+  rememberApiKey?: boolean;
   customBaseUrl?: string;
   theme: ThemeMode;
   /** Agent 通道偏好（AC-01：auto 时跟随服务端能力探测） */ channelMode?: 'auto' | 'native' | 'react';

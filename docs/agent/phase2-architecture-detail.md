@@ -1,6 +1,7 @@
 # Phase 2 架构细化文档：API 详细设计 + DB Schema + 模块文件级设计
 
-> 版本：v2.1 / 2026-10-22
+> 本文为 Phase 2 历史设计文档（v2.1 / 2026-10-22），**架构事实以代码为准**：当前版本见 `package.json`（2.75.0+）、在线工具数见 `/api/v1/tools`、表数见 `/api/health`。
+> 本文所述端点/表结构可能已过时；复核请读 `server/src/routes/`、`server/src/repositories/schema.ts`。
 > 上游契约：`docs/agent/spec.md`（**唯一契约**）／`docs/agent/phase1-prd.md`（需求权威）／`docs/agent/phase1-architecture.md`（架构基线）
 > 本文地位：Phase 2 开发唯一细粒度依据。与 Spec 冲突时**以 Spec 为准**并回报项目总监。
 > 配套机器可读产出：`docs/agent/openapi.yaml`（API 契约）、`docs/agent/schema.sql`（可直接执行的建表 SQL）

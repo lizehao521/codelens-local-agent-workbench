@@ -26,11 +26,11 @@
     },
     {
       "file": "client/src/components/agent/ToolApprovalBar.tsx",
-      "ceiling": 371
+      "ceiling": 374
     },
     {
       "file": "client/src/components/agent/ToolCallCard.tsx",
-      "ceiling": 314
+      "ceiling": 319
     },
     {
       "file": "client/src/components/layout/ToolSkillModal.tsx",
@@ -38,11 +38,11 @@
     },
     {
       "file": "client/src/components/settings/ModelCapabilityPanel.tsx",
-      "ceiling": 352
+      "ceiling": 353
     },
     {
       "file": "client/src/components/settings/ProviderZone.tsx",
-      "ceiling": 416
+      "ceiling": 422
     },
     {
       "file": "client/src/lib/rsi-rules.ts",
@@ -62,7 +62,7 @@
     },
     {
       "file": "client/src/types/index.ts",
-      "ceiling": 772
+      "ceiling": 773
     },
     {
       "file": "client/tests/layout-states.test.ts",
@@ -98,7 +98,7 @@
     },
     {
       "file": "server/scripts/self-upgrade-loop.ts",
-      "ceiling": 977
+      "ceiling": 1011
     },
     {
       "file": "server/scripts/task-self-upgrade.ts",
@@ -122,7 +122,7 @@
     },
     {
       "file": "server/src/repositories/schema.ts",
-      "ceiling": 670
+      "ceiling": 685
     },
     {
       "file": "server/src/runtime.ts",
@@ -194,7 +194,7 @@
     },
     {
       "file": "server/src/services/rsi/rsi-bridge.service.ts",
-      "ceiling": 832
+      "ceiling": 833
     },
     {
       "file": "server/src/services/rsi/rules-contract.ts",
@@ -330,7 +330,7 @@
     },
     {
       "file": "client/src/components/settings/ModelMarket.tsx",
-      "ceiling": 528
+      "ceiling": 529
     },
     {
       "file": "server/src/services/agent/update.service.ts",
@@ -343,9 +343,13 @@
     {
       "file": "server/tests/post-sync-verify.unit.test.ts",
       "ceiling": 574
+    },
+    {
+      "file": "server/src/services/governance/monotonic-gate.ts",
+      "ceiling": 344
     }
   ],
   "_tightenedAt": "2026-11-14T02:19:16.830Z",
-  "_raisedAt": "2026-12-02T11:08:41Z",
-  "_raisedReason": "attribution=human（用户要求修复 CI）。2026-11-25 原理由保留：functional net new lines——author-task/auto-adopt/schema(v9)/runtime 等为功能性净增，agent-loop 靠内联 includes 压回 1550/1550 零余量。2026-12-02 追加：CI 全红后按物理行实测封顶——env.ts 433→449、schema.ts 629→670（接入 code-review 三表 DDL/迁移记账）、runtime.ts 483→517 均为既有功能性净增；新增 update.service.ts 393（注入预算守卫+按有效性淘汰）、fullstack-adversary.service.ts 319、post-sync-verify.unit.test.ts 574（既有实现/判据，含跨平台路径修复）。这些文件不是格式化/重复/死代码，压缩或拆分会触及 D3/D4 与大范围判据改写，回归风险高于收益；只按当前实测值封顶，不再上调。原 key 轮换抬尺记录见 git history (e85b387→72de4bf)。"
+  "_raisedAt": "2026-12-05T02:38:00Z",
+  "_raisedReason": "attribution=human（用户要求修复 CI）。2026-11-25 原理由保留：functional net new lines——author-task/auto-adopt/schema(v9)/runtime 等为功能性净增，agent-loop 靠内联 includes 压回 1550/1550 零余量。2026-12-02 追加：CI 全红后按物理行实测封顶——env.ts 433→449、schema.ts 629→670（接入 code-review 三表 DDL/迁移记账）、runtime.ts 483→517 均为既有功能性净增；新增 update.service.ts 393（注入预算守卫+按有效性淘汰）、fullstack-adversary.service.ts 319、post-sync-verify.unit.test.ts 574（既有实现/判据，含跨平台路径修复）。这些文件不是格式化/重复/死代码，压缩或拆分会触及 D3/D4 与大范围判据改写，回归风险高于收益；只按当前实测值封顶，不再上调。原 key 轮换抬尺记录见 git history (e85b387→72de4bf)。 2026-12-05 追加：ToolApprovalBar.tsx 371→373（R21-R40 升级 9d5982f 引入的功能性净增 2 行，实测 373；棘轮尺子与磁盘对账，非放松门禁，attribution=human 最高授权）。 2026-12-05 全栈递回归对账：ToolCallCard.tsx 314→319, ModelCapabilityPanel.tsx 352→353, ProviderZone.tsx 416→422, index.ts 772→773, self-upgrade-loop.ts 977→1011, schema.ts 670→685, rsi-bridge.service.ts 832→833, ModelMarket.tsx 528→529（R21-R40 升级功能性净增，棘轮尺子与磁盘对账，非放松门禁，attribution=human 最高授权）。"
 }

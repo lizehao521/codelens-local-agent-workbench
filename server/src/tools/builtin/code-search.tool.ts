@@ -34,14 +34,17 @@ export const codeSearchTool: ToolDefinition = {
   maxResultChars: 8000,
   enabled: () => true,
   handler: async (args, ctx) => {
-    const pattern = args.pattern === undefined ? '' : String(args.pattern).trim();
-    if (!pattern) {
+    const rawPattern = args.pattern === undefined ? '' : String(args.pattern);
+    // 纯空白（trim 后为空）判为无效入参，防止空模式命中每一行；
+    // 但首尾带空白且含实质内容时保留原样，支持检索缩进代码。
+    if (!rawPattern.trim()) {
       return {
         ok: false,
         summary: 'pattern 不能为空',
         error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message: 'pattern 不能为空', retryable: false },
       };
     }
+    const pattern = rawPattern;
 
     const caseSensitive = args.caseSensitive === true;
     const regexMode = args.regex === true;

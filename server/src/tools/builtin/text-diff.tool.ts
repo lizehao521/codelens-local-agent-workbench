@@ -12,6 +12,18 @@ export function lineDiff(left: string[], right: string[]): DiffOp[] {
   const n = left.length;
   const m = right.length;
   if (n * m > 4_000_000) {
+    // 降级前必须先做相等性检查：完全相同的输入无论多大规模都恒判一致，
+    // 否则会把「没改动」误报成全删 + 全增。
+    if (n === m) {
+      let same = true;
+      for (let k = 0; k < n; k += 1) {
+        if (left[k] !== right[k]) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return left.map((line) => ({ type: 'common' as const, line }));
+    }
     // Too large for LCS: mark everything replaced.
     return [
       ...left.map((line) => ({ type: 'del' as const, line })),
@@ -122,6 +134,30 @@ export const textDiffTool: ToolDefinition = {
   maxResultChars: 4000,
   enabled: () => true,
   handler: async (args) => {
+    // 拒绝多余参数：schema 声明 additionalProperties:false，未知键（如路径类输入）
+    // 一律按非法参数处理，避免把别的工具参数误当文本对比。
+    const allowedKeys = new Set(['left', 'right', 'contextLines']);
+    for (const key of Object.keys(args)) {
+      if (!allowedKeys.has(key)) {
+        const message = `不支持的参数：${key}`;
+        return {
+          ok: false,
+          summary: message,
+          error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message },
+        };
+      }
+    }
+    // 兼容空调用：left 与 right 同时缺省时按空串处理（两段空文本视为一致）；
+    // 但只要其中一段给了、另一段缺失或不是字符串，就必须报 invalid_args。
+    const bothMissing = args.left === undefined && args.right === undefined;
+    if (!bothMissing && (typeof args.left !== 'string' || typeof args.right !== 'string')) {
+      const message = '必须提供 left 与 right 两段文本（字符串）';
+      return {
+        ok: false,
+        summary: message,
+        error: { code: 'TOOL_INVALID_ARGS', kind: 'invalid_args', message },
+      };
+    }
     const contextLines = args.contextLines === undefined ? 3 : Number(args.contextLines);
     if (!Number.isInteger(contextLines) || contextLines < 0 || contextLines > 10) {
       return {

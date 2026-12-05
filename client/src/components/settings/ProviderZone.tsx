@@ -15,6 +15,7 @@ import { Dropdown, Field } from './FormControls';
 import { ModelCapabilityPanel } from './ModelCapabilityPanel';
 import { useModelMarket, type SyncStatus } from '../../hooks/useModelMarket';
 import { cn } from '../../lib/cn';
+import { clearStoredApiKey } from '../../lib/storage';
 
 type ProbeState = 'idle' | 'probing' | 'native' | 'react' | 'error';
 
@@ -355,7 +356,7 @@ export function ProviderZone() {
       {/* 模型能力面板：模型选择 + 能力标签 + 调用限制 + 能力开关 + 状态 */}
       <ModelCapabilityPanel locked={trialLocked} customModelIds={isCustom ? relayModels : undefined} />
 
-      <Field label="API Key" hint="仅保存在本浏览器 localStorage，随请求发送给对应 Provider">
+      <Field label="API Key" hint="默认仅本次会话有效、不写入磁盘；勾选「记住」才会保存到本浏览器 localStorage">
         <div className="flex items-center gap-1.5">
           <input
             type={showKey ? 'text' : 'password'}
@@ -375,6 +376,11 @@ export function ProviderZone() {
           </button>
         </div>
       </Field>
+      <label className="mt-1 flex items-center gap-1.5 text-xs text-text-tertiary">
+        <input type="checkbox" checked={Boolean(settings.rememberApiKey)} onChange={(e) => update({ rememberApiKey: e.target.checked })} />
+        记住密钥（写入本机浏览器，公用设备请勿勾选）
+        <button type="button" onClick={() => { clearStoredApiKey(); update({ apiKey: '', rememberApiKey: false }); }} className="ml-auto text-text-tertiary hover:text-red-500">清除</button>
+      </label>
 
       <div className="flex items-center gap-2">
         <button

@@ -36,6 +36,15 @@ import type { OpenAICompatibleAdapter } from '../../src/providers/openai-compati
 import type { Usage, UpstreamMessage } from '../../src/types/index.js';
 import type { ScannedFile, ReviewExecutionContext, AnnotationResult } from '../../src/services/code-review/types.js';
 
+vi.mock('node:fs/promises', async (io) => {
+  const a = await io<typeof import('node:fs/promises')>();
+  return { ...a, writeFile: async (...x: Parameters<typeof a.writeFile>) => {
+    const g = globalThis as Record<string, unknown>;
+    if (g.__injectWriteFail) { g.__injectWriteFail = false; throw new Error('EACCES: injected write failure'); }
+    return (a.writeFile as (...y: unknown[]) => Promise<void>)(...x);
+  } };
+});
+
 let db: Db;
 let sandboxRoot: string;
 let blobRoot: string;
@@ -151,10 +160,9 @@ describe('DFX · 可靠性（§4.2）', () => {
       annotationCount: 1, status: '待确认', confirmedBy: new Date().toISOString(), uninferrableLines: [],
     };
     await repo.saveAnnotationResult(result);
-    await chmod(abs, 0o444);
+    (globalThis as Record<string, unknown>).__injectWriteFail = true;
     const merged = await svc.merge('r1', ctx());
     expect(merged.status).toBe('已回滚');
-    await chmod(abs, 0o644);
     expect(await readFile(abs, 'utf8')).toBe(original);
   });
 

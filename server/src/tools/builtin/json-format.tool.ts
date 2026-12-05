@@ -16,7 +16,9 @@ function resolvePointer(doc: unknown, pointer: string): { found: boolean; value?
       if (!Number.isInteger(index) || index < 0 || index >= current.length) return { found: false };
       current = current[index];
     } else if (current !== null && typeof current === 'object') {
-      if (!(segment in (current as Record<string, unknown>))) return { found: false };
+      // RFC 6901 只应命中自有属性；`in` 会遍历原型链，导致 /toString、/__proto__
+      // 等命中 Object.prototype 上的继承属性（安全缺口）。改用 hasOwn 门控。
+      if (!Object.prototype.hasOwnProperty.call(current, segment)) return { found: false };
       current = (current as Record<string, unknown>)[segment];
     } else {
       return { found: false };
